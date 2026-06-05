@@ -1,0 +1,110 @@
+<header
+  class="header"
+  data-section-id="{{ section.id }}"
+  data-section-type="header"
+  role="banner"
+>
+  <a href="{{ routes.root_url }}" title="{{ shop.name }}" class="header-logo">
+    Logo Goes Here
+    <span class="sr-only">{{ shop.name }} logo</span>
+  </a> 
+
+  <div class="container">
+    <div class="header-main">
+      <div class="header-nav">
+        <nav class="header-nav__list" aria-label="Main">
+          <ul>
+            <li class="lg:hidden">
+              <button
+                class="header-nav__item"
+                data-mobile-menu-toggle
+                aria-label="Toggle Menu"
+                aria-controls="mobile-menu"
+                aria-expanded="false"                
+              >
+                Menu
+              </button>
+            </li>
+
+            {% for link in linklists[section.settings.primary_menu].links %}
+              <li class="hidden lg:inline-block">
+                <a
+                  href="{{ link.url }}"
+                  class="header-nav__item"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}                  
+                >
+                  {{ link.title }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>  
+      </div>
+    
+      <div class="header-nav header-nav--right">
+        <div class="header-nav__list">
+          <button
+            class="header-nav__item"
+            data-ajax-cart-toggle
+            aria-label="Toggle Cart"
+            aria-controls="ajax-cart"
+            aria-expanded="false"
+          >
+            <span
+              class="{% if cart.item_count > 0 %}has-items{% endif %}"
+              data-component="header-cart-control"
+            >
+              Cart <span class="header-cart-count" data-count>{{ cart.item_count }}</span>
+            </span>
+          </button>
+        
+          <a
+            href="{{ routes.search_url }}"
+            class="header-nav__item"
+          >
+            {{- 'icon-search.svg' | inline_asset_content -}}
+            <span class="sr-only">Search icon</span>
+          </a>
+        </div>  
+      </div>
+    </div>
+  </div>
+</header>
+
+{% comment %}
+  Borrowed from Dawn
+  Not sure why they put it in the header but I'm copying them...
+{% endcomment %}
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    {% if shop.brand.logo %}
+      "logo": {{ shop.brand.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% endif %}
+    "sameAs": [
+      {{ settings.social_link_twitter   | json }},
+      {{ settings.social_link_facebook  | json }},
+      {{ settings.social_link_youtube   | json }},
+      {{ settings.social_link_tiktok    | json }},
+      {{ settings.social_link_instagram | json }}
+    ],
+    "url": {{ request.origin | append: page.url | json }}
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "primary_menu",
+      "label": "Primary Menu" 
+    }
+  ]
+}
+{% endschema %}

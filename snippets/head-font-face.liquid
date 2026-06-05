@@ -1,0 +1,45 @@
+{% # theme-check-disable AssetPreload %}
+
+<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-Roman.woff2' | asset_url }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-It.woff2' | asset_url }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-Bd.woff2' | asset_url }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-BdIt.woff2' | asset_url }}" type="font/woff2" crossorigin>
+
+<style>
+  {%- capture content -%}
+    @font-face {
+      font-family: 'Helvetica Neue LT';
+      src: url("{{ 'HelveticaNeueLTStd-Roman.woff2' | asset_url }}") format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Helvetica Neue LT';
+      src: url("{{ 'HelveticaNeueLTStd-It.woff2' | asset_url }}") format('woff2');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }    
+
+    @font-face {
+      font-family: 'Helvetica Neue LT';
+      src: url("{{ 'HelveticaNeueLTStd-Bd.woff2' | asset_url }}") format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Helvetica Neue LT';
+      src: url("{{ 'HelveticaNeueLTStd-BdIt.woff2' | asset_url }}") format('woff2');
+      font-weight: 700;
+      font-style: italic;
+      font-display: swap;
+    }    
+  {%- endcapture -%}
+
+  {{ content | strip_newlines | strip }}
+</style>
+
