@@ -1,7 +1,7 @@
+import { toAriaBoolean } from '@/core/utils/a11y'
+import FocusTrap from '@/core/focusTrap'
 import type { LiteCart } from '@/types/shopify'
 import type { CartAPIEvent } from '@/core/cartAPI'
-import { setAriaFlag, setAriaState } from '@/core/utils/a11y'
-import FocusTrap from '@/core/focusTrap'
 
 import BaseComponent from '@/components/base'
 import Backdrop from '@/components/backdrop'
@@ -14,41 +14,36 @@ const selectors = {
 }
 
 const classes = {
+  open: 'is-open',
   empty: 'is-empty',
   bodyCartOpen: 'ajax-cart-open'
 }
 
 // NOTE: This component takes a lot of inspiration from the drawer component but is purposely built separately so that it can easily be modified to work differently/independently
 
-interface AJAXCartSettings {
-  onOpenComplete?: () => void
-  onCloseComplete?: () => void
-}
-
 export default class AJAXCart extends BaseComponent {
   static TYPE = 'ajax-cart'
 
-  settings: AJAXCartSettings
+  isOpen: boolean
+  requestInProgress: boolean
   role: string | null
-  focusTrap: FocusTrap
   cartBody: CartBody
   cartFooter: CartFooter
+  focusTrap: FocusTrap
   backdrop: Backdrop
 
-  constructor(el: HTMLElement, cartData: LiteCart, options: AJAXCartSettings = {}) {
+  constructor(el: HTMLElement, cartData: LiteCart) {
     super(el, {
-      watchCartUpdate: true
+      watchCartUpdate: true,
     })
 
-    this.settings = {
-      ...options
-    }
-
+    this.isOpen = false
+    this.requestInProgress = false
     this.role = this.el.getAttribute('role')
 
     this.cartBody = new CartBody(this.qs(CartBody.SELECTOR), cartData)
     this.cartFooter = new CartFooter(this.qs(CartFooter.SELECTOR))
-
+    
     this.focusTrap = new FocusTrap(this.el, {
       autofocus: false,
       returnFocus: false,
@@ -57,13 +52,11 @@ export default class AJAXCart extends BaseComponent {
 
     this.backdrop = Backdrop.generate(document.body, {
       ariaControls: this.el.id,
-      title: 'Close cart'
+      ariaExpanded: false
     })
 
     this.onBodyClick = this.onBodyClick.bind(this)
-    this.onTransitionEnd = this.onTransitionEnd.bind(this)
 
-    this.el.addEventListener('transitionend', this.onTransitionEnd)
     document.body.addEventListener('click', this.onBodyClick)
 
     // Set empty state based on initial cart data
@@ -77,14 +70,10 @@ export default class AJAXCart extends BaseComponent {
   destroy() {
     this.focusTrap.destroy()
 
-    document.body.classList.remove(classes.bodyCartOpen)
+    document.body.classList.remove(classes.bodyCartOpen)    
     document.body.removeEventListener('click', this.onBodyClick)
 
     super.destroy()
-  }
-
-  get isOpen() {
-    return !this.isAriaHidden
   }
 
   setEmpty(isEmpty: boolean) {
@@ -98,41 +87,37 @@ export default class AJAXCart extends BaseComponent {
   open() {
     if (this.isOpen) return
 
-    setAriaFlag(this.el, 'aria-hidden', false)
-    setAriaFlag(this.el, 'aria-modal', true)
+    this.el.classList.add(classes.open)
+    this.el.setAttribute('aria-hidden', toAriaBoolean(false))
+    this.el.removeAttribute('inert')
 
-    this.el.inert = false
     this.backdrop.show()
-    this.ariaControlElements.forEach(el => setAriaState(el, 'aria-expanded', true))
+
+    this.ariaControlElements.forEach(el => el.setAttribute('aria-expanded', toAriaBoolean(true)))
+
     document.body.classList.add(classes.bodyCartOpen)
+
+    this.focusTrap.activate()  // @NOTE - If using JS for animation, activation should happen on openComplete
+    
+    this.isOpen = true
   }
 
   close() {
     if (!this.isOpen) return
 
-    setAriaFlag(this.el, 'aria-hidden', true)
-    setAriaFlag(this.el, 'aria-modal', false)
+    this.el.classList.remove(classes.open)
+    this.el.setAttribute('aria-hidden', toAriaBoolean(true))
+    this.el.setAttribute('inert', toAriaBoolean(true))
 
-    this.el.inert = true
     this.backdrop.hide()
-    this.ariaControlElements.forEach(el => setAriaState(el, 'aria-expanded', false))
-    this.focusTrap.deactivate()
+
+    this.ariaControlElements.forEach(el => el.setAttribute('aria-expanded', toAriaBoolean(false)))  
+    
     document.body.classList.remove(classes.bodyCartOpen)
-  }
 
-  onOpenComplete() {
-    this.focusTrap.activate()
-    this.settings.onOpenComplete?.()
-  }
+    this.focusTrap.deactivate() // @NOTE - If using JS for animation, deactivation should happen on closeStart
 
-  onCloseComplete() {
-    this.settings.onCloseComplete?.()
-  }
-
-  onTransitionEnd(e: TransitionEvent) {
-    if (e.target !== this.el) return
-
-    this.isOpen ? this.onOpenComplete() : this.onCloseComplete()
+    this.isOpen = false
   }
 
   onCartUpdate(e: CartAPIEvent) {

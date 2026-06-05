@@ -8,11 +8,9 @@ import type {
 } from '@/types/taxi'
 
 import BreakpointsController from '@/core/breakpointsController'
-import LazyImageController from '@/core/lazyImageController'
 
 import {
   isThemeEditor,
-  prefersPointer,
   targetBlankExternalLinks
 } from '@/core/utils'
 import { dispatch } from '@/core/utils/event'
@@ -30,6 +28,14 @@ import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
 
+// Standalone components (not tied to sections)
+import AnnouncementRotator from '@/components/announcementRotator'
+import CurrencySelector from '@/components/currencySelector'
+import ScrollSection from '@/components/scrollSection'
+import DesktopMenu from '@/components/desktopMenu'
+import CookieBanner from '@/components/cookieConsent/banner'
+import CookieDrawer from '@/components/cookieConsent/drawer'
+
 // Use this to expose anything needed throughout the rest of the app
 window.app = window.app || {};
 window.app.taxi = null;
@@ -40,7 +46,6 @@ function init() {
 
   // Initialize all global controllers before starting Taxi and registering sections
   window.app.breakpointsController = new BreakpointsController()
-  window.app.lazyImageController = new LazyImageController(document.body)
 
   const sectionManager = new SectionManager()
 
@@ -49,10 +54,32 @@ function init() {
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)
 
+  // Init standalone components (global, not tied to a section)
+  for (const el of document.querySelectorAll<HTMLElement>(AnnouncementRotator.SELECTOR)) {
+    new AnnouncementRotator(el)
+  }
+  for (const el of document.querySelectorAll<HTMLElement>(CurrencySelector.SELECTOR)) {
+    new CurrencySelector(el)
+  }
+  for (const el of document.querySelectorAll<HTMLElement>(ScrollSection.SELECTOR)) {
+    new ScrollSection(el)
+  }
+  for (const el of document.querySelectorAll<HTMLElement>(DesktopMenu.SELECTOR)) {
+    new DesktopMenu(el)
+  }
+  for (const el of document.querySelectorAll<HTMLElement>(CookieBanner.SELECTOR)) {
+    new CookieBanner(el)
+  }
+  for (const el of document.querySelectorAll<HTMLElement>(CookieDrawer.SELECTOR)) {
+    new CookieDrawer(el)
+  }
+
   // START Taxi
   if (isThemeEditor()) {
     // Prevent taxi js from running
-    Array.from(document.getElementsByTagName('a')).forEach(a => a.setAttribute('data-taxi-ignore', 'true'))
+    for (const a of Array.from(document.getElementsByTagName('a'))) {
+      a.setAttribute('data-taxi-ignore', 'true')
+    }
   }
 
   const taxi = new TaxiCore({
@@ -81,18 +108,18 @@ function init() {
     const body = document.body
 
     // Remove any body classes that match the template regex
-    Array.from(body.classList).forEach(cn => {
+    for (const cn of Array.from(body.classList)) {
       if (TEMPLATE_REGEX.test(cn)) {
         body.classList.remove(cn)
       }
-    })
+    }
 
     // Add any body classes for the *new* page that match the template regex
-    Array.from(toPage.body.classList as DOMTokenList).forEach(cn => {
+    for (const cn of Array.from(toPage.body.classList as DOMTokenList)) {
       if (TEMPLATE_REGEX.test(cn)) {
         body.classList.add(cn)
       }
-    })
+    }
 
     dispatch('taxi.navigateIn', e)
   })
@@ -121,16 +148,11 @@ function init() {
     window.history.scrollRestoration = 'manual'
   }
 
-  // Use these root classes as styling hooks for different application states
-  if (!prefersPointer()) {
-    document.documentElement.classList.add('no-hover')
-  }
+  document.body.classList.add('is-loaded')
 
   if (isThemeEditor()) {
     document.documentElement.classList.add('is-theme-editor')
-  }
-  
-  document.body.classList.add('is-loaded')  
+  }  
 }
 
 document.addEventListener('DOMContentLoaded', init)

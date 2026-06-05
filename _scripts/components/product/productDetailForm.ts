@@ -1,11 +1,12 @@
 import CartAPI from '@/core/cartAPI'
-import { setAriaFlag } from '@/core/utils/a11y'
+import { toAriaBoolean } from '@/core/utils/a11y'
 import type { LiteProduct, LiteVariant } from '@/types/shopify'
 
 import BaseComponent from '@/components/base'
 import ProductPrice from '@/components/product/productPrice'
 import ATCButton from '@/components/product/atcButton'
 import VariantPicker, { type VariantChangeEvent } from '@/components/product/variantPicker'
+import ProductInfoModal from '@/components/product/productInfoModal'
 import A11yStatus from '@/components/a11y/a11yStatus'
 
 const selectors = {
@@ -31,7 +32,11 @@ export default class ProductDetailForm extends BaseComponent {
   price: ProductPrice
   atcButton: ATCButton
   variantPicker: VariantPicker
+  infoModal: ProductInfoModal | null
   a11yStatus: A11yStatus
+
+  #onInfoTriggerClick: (e: Event) => void
+  #onFormSubmitBound: (e: SubmitEvent) => void
 
   /**
    * ProductDetailForm constructor
@@ -40,7 +45,7 @@ export default class ProductDetailForm extends BaseComponent {
    * @param options
    * @param options.onVariantChange -  Called when a new variant has been selected from the form,
    * @param options.enableHistoryState - If set to "true", turns on URL updating when switching variant
-   */  
+   */
   constructor(el: HTMLElement, options: ProductDetailFormSettings = {}) {
     super(el)
 
@@ -63,9 +68,28 @@ export default class ProductDetailForm extends BaseComponent {
       onVariantChange: this.onVariantChange.bind(this)
     })
 
+    const infoModalEl = document.querySelector(ProductInfoModal.SELECTOR) as HTMLElement | null
+    this.infoModal = infoModalEl ? new ProductInfoModal(infoModalEl) : null
+
+    // Info trigger buttons open the modal — store bound ref for cleanup
+    this.#onInfoTriggerClick = (e: Event) => {
+      const trigger = (e.target as HTMLElement).closest('[data-info-trigger]') as HTMLElement
+      if (trigger && this.infoModal) {
+        this.infoModal.open(trigger.dataset.infoTrigger)
+      }
+    }
+    this.el.addEventListener('click', this.#onInfoTriggerClick)
+
     this.a11yStatus = A11yStatus.generate(this.form)
 
-    this.form.addEventListener('submit', this.onFormSubmit.bind(this))
+    this.#onFormSubmitBound = this.onFormSubmit.bind(this)
+    this.form.addEventListener('submit', this.#onFormSubmitBound)
+  }
+
+  destroy() {
+    this.el.removeEventListener('click', this.#onInfoTriggerClick)
+    this.form.removeEventListener('submit', this.#onFormSubmitBound)
+    super.destroy()
   }
 
   updateHistoryState(variant: LiteVariant) {
@@ -128,19 +152,19 @@ export default class ProductDetailForm extends BaseComponent {
 
   onAddStart() {
     this.a11yStatus.text = 'Adding item to cart'
-    setAriaFlag(this.form, 'aria-busy', true)    
+    this.form.setAttribute('aria-busy', toAriaBoolean(true))    
     this.atcButton.onAddStart()
   }
 
   onAddSuccess() {
     this.a11yStatus.text = 'Item added to cart'
-    setAriaFlag(this.form, 'aria-busy', false)    
+    this.form.removeAttribute('aria-busy')    
     this.atcButton.onAddSuccess()
   }
 
   onAddFail(e: Error) {
     this.a11yStatus.text = e.message || 'Error adding to cart'
-    setAriaFlag(this.form, 'aria-busy', false)
+    this.form.removeAttribute('aria-busy')
     this.atcButton.onAddFail(e)
   }  
 }

@@ -14,10 +14,7 @@ export default class GraphicCoverVideo extends BaseComponent {
 
   constructor(el: HTMLElement) {
     super(el, {
-      watchIntersection: true,
-      intersectionOptions: {
-        rootMargin: '50px 0px 50px 0px',
-      }
+      watchIntersection: true
     })
 
     this.autoPlayEnabled = prefersReducedMotion() ? false : true

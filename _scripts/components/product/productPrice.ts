@@ -1,10 +1,8 @@
 import type { LiteVariant } from '@/types/shopify'
-import { getAppString } from '@/core/utils/string'
 import BaseComponent from '@/components/base'
 
 const selectors = {
-  priceValue: '[data-price-value]',
-  priceLabel: '[data-price-label]',
+  price: '[data-price]',
   compare: '[data-compare]',
   comparePrice: '[data-compare-price]'
 }
@@ -12,23 +10,16 @@ const selectors = {
 export default class ProductPrice extends BaseComponent {
   static TYPE = 'product-price'
 
-  labelPrice: string
-  labelSalePrice: string
-  priceValue: HTMLElement | undefined
-  priceLabel: HTMLElement | undefined
+  price: HTMLElement | undefined
   compare: HTMLElement | undefined
   comparePrice: HTMLElement | undefined
 
   constructor(el: HTMLElement) {
     super(el)
 
-    this.labelPrice = this.el.dataset.labelPrice || getAppString('productPrice') || 'Price'
-    this.labelSalePrice = this.el.dataset.labelSalePrice || getAppString('productSalePrice') || 'Sale Price'
-
-    this.priceValue = this.qs(selectors.priceValue) as HTMLElement | undefined
-    this.priceLabel = this.qs(selectors.priceLabel) as HTMLElement | undefined
+    this.price = this.qs(selectors.price) as HTMLElement | undefined
      
-    // These only exists if one or more product variants have a compare at price
+    // These only exists if the item is on sale
     this.compare = this.qs(selectors.compare) as HTMLElement | undefined
     this.comparePrice = this.qs(selectors.comparePrice) as HTMLElement | undefined
   }
@@ -46,20 +37,19 @@ export default class ProductPrice extends BaseComponent {
     if (variant) {
       const onSale = variant.compare_at_price > variant.price
       
-      if (this.priceValue) {
-        this.priceValue.textContent = variant.price_formatted
-      }
-
-      if (this.priceLabel) {
-        this.priceLabel.textContent = onSale ? this.labelSalePrice : this.labelPrice
+      if (this.price) {
+        this.price.textContent = variant.price_formatted
       }
             
-      if (this.compare && this.comparePrice) {
+      if (this.compare) {
         this.comparePrice.textContent = onSale ? variant.compare_at_price_formatted : ''
-        this.compare.hidden = !onSale
+        this.comparePrice.style.display = onSale ? '' : 'none'
       }
+      
+      this.el.style.display = ''
     }
-
-    this.el.hidden = !variant  // Hide price if variant doesn't exist
+    else {
+      this.el.style.display = 'none' // Hide price if variant doesn't exist
+    }
   }
 }

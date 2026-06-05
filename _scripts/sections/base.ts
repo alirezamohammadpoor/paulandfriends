@@ -13,8 +13,7 @@ import type {
   TaxiNavigateEndEvent,
 } from '@/types/taxi'
 
-import { formatTable } from '@/core/rte'
-
+import LazyImageController from '@/core/lazyImageController'
 import { doComponentCleanup } from '@/components/base'
 
 // Standard components
@@ -36,6 +35,7 @@ export default class BaseSection {
   type: string
   parent: HTMLElement
   parentId: string
+  lazyImageController: LazyImageController
   graphicCoverVideos: GraphicCoverVideo[]
 
   constructor(container: HTMLElement, options: BaseSectionSettings = {}) {
@@ -74,13 +74,13 @@ export default class BaseSection {
       this.#intersectionObserver.observe(this.container)
     }      
 
+    this.lazyImageController = new LazyImageController(this.container)
+
     // Below are standard components that can be initialized at the base section level (until there's a reason for them to get pushed down somewhere more specific)
     this.graphicCoverVideos = this.qsa(GraphicCoverVideo.SELECTOR).map(el => {
       return new GraphicCoverVideo(el)
     })
 
-    // Format tables in RTE
-    Array.from(container.querySelectorAll('.rte table')).forEach(formatTable)    
 
     // Good for testing...
     // Array.from(container.querySelectorAll('img')).forEach(el => {
@@ -125,7 +125,7 @@ export default class BaseSection {
     // override in subclass
   }
 
-  killIntersectionObserver() {
+  stopIntersectionObserver() {
     this.#intersectionObserver?.disconnect()
     this.#intersectionObserver = null
   }
@@ -150,7 +150,8 @@ export default class BaseSection {
     window.removeEventListener('taxi.navigateIn', this.onNavigateIn)
     window.removeEventListener('taxi.navigateEnd', this.onNavigateEnd)
 
-    this.killIntersectionObserver()
+    this.lazyImageController.destroy()
+    this.#intersectionObserver?.disconnect()
 
     doComponentCleanup(this) // This automatically calls this.destroy() up all components recursively
   }

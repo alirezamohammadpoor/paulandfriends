@@ -3,12 +3,12 @@ import type { RendererProps } from '@/types/taxi'
 
 import SectionManager from '@/core/sectionManager'
 
+import ScrollSection from '@/components/scrollSection'
 import FeaturedProducts from '@/sections/featuredProducts'
 import Addresses from '@/sections/addresses'
 import Article from '@/sections/article'
 import Blog from '@/sections/blog'
 import Collection from '@/sections/collection'
-import Page from '@/sections/page'
 import Product from '@/sections/product'
 import ProductRelated from '@/sections/productRelated'
 import Login from '@/sections/login'
@@ -46,7 +46,6 @@ export default class BaseRenderer extends Renderer {
       Article,
       Blog,
       Collection,
-      Page,
       Product,
       ProductRelated,
       Login,
@@ -54,7 +53,9 @@ export default class BaseRenderer extends Renderer {
       PageHero
     ].forEach(section => {
       this.sectionManager.register(section)
-    })    
+    })
+
+    document.querySelectorAll<HTMLElement>(ScrollSection.SELECTOR).forEach(el => new ScrollSection(el))
   }
 
   onEnterCompleted() {

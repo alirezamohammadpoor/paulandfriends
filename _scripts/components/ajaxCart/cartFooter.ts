@@ -28,10 +28,10 @@ export default class CartFooter extends BaseComponent {
     this.subtotalPrice.textContent = cart.items_subtotal_price_formatted
 
     if (cart.items.length === 0) {
-      this.submit.disabled = true
+      this.submit.setAttribute('disabled', 'true')      
     }
     else {
-      this.submit.disabled = false
+      this.submit.removeAttribute('disabled')
     }
   }
 }

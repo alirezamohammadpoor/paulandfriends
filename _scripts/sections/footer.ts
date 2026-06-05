@@ -1,4 +1,4 @@
-import { setLinkAriaCurrent } from '@/core/utils/a11y'
+import { setAriaCurrent } from '@/core/utils/a11y'
 import type { TaxiNavigateInEvent } from '@/types/taxi'
 import { ThemeEditorSectionUnloadEvent } from '@/types/shopify'
 import AJAXKlaviyoForm from '@/core/ajaxKlaviyoForm'
@@ -14,14 +14,14 @@ const selectors = {
 export default class FooterSection extends BaseSection {
   static TYPE = 'footer'
 
-  newsletterFormEl: HTMLElement | null
+  newsletterFormEl: HTMLElement
   newsletterForm: NewsletterForm | null
   ajaxForm: AJAXKlaviyoForm | null
 
   constructor(container: HTMLElement) {
     super(container)
 
-    this.newsletterFormEl = this.qs(NewsletterForm.SELECTOR) ?? null
+    this.newsletterFormEl = this.qs(NewsletterForm.SELECTOR)
     this.newsletterForm = null
     this.ajaxForm = null
 
@@ -48,6 +48,6 @@ export default class FooterSection extends BaseSection {
     const currentPath = new URL(e.detail.to.finalUrl).pathname
     const links = this.container.querySelectorAll<HTMLAnchorElement>('a')
 
-    links.forEach(link => setLinkAriaCurrent(link, currentPath))
+    links.forEach(link => setAriaCurrent(link, currentPath))
   }  
 }

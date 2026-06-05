@@ -1,6 +1,6 @@
 import BreakpointsController, { type BreakpointChangeEvent } from '@/core/breakpointsController'
 import CartAPI, { type CartAPIEvent } from '@/core/cartAPI'
-import { isObject, isThemeEditor } from '@/core/utils'
+import { isObject } from '@/core/utils'
 import { ThemeEditorBlockDeselectEvent, ThemeEditorBlockSelectEvent } from '@/types/shopify';
 
 const THEME_EDITOR_BLOCK_ATTR = 'data-shopify-editor-block'
@@ -87,7 +87,7 @@ export default class BaseComponent {
       window.addEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdate)
     }
 
-    if (isThemeEditor()) {
+    if (this.el.hasAttribute(THEME_EDITOR_BLOCK_ATTR)) {
       window.addEventListener('shopify:block:select', this.#onBlockSelect)
       window.addEventListener('shopify:block:deselect', this.#onBlockDeselect)
     }
@@ -100,7 +100,8 @@ export default class BaseComponent {
     }
 
     if (this.#intersectionObserver) {
-      this.killIntersectionObserver()
+      this.#intersectionObserver.disconnect()
+      this.#intersectionObserver = null
     }
 
     if (this.#settings.watchBreakpoint) {
@@ -115,12 +116,24 @@ export default class BaseComponent {
       window.removeEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdate)
     }
 
-    if (isThemeEditor()) {
+    if (this.el.hasAttribute(THEME_EDITOR_BLOCK_ATTR)) {
       window.removeEventListener('shopify:block:select', this.#onBlockSelect)
       window.removeEventListener('shopify:block:deselect', this.#onBlockDeselect)
     }
 
     doComponentCleanup(this)
+  }
+
+  #onBlockSelect = (e: ThemeEditorBlockSelectEvent) => {
+    if (e.target === this.el) {
+      this.onSelfBlockSelect(e)
+    }
+  }
+
+  #onBlockDeselect = (e: ThemeEditorBlockDeselectEvent) => {
+    if (e.target === this.el) {
+      this.onSelfBlockDeselect(e)
+    }
   }
 
   get dataset(): DOMStringMap {
@@ -133,25 +146,7 @@ export default class BaseComponent {
 
   get ariaControlElements(): HTMLElement[] {
     return [...document.querySelectorAll(`[aria-controls="${this.el.id}"]`)] as HTMLElement[]
-  }
-
-  #onBlockSelect = (e: ThemeEditorBlockSelectEvent) => {
-    if (e.target === this.el) {
-      this.onSelfBlockSelect(e)
-    }
-    else if (this.el.contains(e.target as HTMLElement)) {
-      this.onChildBlockSelect(e)
-    }
-  }
-
-  #onBlockDeselect = (e: ThemeEditorBlockDeselectEvent) => {
-    if (e.target === this.el) {
-      this.onSelfBlockDeselect(e)
-    }
-    else if (this.el.contains(e.target as HTMLElement)) {
-      this.onChildBlockDeselect(e)
-    }
-  }
+  }  
 
   /**
    * Queries for the first element matching the given selector within the component's element,
@@ -205,13 +200,6 @@ export default class BaseComponent {
     // override in subclass
   }  
 
-  killIntersectionObserver() {
-    // Only call this externally if you know what you're doing
-    // e.g. you want to stop observing an element and don't need to re-observe it later
-    this.#intersectionObserver?.disconnect()
-    this.#intersectionObserver = null
-  }
-
   onBreakpointChange(e: BreakpointChangeEvent) {
     // override in subclass
 
@@ -242,22 +230,6 @@ export default class BaseComponent {
   onSelfBlockDeselect(e: ThemeEditorBlockDeselectEvent) {
     // override in subclass
   }
-
-  /**
-   * Called if this component contains a block that is selected in the theme editor
-   * @param e - The event object
-   */
-  onChildBlockSelect(e: ThemeEditorBlockSelectEvent) {
-    // override in subclass
-  }
-
-  /**
-   * Called if this component contains a block that is deselected in the theme editor
-   * @param e - The event object
-   */
-  onChildBlockDeselect(e: ThemeEditorBlockDeselectEvent) {
-    // override in subclass
-  }  
 }
 
 /**
@@ -273,16 +245,16 @@ export const doComponentCleanup = (instance: any) => {
     return
   }
 
-  Object.values(instance).forEach(value => {
+  for (const value of Object.values(instance)) {
     if (value instanceof BaseComponent) {
       value.destroy() // console.log('calling destroy on', value)
     }
     else if (Array.isArray(value)) {
-      value.forEach(item => { // console.log('found an array => ', value)
+      for (const item of value) { // console.log('found an array => ', value)
         if (item instanceof BaseComponent) {
           item.destroy()
         }
-      })
+      }
     }
-  })
+  }
 }

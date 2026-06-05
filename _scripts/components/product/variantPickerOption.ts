@@ -31,6 +31,30 @@ export default class VariantPickerOption extends BaseComponent {
     this.inputs = this.qsa('input') as HTMLInputElement[]
 
     this.el.addEventListener('change', this.onChange.bind(this))
+
+    // Color visible state is now handled in CSS via `input.color-radio:checked + .color-label`
+    // (see _color-picker.css). When the drawer dispatches a `change` event on a radio,
+    // that radio becomes :checked and its label becomes visible automatically — no JS sync needed.
+
+    // Size toggle — swap EU/US/UK labels
+    const toggles = this.qsa('[data-toggle-system]') as HTMLElement[]
+    if (toggles.length) {
+      toggles.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const system = btn.dataset.toggleSystem
+          toggles.forEach(b => {
+            const isActive = b.dataset.toggleSystem === system
+            b.classList.toggle('font-medium', isActive)
+            b.classList.toggle('text-fg', isActive)
+            b.classList.toggle('font-normal', !isActive)
+            b.classList.toggle('text-muted', !isActive)
+          })
+          this.qsa('[data-size-eu]').forEach(el => el.classList.toggle('hidden', system !== 'eu'))
+          this.qsa('[data-size-us]').forEach(el => el.classList.toggle('hidden', system !== 'us'))
+          this.qsa('[data-size-uk]').forEach(el => el.classList.toggle('hidden', system !== 'uk'))
+        })
+      })
+    }
   }
 
   get selectedOption(): SelectedOption | undefined {
