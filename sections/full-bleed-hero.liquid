@@ -18,13 +18,33 @@
   {%- comment -%} Full-bleed hero — image carries the layout; minimal caption + underlined link, flush lower-left (editorial taste: no headline, no button, no scrim). ~88svh leaves a peek of the next section. {%- endcomment -%}
   {% if section.settings.link != blank %}<a href="{{ section.settings.link }}" class="block group" aria-label="{{ link_label | escape }}">{% endif %}
     <div class="relative h-[88svh] min-h-[540px] bg-ground {% if section.settings.dark %}text-ground{% else %}text-ink{% endif %}">
-      {% render 'graphic-cover',
-                  image: section.settings.image,
-                  image_mobile: section.settings.image_mobile,
-                  video: section.settings.video,
-                  loading: loading,
-                  fetch_priority: fetch_priority,
-                  image_sizes: '100vw' %}
+      {%- comment -%} Media — eager, non-lazy (hero = LCP). Plain <img>/<video>, NOT graphic-cover: its lazy-image path needs a section-level LazyImageController this static (no-JS) section doesn't have, so it rendered invisible (opacity 0). {%- endcomment -%}
+      {%- if section.settings.image != blank -%}
+        <picture>
+          {%- if section.settings.image_mobile != blank -%}
+            <source
+              media="(max-width: 63.99rem)"
+              sizes="100vw"
+              srcset="{{ section.settings.image_mobile | image_url: width: 600 }} 600w, {{ section.settings.image_mobile | image_url: width: 900 }} 900w, {{ section.settings.image_mobile | image_url: width: 1200 }} 1200w">
+          {%- endif -%}
+          <source
+            media="(min-width: 64rem)"
+            sizes="100vw"
+            srcset="{{ section.settings.image | image_url: width: 1200 }} 1200w, {{ section.settings.image | image_url: width: 1600 }} 1600w, {{ section.settings.image | image_url: width: 2000 }} 2000w">
+          <img
+            src="{{ section.settings.image | image_url: width: 1600 }}"
+            alt="{{ section.settings.image.alt | escape }}"
+            width="{{ section.settings.image.width }}"
+            height="{{ section.settings.image.height }}"
+            sizes="100vw"
+            class="absolute inset-0 w-full h-full object-cover"
+            loading="{{ loading }}"
+            {% if fetch_priority %}fetchpriority="high"{% endif %}>
+        </picture>
+      {%- endif -%}
+      {%- if section.settings.video != blank -%}
+        {{ section.settings.video | video_tag: muted: true, playsinline: true, autoplay: true, loop: true, image_size: '1600x', class: 'absolute inset-0 w-full h-full object-cover z-1' }}
+      {%- endif -%}
 
       {%- if has_caption -%}
         <div class="absolute inset-x-0 bottom-0 z-2 px-2 md:px-4 pb-4 md:pb-6">
