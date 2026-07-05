@@ -1,6 +1,15 @@
 {
   "sections": {
     "hero": {
+      "type": "full-bleed-hero",
+      "settings": {
+        "caption": "F/W 2025 — New arrivals",
+        "cta_title": "Shop the collection",
+        "link": "/collections/new-arrivals",
+        "dark": true
+      }
+    },
+    "split": {
       "type": "split-hero",
       "blocks": {
         "left": { "type": "panel", "settings": { "label": "Women's new arrivals", "url": "/collections/womens-new-arrivals" } },
@@ -39,5 +48,5 @@
       "block_order": ["s1", "s2", "s3"]
     }
   },
-  "order": ["hero", "recent", "feature", "notes"]
+  "order": ["hero", "split", "recent", "feature", "notes"]
 }
