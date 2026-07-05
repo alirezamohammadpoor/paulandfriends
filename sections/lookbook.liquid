@@ -1,0 +1,180 @@
+<div data-section-id="{{ section.id }}" data-section-type="lookbook" class="lookbook">
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+
+      {%- comment -%} ── Hero: full image with overlaid eyebrow / heading / caption — 51:255-258 / 52:328-331.
+          No scrim drawn in Figma. mb-1 = exact 60/100 gap to chapter 01 (chapters carry pt-14/pt-24). {%- endcomment -%}
+      {%- when 'hero' -%}
+        <section class="relative mb-1" {{ block.shopify_attributes }}>
+          <div class="relative bg-ground overflow-hidden h-[540px] md:h-[900px]">
+            {%- if block.settings.image -%}
+              <img src="{{ block.settings.image | image_url: width: 2600 }}" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}" alt="{{ block.settings.image.alt | escape }}" class="w-full h-full object-cover select-none" loading="eager" fetchpriority="high">
+            {%- endif -%}
+          </div>
+          <div class="absolute inset-x-0 bottom-0">
+            <div class="container pb-[7px] md:pb-[28px]">
+              {%- if block.settings.eyebrow != blank -%}
+                <div class="h-6 md:h-10">
+                  <p class="text-eyebrow md:text-label font-medium tracking-label uppercase text-ground">{{ block.settings.eyebrow | escape }}</p>
+                </div>
+              {%- endif -%}
+              {%- comment -%} TOKEN-GAP: 56px hero display (51:257) — no token between text-display-lg(44) and 56 {%- endcomment -%}
+              <h1 class="text-heading md:text-[56px] leading-[1.1] md:leading-[normal] font-normal text-ground max-w-[200px] md:max-w-none">{{ block.settings.heading | escape }}</h1>
+              {%- if block.settings.caption != blank -%}<p class="text-meta md:text-ui text-ground md:mt-[4px]">{{ block.settings.caption | escape }}</p>{%- endif -%}
+            </div>
+          </div>
+        </section>
+
+      {%- comment -%} ── Chapter: numbered label + image (with hotspots) + notes / shop — 51:259-271, 51:272-277, 51:278-283 ── {%- endcomment -%}
+      {%- when 'chapter' -%}
+        <section class="pt-14 md:pt-24" {{ block.shopify_attributes }}>
+          {%- if block.settings.index_label != blank -%}
+            <div class="container">
+              {%- comment -%} h-4/h-8 wrapper = exact 16/32 label-top → image-top {%- endcomment -%}
+              <div class="h-4 md:h-8">
+                <p class="text-eyebrow md:text-meta font-medium tracking-label uppercase text-ink">{{ block.settings.index_label | escape }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+
+          {%- if block.settings.layout == 'full' -%}
+            {%- comment -%} Full-bleed image, edge to edge — 51:273 (1440×720) / 52:346 (375×480) {%- endcomment -%}
+            {% render 'lookbook-image', block: block, width: 2600, ratio: 'aspect-[25/32] md:aspect-[2/1]' %}
+
+          {%- else -%}
+            {%- assign image_right = false -%}
+            {%- if block.settings.layout == 'image_right' -%}{%- assign image_right = true -%}{%- endif -%}
+            {%- comment -%} image_left: 16px both sides, tracks 900/68/440 (51:260). image_right: image bleeds
+                to the right viewport edge, tracks 524/900 (51:281 at x=540, w=900, flush right). Mobile: image full-bleed. {%- endcomment -%}
+            <div class="{% if image_right %}md:pl-4{% else %}md:px-4{% endif %}">
+              <div class="md:grid {% if image_right %}md:grid-cols-[524fr_900fr]{% else %}md:grid-cols-[900fr_440fr] md:gap-[68px]{% endif %}">
+                <div class="{% if image_right %}md:order-2{% endif %}">
+                  {% render 'lookbook-image', block: block, width: 1800, ratio: 'aspect-[25/32] md:aspect-[5/4]' %}
+                </div>
+
+                {%- comment -%} Notes col: top 32 below image top (desktop) / 24 below image (mobile);
+                    shop group bottom-aligns with image bottom via justify-between (cards bottom = 1816 = image bottom) {%- endcomment -%}
+                <div class="px-2 md:px-0 mt-6 md:mt-0 md:pt-8 md:flex md:flex-col md:justify-between {% if image_right %}md:order-1{% endif %}">
+                  <div>
+                    {%- if block.settings.notes_title != blank -%}
+                      <div class="h-6 md:h-8">
+                        <p class="text-eyebrow md:text-meta font-medium tracking-label uppercase text-ink">{{ block.settings.notes_title | escape }}</p>
+                      </div>
+                    {%- endif -%}
+                    {%- if block.settings.notes_body != blank -%}
+                      <p class="text-ui md:text-body leading-[1.6] text-ink max-w-[343px] {% if image_right %}md:max-w-[380px]{% else %}md:max-w-[360px]{% endif %}">{{ block.settings.notes_body | escape }}</p>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if block.settings.shop_product_1 != blank or block.settings.shop_product_2 != blank -%}
+                    {%- comment -%} Desktop only — absent in 52:320 {%- endcomment -%}
+                    <div class="hidden md:block">
+                      {%- comment -%} TOKEN-GAP: 9px caps (334:45) — below text-eyebrow(10); warm #6b665c → text-muted {%- endcomment -%}
+                      <div class="h-8">
+                        <p class="text-[9px] tracking-10 uppercase text-ink">{{ block.settings.shop_title | default: 'SHOP THIS LOOK' | escape }}</p>
+                      </div>
+                      <div class="grid grid-cols-2 gap-4 max-w-[368px]">
+                        {%- if block.settings.shop_product_1 != blank -%}{% render 'product-card', product: block.settings.shop_product_1 %}{%- endif -%}
+                        {%- if block.settings.shop_product_2 != blank -%}{% render 'product-card', product: block.settings.shop_product_2 %}{%- endif -%}
+                      </div>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        </section>
+
+      {%- comment -%} ── Shop the lookbook: caps label + 4-card row — 51:284 / 52:357.
+          pb = exact gap to footer hairline (4147→4232 / 3130→3256). Local grid: Figma mobile gaps 8×16 ≠ shared .product-grid. {%- endcomment -%}
+      {%- when 'shop_grid' -%}
+        {%- assign grid_limit = block.settings.product_limit | default: 4 -%}
+        <section class="container pt-14 md:pt-24 pb-[126px] md:pb-[85px]" {{ block.shopify_attributes }}>
+          {%- if block.settings.title != blank -%}
+            <div class="h-8">
+              <p class="text-meta md:text-label font-medium tracking-label uppercase text-ink">{{ block.settings.title | escape }}</p>
+            </div>
+          {%- endif -%}
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-x-2 gap-y-4 md:gap-x-4 md:gap-y-10">
+            {%- if block.settings.collection != blank -%}
+              {%- for p in block.settings.collection.products limit: grid_limit -%}{% render 'product-card', product: p %}{%- endfor -%}
+            {%- endif -%}
+          </div>
+        </section>
+
+    {%- endcase -%}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Lookbook",
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "hero",
+      "name": "Hero",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "F/W 2025 — WORKSHOP" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Built for the colder months" },
+        { "type": "text", "id": "caption", "label": "Caption" }
+      ]
+    },
+    {
+      "type": "chapter",
+      "name": "Chapter",
+      "settings": [
+        { "type": "text", "id": "index_label", "label": "Index label", "info": "e.g. 01  ·  THE OVERSHIRT" },
+        {
+          "type": "select", "id": "layout", "label": "Layout", "default": "image_left",
+          "options": [
+            { "value": "image_left", "label": "Image left · notes right" },
+            { "value": "image_right", "label": "Notes left · image right" },
+            { "value": "full", "label": "Full-bleed image" }
+          ]
+        },
+        { "type": "header", "content": "Image + hotspots" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "product", "id": "product_1", "label": "Hotspot 1 product" },
+        { "type": "range", "id": "x_1", "label": "Hotspot 1 — X %", "min": 0, "max": 100, "step": 1, "default": 35 },
+        { "type": "range", "id": "y_1", "label": "Hotspot 1 — Y %", "min": 0, "max": 100, "step": 1, "default": 45 },
+        { "type": "product", "id": "product_2", "label": "Hotspot 2 product" },
+        { "type": "range", "id": "x_2", "label": "Hotspot 2 — X %", "min": 0, "max": 100, "step": 1, "default": 55 },
+        { "type": "range", "id": "y_2", "label": "Hotspot 2 — Y %", "min": 0, "max": 100, "step": 1, "default": 70 },
+        { "type": "product", "id": "product_3", "label": "Hotspot 3 product" },
+        { "type": "range", "id": "x_3", "label": "Hotspot 3 — X %", "min": 0, "max": 100, "step": 1, "default": 70 },
+        { "type": "range", "id": "y_3", "label": "Hotspot 3 — Y %", "min": 0, "max": 100, "step": 1, "default": 40 },
+        { "type": "header", "content": "Notes" },
+        { "type": "text", "id": "notes_title", "label": "Notes title", "default": "NOTES" },
+        { "type": "textarea", "id": "notes_body", "label": "Notes body" },
+        { "type": "header", "content": "Shop this look" },
+        { "type": "text", "id": "shop_title", "label": "Shop title", "default": "SHOP THIS LOOK" },
+        { "type": "product", "id": "shop_product_1", "label": "Product 1" },
+        { "type": "product", "id": "shop_product_2", "label": "Product 2" }
+      ]
+    },
+    {
+      "type": "shop_grid",
+      "name": "Shop the lookbook",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "SHOP THE LOOKBOOK" },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "range", "id": "product_limit", "label": "Products", "min": 2, "max": 8, "step": 1, "default": 4 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook",
+      "blocks": [
+        { "type": "hero" },
+        { "type": "chapter", "settings": { "index_label": "01  ·  THE OVERSHIRT", "layout": "image_left", "notes_title": "NOTES" } },
+        { "type": "chapter", "settings": { "index_label": "02  ·  THE LAYER", "layout": "full" } },
+        { "type": "chapter", "settings": { "index_label": "03  ·  THE FINISH", "layout": "image_right", "notes_title": "PHOTOGRAPHED IN STOCKHOLM" } },
+        { "type": "shop_grid" }
+      ]
+    }
+  ]
+}
+{% endschema %}

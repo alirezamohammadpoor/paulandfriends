@@ -1,4 +1,212 @@
-.results-display ul,
-.product-grid {
-  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8;
+/* ── PLP grid ─────────────────────────────────────────────────────────────
+   Figma 13:2 / 17:2 — gutters 8px mobile / 16px desktop;
+   row gaps 23px mobile / 45px desktop (card bounding box → next row).
+   Brand landing (295:993 / 295:1163) rows sit looser: 71px / 73px. */
+.product-grid,
+.results-display ul {
+  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 md:gap-x-4;
+
+  row-gap: 23px;
+
+  @media (min-width: 48rem) {
+    row-gap: 45px;
+  }
+}
+
+.product-grid.product-grid--brand {
+  row-gap: 71px;
+
+  @media (min-width: 48rem) {
+    row-gap: 73px;
+  }
+}
+
+/* ── Filter / Sort row (Figma 19:27 / 19:39) ──────────────────────────────
+   Row = 32px from label top to hairline (+1px border = 33 nominal);
+   chips hang 8px above the label line — the bar wrapper's pt-2 makes room
+   and keeps them covered by the sticky background. */
+.collection-filter summary,
+.collection-sort summary {
+  list-style: none;
+
+  @apply cursor-pointer select-none;
+}
+.collection-filter summary::-webkit-details-marker,
+.collection-sort summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Expand-down panels overlay the content below the bar */
+.collection-panel {
+  z-index: 3;
+}
+
+/* Desktop filter scrim — dims the page while the expand-down panel is open
+   (mobile dims via the summary::before pseudo below). z-1: under the bar (z-2)
+   and panel (z-3), over the grid; clicking it closes the panel (collection.ts). */
+.collection-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-1);
+  background-color: var(--backdrop-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: var(--transition-backdrop-out);
+}
+
+@media (min-width: 48rem) {
+  [data-section-type="collection"]:has(.collection-filter[open]) .collection-scrim {
+    opacity: var(--backdrop-opacity);
+    pointer-events: auto;
+    transition: var(--transition-backdrop-in);
+  }
+}
+
+/* ── Filter panel ─────────────────────────────────────────────────────────
+   Desktop (69:78): full-width expand-down sheet beneath the bar.
+   Mobile: left slide-in drawer, 320px, sticky footer (Filter button is bar-left). */
+.collection-panel--filter {
+  @apply bg-ground;
+
+  @media (min-width: 48rem) {
+    /* Full-bleed: extend past the .container's 16px gutter so the panel's
+       background reaches the screen edges like the bar above it. */
+    @apply absolute -left-4 -right-4 top-[calc(100%+1px)];
+  }
+
+  @media (max-width: 47.9975rem) {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    right: auto;
+    z-index: 2;
+    height: 100dvh;
+
+    @apply w-80 max-w-[85vw] flex flex-col;
+
+    animation: collection-drawer-in 600ms cubic-bezier(0.34, 0.38, 0, 1);
+  }
+}
+
+/* Form fills the drawer so the footer can pin to its bottom edge */
+.collection-panel--filter form {
+  @media (max-width: 47.9975rem) {
+    @apply flex flex-col flex-1 min-h-0;
+  }
+}
+
+.collection-panel__body {
+  @media (min-width: 48rem) {
+    /* px-4 re-aligns the columns under Filter/Sort now the panel is full-bleed */
+    @apply pt-8 pb-8 px-4;
+  }
+
+  @media (max-width: 47.9975rem) {
+    @apply flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pt-6 pb-6;
+  }
+}
+
+/* Groups: equal columns in one row (desktop) — auto-fits N (4, or 5 when Size
+   splits into Clothing + Shoe size); stacked +24px (mobile) */
+.collection-panel__groups {
+  @media (min-width: 48rem) {
+    @apply grid grid-flow-col auto-cols-fr gap-x-2 gap-y-8;
+  }
+
+  @media (max-width: 47.9975rem) {
+    > details + details {
+      @apply mt-6;
+    }
+  }
+}
+
+/* Drawer chrome (mobile only) */
+.collection-panel__head {
+  @apply hidden;
+
+  @media (max-width: 47.9975rem) {
+    @apply flex items-center shrink-0 h-14 px-2;
+  }
+}
+
+.collection-panel__foot {
+  @apply hidden;
+
+  @media (max-width: 47.9975rem) {
+    @apply grid gap-2 shrink-0 p-2;
+  }
+}
+
+/* The summary's × child becomes the drawer close control when open */
+.collection-filter__close {
+  display: none;
+}
+
+@media (max-width: 47.9975rem) {
+  /* Lift the whole bar above the page header while the drawer is open */
+  .collection-filterbar:has(.collection-filter[open]) {
+    z-index: var(--z-drawer);
+  }
+
+  body:has(.collection-filter[open]) {
+    @apply overflow-hidden;
+  }
+
+  /* Backdrop is the summary's pseudo — any tap on it toggles the details shut */
+  .collection-filter[open] > summary::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--backdrop-color);
+    opacity: var(--backdrop-opacity);
+    animation: collection-backdrop-in 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8);
+  }
+
+  /* × sits over the left drawer's top-right corner */
+  .collection-filter[open] > summary .collection-filter__close {
+    display: flex;
+    position: fixed;
+    top: 7px;
+    left: calc(min(20rem, 85vw) - 2.5rem);
+    right: auto;
+    z-index: 3;
+    padding: 8px;
+  }
+
+  /* Hide the in-bar open glyph swap while the drawer owns the viewport */
+  .collection-filter[open] > summary > .collection-filter__label {
+    visibility: hidden;
+  }
+}
+
+@keyframes collection-drawer-in {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes collection-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--backdrop-opacity);
+  }
+}
+
+/* ── Filter checkbox (69:78 / 70:86) ──────────────────────────────────────
+   14px square, hairline outline; checked = solid ink fill, no glyph. */
+.collection-check {
+  -webkit-appearance: none;
+  appearance: none;
+
+  @apply block size-3.5 shrink-0 border border-line bg-ground;
+
+  &:checked {
+    @apply bg-ink border-ink;
+  }
 }

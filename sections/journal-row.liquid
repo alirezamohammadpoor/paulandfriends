@@ -1,0 +1,76 @@
+{%- comment -%}
+  Curated editorial row — Figma 44:68 (desktop) / 44:88 (mobile).
+  Desktop: one 4-col grid — the header (tracked-caps label + subtitle) IS the
+  first column; the three story slots fill columns 2–4.
+  Mobile: header block on top, 2-col story grid, third slot wraps below.
+{%- endcomment -%}
+<div data-section-id="{{ section.id }}" data-section-type="journal-row" class="container py-16 md:py-20">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-x-2 md:gap-x-4 gap-y-5">
+
+    {%- comment -%} ── Header column — Figma 44:69/44:70 (D), 44:89/44:90 (M) ── {%- endcomment -%}
+    <div class="col-span-2 md:col-span-1 pb-[6px] md:pb-0">
+      {%- if section.settings.title != blank -%}
+        <p class="text-meta md:text-label font-medium uppercase tracking-label text-ink">{{ section.settings.title | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.subtitle != blank -%}
+        <p class="text-meta md:text-ui text-ink mt-2.5">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ── Story slots — Figma 44:71/76/81 (D), 44:91/96/101 (M) ── {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign slot_url = block.settings.url
+        assign slot_tag = 'div'
+        if slot_url != blank
+          assign slot_tag = 'a'
+        endif
+      -%}
+      <{{ slot_tag }}{% if slot_url != blank %} href="{{ slot_url }}"{% endif %} class="block group" {{ block.shopify_attributes }}>
+        <div class="aspect-[351/400] md:aspect-[17/20] bg-ground overflow-hidden">
+          {%- if block.settings.image -%}
+            <img
+              src="{{ block.settings.image | image_url: width: 900 }}"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+              alt="{{ block.settings.image.alt | default: block.settings.title | escape }}"
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              loading="lazy"
+            >
+          {%- endif -%}
+        </div>
+        <div class="mt-2 md:mt-4">
+          {%- if block.settings.eyebrow != blank -%}
+            {%- comment -%}TOKEN-GAP: 9px mobile card eyebrow (Figma 44:93) — no 9px step in the type scale{%- endcomment -%}
+            <p class="text-[9px] max-md:leading-[1.2] md:text-eyebrow font-medium uppercase tracking-label text-ink">{{ block.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h3 class="text-ui md:text-md font-normal text-ink min-h-8{% if block.settings.eyebrow != blank %} mt-[5px] md:mt-1{% endif %}">{{ block.settings.title | escape }}</h3>
+          {%- if slot_url != blank -%}
+            <span class="inline-block text-meta md:text-label text-ink underline [text-underline-position:from-font]">Read story</span>
+          {%- endif -%}
+        </div>
+      </{{ slot_tag }}>
+    {%- endfor -%}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Journal row",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Notes for the season" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle" }
+  ],
+  "blocks": [
+    { "type": "story", "name": "Story", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+      { "type": "text", "id": "title", "label": "Title" },
+      { "type": "url", "id": "url", "label": "Link" }
+    ] }
+  ],
+  "presets": [ { "name": "Journal row", "blocks": [ { "type": "story" }, { "type": "story" }, { "type": "story" } ] } ]
+}
+{% endschema %}

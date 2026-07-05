@@ -1,42 +1,12 @@
-{%- comment %}
-
-  Section Header
-  ------------------------------------------------------------------------------
-
-  Usage:
-
-  {% render 'section-header',
-             title: { text } - optional
-             subtitle: { text } - optional
-             actions: { html } - optional
-
-             title_tag: { text } - optional - defaults to h3
-  %}
-
-{% endcomment -%}
-
-{%- liquid
-  if title_tag == blank
-    assign title_tag = 'h3'
-  endif
--%}
-
-<div class="section-header">
-  {% if title != blank %}
-    <{{ title_tag }} class="section-header__title">
-      {{ title }}
-    </{{ title_tag }}>
-  {% endif %}
-
-  {% if subtitle != blank %}
-    <div class="section-header__subtitle">
-      {{ subtitle }}
-    </div>
-  {% endif %}
-
-  {% if actions != blank %}
-    <div class="section-header__actions">
-      {{ actions }}
-    </div>
-  {% endif %}  
+{%- comment -%}
+  Section Header — P&F curated-row label (Figma 43:4 / 44:68 headers: ink, Medium,
+  11px mobile / 12px desktop, tracking 0.08em, inside a 32px header zone).
+  {% render 'section-header', title: 'Recently added', subtitle: '', actions: html %}
+{%- endcomment -%}
+<div class="section-header flex items-start justify-between gap-4 h-8">
+  <div class="min-w-0">
+    {%- if title != blank -%}<p class="text-meta md:text-label font-medium uppercase tracking-label text-ink">{{ title | escape }}</p>{%- endif -%}
+    {%- if subtitle != blank -%}<p class="text-meta md:text-ui text-ink mt-2.5">{{ subtitle | escape }}</p>{%- endif -%}
+  </div>
+  {%- if actions != blank -%}<div class="shrink-0">{{ actions }}</div>{%- endif -%}
 </div>

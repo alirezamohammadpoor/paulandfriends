@@ -1,0 +1,13 @@
+{%- comment -%}
+  Single product card, rendered for the current product context.
+  Fetched by recentlyViewed JS via the Section Rendering API:
+  /products/{handle}?section_id=product-card-ajax
+{%- endcomment -%}
+{% render 'product-card', product: product %}
+
+{% schema %}
+{
+  "name": "Product card (AJAX)",
+  "settings": []
+}
+{% endschema %}

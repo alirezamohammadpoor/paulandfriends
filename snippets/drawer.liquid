@@ -4,6 +4,8 @@
   @param {string} [id] - The ID of the drawer
   @param {string} [title] - The title of the drawer
   @param {string} [title_html] - The html content of the drawer title - will take precedence over title for display
+  @param {string} [header_html] - Replaces the centred title row with custom left-aligned header content (close button kept, right-aligned)
+  @param {string} [close_label] - Text for the close button (e.g. 'Close'); defaults to the × glyph
   @param {string} [content] - The content of the drawer body
   @param {string} [component] - The component of the drawer
   @param {string} [origin] - The side of the screen the drawer opens from - defaults to 'left'
@@ -32,13 +34,15 @@
     class="h-full flex flex-col overflow-y-scroll overflow-scroll no-scrollbar"
     data-scroller
   >
-    <div class="sticky top-0 bg-white container flex justify-between items-center py-5">
-      <div>{{ display_title }}</div>
-
-      <button
-        data-close
-        aria-label="Close Menu"  
-      >Close</button>
+    {%- comment -%} Header — centred wordmark-style title + × (Figma 126:82) {%- endcomment -%}
+    <div class="sticky top-0 z-1 bg-ground container relative flex items-center h-14 shrink-0 {% if header_html %}gap-3 border-b border-line{% else %}justify-center{% endif %}">
+      {%- if header_html -%}
+        <div class="flex-1 min-w-0">{{ header_html }}</div>
+        <button data-close class="shrink-0 {% if close_label %}text-label uppercase tracking-label{% else %}text-icon{% endif %} leading-none text-ink hover:text-muted transition-colors" aria-label="Close">{%- if close_label -%}{{ close_label }}{%- else -%}&times;{%- endif -%}</button>
+      {%- else -%}
+        <div class="text-wordmark uppercase tracking-wordmark font-medium text-ink">{{ display_title }}</div>
+        <button data-close class="absolute right-4 text-icon leading-none text-ink hover:text-muted transition-colors" aria-label="Close">&times;</button>
+      {%- endif -%}
     </div>
 
     <div class="container">

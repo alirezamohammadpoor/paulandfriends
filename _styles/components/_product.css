@@ -1,31 +1,162 @@
 .product-detail-gallery {
-  @apply mb-5 lg:mb-0;
+  @apply mb-7 lg:mb-0;
 
   display: none;
 
+  /* Mobile: single block (Embla swipe). Desktop: thumbnail rail + stacked image column. */
   &[aria-current="true"] {
-    display: block;
-  } 
-
-  .product-detail-gallery__list {
-    @apply hidden flex-col gap-y-3 lg:flex;
-  }
-
-
-  /* Slideshow on mobile */
-  .product-detail-gallery__slideshow {
-    @apply lg:hidden;
-  }
-
-  .embla {
-    
+    @apply block lg:flex lg:items-start lg:gap-4;
   }
 
   .embla__viewport {
-    @apply relative w-full overflow-hidden;
-  }   
+    /* Desktop: drop the grey viewport ground so the inter-image gap reads as the white page */
+    @apply relative w-full overflow-hidden bg-placeholder lg:overflow-visible lg:bg-transparent;
+  }
+
+  /* Desktop: Embla disabled (breakpoint active:false) → slides stack vertically and scroll with the page */
+  .embla__container {
+    @apply lg:block;
+  }
+  /* Desktop: 4px gap between the stacked images (mobile carousel = flush slides, unaffected) */
+  .embla__slide:not(:last-child) {
+    @apply lg:mb-1;
+  }
+  .product-detail-gallery__slideshow {
+    @apply lg:flex-1 lg:min-w-0;
+  }
 }
 
-.product-detail-form {
-  padding: 0 clamp(30px, 10px + 3.9vw, 80px);
+/* Gallery thumbnail rail — desktop only, vertical sticky rail left of the stacked images; mobile uses the 1/N counter */
+.pdg-thumbs {
+  @apply hidden lg:flex lg:flex-col lg:gap-2 lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_1rem)] lg:self-start lg:shrink-0;
+}
+.pdg-thumb {
+  @apply block aspect-[4/5] bg-placeholder cursor-pointer overflow-hidden p-0 border-0;
+
+  width: 72px;
+}
+.pdg-thumb img {
+  /* object-cover (matches the main slide) — fills the thumb tile */
+  @apply h-full w-full object-cover;
+}
+.pdg-thumb[aria-current="true"] {
+  @apply outline outline-1 outline-ink;
+
+  outline-offset: -1px;
+}
+
+/* Variant chips (size / non-swatch options) — Figma 68:4 / 67:8.
+   Borderless: selection is shown by an ink underline, not a fill/border. */
+.vp-chip {
+  /* h-8 chip, 11 Medium label; dimensions unchanged */
+  @apply inline-flex items-center justify-center min-w-8 h-8 px-2.5 text-meta font-medium tracking-4 leading-none text-ink cursor-pointer transition-colors;
+}
+/* Size chips: hug + wrap. Negative left margin cancels the first chip's px so the row
+   sits flush-left under the SIZE label (chips are borderless, so the offset is invisible). */
+.vp-grid {
+  @apply flex flex-wrap gap-2 -ml-2.5;
+}
+.vp-input input:not(:disabled):not(:checked) + .vp-chip:hover {
+  @apply underline decoration-1 underline-offset-4 decoration-line;
+}
+.vp-input input:checked + .vp-chip {
+  @apply underline decoration-1 underline-offset-4 decoration-ink;
+}
+.vp-input input:disabled + .vp-chip {
+  @apply text-disabled line-through cursor-not-allowed;
+}
+.vp-input input:focus-visible + .vp-chip {
+  @apply outline outline-2 outline-ink outline-offset-2;
+}
+
+/* Colour swatch option — 24px mobile / 28px desktop squares. Borderless:
+   selection is shown by an ink underline under the square (Figma 36:183 / 63:8).
+   pb-1.5 + transparent bottom border reserve the underline space (no layout shift). */
+.vp-swatch {
+  @apply inline-flex cursor-pointer border-b border-transparent pb-1.5;
+}
+.vp-swatch .swatch {
+  @apply w-6 h-6 lg:w-7 lg:h-7;
+}
+/* Neutralise the shared swatch outline ring on PDP variant swatches (focus-visible ring kept for a11y) */
+.vp-input input[type="radio"]:checked + .vp-swatch .swatch,
+.vp-input input[type="radio"]:not(:disabled):not(:checked) + .vp-swatch:hover .swatch {
+  outline: none;
+}
+.vp-input input[type="radio"]:checked + .vp-swatch {
+  @apply border-ink;
+}
+.vp-input input[type="radio"]:not(:disabled):not(:checked) + .vp-swatch:hover {
+  @apply border-line;
+}
+
+/* PDP accordions — Figma 68:27 */
+.pdp-acc summary {
+  list-style: none;
+}
+.pdp-acc summary::-webkit-details-marker {
+  display: none;
+}
+.pdp-acc__mark {
+  @apply shrink-0 leading-none;
+}
+.pdp-acc__mark::after {
+  content: '+';
+}
+.pdp-acc[open] .pdp-acc__mark::after {
+  content: '−';
+}
+
+/* ATC failed state — error line replaces the stock note (Figma 364:82) */
+.product-detail-form:has([data-atc-error]:not([hidden])) [data-stock-note] {
+  display: none;
+}
+
+/* Size guide modal — bounded sheet 640×720, 40px padding (Figma 34:162) */
+.size-guide {
+  @apply bg-transparent p-0 w-[92vw] max-w-[640px];
+  border: 0;
+}
+.size-guide::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+.size-guide__inner {
+  @apply bg-ground p-6 md:p-10 md:min-h-[718px];
+}
+
+/* PDP details dash-list — 12/1.7 ink incl. the dash (Figma 36:215) */
+.pdp-dashlist {
+  @apply text-label leading-[1.7] text-ink;
+}
+.pdp-dashlist li {
+  @apply relative pl-5 py-0.5;
+}
+.pdp-dashlist li::before {
+  content: '—';
+  @apply absolute left-0 text-ink;
+}
+
+/* ── Cross-sell — Wear it with (Layout A) / Related · Recently viewed (Layout B).
+   PLP-style product grid, matching .product-grid columns + row-gaps. ── */
+.cross-sell__head {
+  @apply mb-4 lg:mb-6;
+}
+.cross-sell__tabs {
+  @apply flex items-baseline gap-5 lg:gap-6;
+}
+.cross-sell__tab {
+  @apply bg-transparent text-meta lg:text-label font-medium uppercase tracking-label text-ink pb-1 border-0 border-b border-transparent cursor-pointer transition-colors;
+}
+.cross-sell__tab.is-active {
+  @apply text-ink border-ink;
+}
+.cross-sell__grid {
+  @apply grid grid-cols-2 lg:grid-cols-4 gap-x-2 md:gap-x-4;
+
+  row-gap: 23px;
+}
+@media (min-width: 48rem) {
+  .cross-sell__grid {
+    row-gap: 45px;
+  }
 }

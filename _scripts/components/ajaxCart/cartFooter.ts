@@ -11,24 +11,27 @@ export default class CartFooter extends BaseComponent {
   static TYPE = 'cart-footer'
 
   submit: HTMLButtonElement
-  subtotalPrice: HTMLElement
+  subtotalPrices: HTMLElement[]
 
   constructor(el: HTMLElement) {
     super(el, {
       watchCartUpdate: true,
     })
-    
+
     this.submit = this.qs(selectors.submit) as HTMLButtonElement
-    this.subtotalPrice = this.qs(selectors.subtotalPrice)
+    // The price renders in the subtotal row AND inside the checkout label ("Continue to checkout — €505")
+    this.subtotalPrices = Array.from(this.qsa(selectors.subtotalPrice)) as HTMLElement[]
   }
 
   onCartUpdate(e: CartAPIEvent) {
     const { cart } = e.detail
 
-    this.subtotalPrice.textContent = cart.items_subtotal_price_formatted
+    this.subtotalPrices.forEach(el => {
+      el.textContent = cart.items_subtotal_price_formatted
+    })
 
     if (cart.items.length === 0) {
-      this.submit.setAttribute('disabled', 'true')      
+      this.submit.setAttribute('disabled', 'true')
     }
     else {
       this.submit.removeAttribute('disabled')

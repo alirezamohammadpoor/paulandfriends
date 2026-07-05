@@ -1,16 +1,16 @@
+/* Cart drawer — Figma 49:241 (D) / 49:284 (M), empty 356:6 / 356:53.
+   Mobile-first: 8px gutter, 48px header; md: 16px gutter, 64px header. */
+
 .ajax-cart {
-  --ajax-cart-padding-h: 33px;
-  --ajax-cart-inner-padding-h: 14px;
-  --ajax-cart-padding-v: 25px;
+  --ajax-cart-padding-h: 8px;
   --z-body: 1;
   --z-footer: 2;
   --z-empty: 4;
   --z-header: 5;
 
-  @apply fixed z-(--z-ajax-cart) top-0 right-0 h-screen w-full max-w-[min(90vw,500px)] bg-white;
+  @apply fixed z-(--z-ajax-cart) top-0 right-0 h-screen w-full md:max-w-[min(calc(100vw_-_32px),440px)] flex flex-col bg-ground;
   @apply translate-x-full;
   transition: var(--transition-drawer-out);
-
   pointer-events: none;
 
   &:not([aria-hidden="true"]) {
@@ -20,77 +20,158 @@
   }
 }
 
+@media (min-width: 48rem) {
+  .ajax-cart {
+    --ajax-cart-padding-h: 16px;
+  }
+}
+
+.ajax-cart__form {
+  @apply flex flex-col flex-1 min-h-0;
+}
+
+/* Header — top-aligned per node: label top sits at half the header height */
 .ajax-cart__header {
-  @apply relative flex items-center justify-end;
-
-  z-index: var(--z-header);  
-  height: var(--header-height);
-
-  padding: 0 calc(var(--ajax-cart-padding-h) + var(--ajax-cart-inner-padding-h));
+  @apply flex items-start justify-between shrink-0 h-12 md:h-16;
+  padding: 0 var(--ajax-cart-padding-h);
+  z-index: var(--z-header);
 }
 
+.ajax-cart__header-label {
+  @apply pt-6 md:pt-8;
+}
+
+.ajax-cart__close {
+  @apply pt-4 md:pt-6;
+}
+
+/* Body grows to fill the drawer so the footer (subtotal + checkout) pins to the
+   bottom; min-h-0 + overflow-y-auto lets it scroll once items overflow. */
 .ajax-cart__body {
-  @apply relative;
-
-  z-index: var(--z-body);  
-  padding: 0 var(--ajax-cart-padding-h) var(--ajax-cart-padding-v);
+  @apply flex-1 min-h-0 overflow-y-auto;
+  z-index: var(--z-body);
 }
 
-.ajax-cart__item {
-  &.is-being-removed {
-    cursor: not-allowed;
-  }  
+.ajax-cart__list {
+  padding: 24px var(--ajax-cart-padding-h);
 }
 
+/* Line items: 8/8 around each on mobile, 16-above / 8-below on desktop.
+   List padding owns the outer 24s. */
 .ajax-cart__item-inner {
-  @apply flex items-start gap-x-4;
-  padding: 20px var(--ajax-cart-inner-padding-h);
-
+  @apply flex items-start gap-3 md:gap-4 pt-2 pb-2 md:pb-4;
   transition: opacity 250ms ease-in-out;
 
   .is-removing &,
   .is-updating & {
-    opacity: 0.5;
-    pointer-events: none;
-    cursor: not-allowed;
+    @apply opacity-50 pointer-events-none cursor-not-allowed;
   }
+}
 
-  /* List of item details */
-  ul {
-    @apply text-sm
-  }
+.ajax-cart__item:first-child .ajax-cart__item-inner {
+  @apply pt-0;
+}
 
-  img {
-    @apply w-25 aspect-product object-contain;
+.ajax-cart__item:last-child .ajax-cart__item-inner {
+  @apply pb-0;
+}
 
-    &.is-cached {
-      transition: none;
+.ajax-cart__item-media img {
+  @apply w-16 h-22 md:w-18 md:h-24 object-cover bg-ground select-none;
+}
+
+/* Meta row: options · qty · remove. Mobile reads as one muted line with
+   Remove wrapping to its own row; desktop is a single row, Remove right. */
+.ajax-cart__item-meta {
+  @apply flex flex-col items-start gap-2.5 text-meta md:text-label text-ink;
+}
+
+.ajax-cart__item-qty {
+  @apply flex items-center gap-2;
+}
+
+.ajax-cart__item-remove {
+  @apply text-left;
+}
+
+/* Quantity adjuster — strip the bordered-box base (_forms.css) down to the
+   comp's inline glyphs. Mobile hides the steppers: the input reads as the
+   "Qty 1" value inside the meta line. */
+.ajax-cart .quantity-adjuster {
+  @apply h-auto border-0 items-center;
+
+  button {
+    @apply inline-flex p-1 text-ink;
+
+    svg {
+      width: 8px;
+      height: auto;
     }
-  }  
+  }
+
+  input[type="number"] {
+    @apply flex-none min-w-0 p-0 w-5 text-center text-ink;
+    /* Beat the global `input { font-size: 16px !important }` (iOS zoom guard) so the stepper value matches the small meta scale */
+    font-size: 11px !important;
+  }
+}
+
+/* Extras — separated by whitespace; inner padding follows the drawer gutter */
+.ajax-cart__shipping {
+  padding: 16px var(--ajax-cart-padding-h) 22px;
+}
+
+.ajax-cart__pairwith {
+  padding: 16px var(--ajax-cart-padding-h) 28px;
+}
+
+.ajax-cart__pairwith-media {
+  @apply w-14 h-19 md:w-18 md:h-24;
+}
+
+@media (min-width: 48rem) {
+  .ajax-cart__shipping {
+    padding: 24px var(--ajax-cart-padding-h) 30px;
+  }
+
+  .ajax-cart__pairwith {
+    padding: 24px var(--ajax-cart-padding-h) 32px;
+  }
 }
 
 .ajax-cart__footer {
-  @apply sticky bottom-0 flex flex-col gap-y-5;
-  z-index: var(--z-footer);  
-  padding: 0 var(--ajax-cart-padding-h) var(--ajax-cart-padding-v);
+  @apply shrink-0 bg-ground;
+  padding: 16px var(--ajax-cart-padding-h);
+  z-index: var(--z-footer);
 }
 
-.ajax-cart__footer-row {
-  padding: 0 var(--ajax-cart-inner-padding-h);
+@media (min-width: 48rem) {
+  .ajax-cart__footer {
+    padding: 24px var(--ajax-cart-padding-h);
+  }
 }
 
-.ajax-cart__total-price {
+/* Checkout dark anchor — 48px / 56px tall per node */
+.ajax-cart__checkout {
+  @apply flex items-center justify-center w-full h-12 md:h-14 bg-ink text-ground border border-ink;
+  @apply text-label md:text-ui font-medium leading-none tracking-[0.04em];
+  transition: background-color 250ms ease, border-color 250ms ease;
 
+  &:not([disabled]):hover {
+    @apply bg-ink-soft border-ink-soft;
+  }
+
+  &[disabled] {
+    @apply opacity-40 pointer-events-none;
+  }
 }
 
+/* Empty state — left-aligned block, 16px inset on both breakpoints,
+   title top at 40% of the drawer height (matches both nodes exactly) */
 .ajax-cart__empty {
-  @apply absolute top-0 left-0 h-full w-full flex flex-col justify-center bg-white;
-  z-index: var(--z-empty);  
-
-  /* @TODO...something about this inner padding? */
-  padding: 0 calc(var(--ajax-cart-padding-h) + var(--ajax-cart-inner-padding-h));
-
-  @apply opacity-0 pointer-events-none;
+  @apply absolute inset-0 flex flex-col justify-start bg-ground opacity-0 pointer-events-none;
+  z-index: var(--z-empty);
+  padding: 0 16px;
   transition: opacity 100ms ease-out;
 
   .is-empty & {
@@ -100,15 +181,5 @@
 }
 
 .ajax-cart__empty-text {
-  opacity: 0;
-  transform: translateY(10px);
-  transition-property: opacity, transform;
-  transition-duration: 0.5s;
-  transition-timing-function: ease;
-
-  .is-empty & {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: 0.3s;
-  }
+  margin-top: 40vh;
 }

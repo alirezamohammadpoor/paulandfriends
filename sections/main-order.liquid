@@ -1,115 +1,164 @@
-<section>
-  <div class="container">
-    {%- capture title -%}
-      Order {{ order.name }}
-    {%- endcapture -%}
+{%- liquid
+  assign tracking_url = ''
+  assign fulfillment_date = ''
+  for fulfillment in order.fulfillments
+    assign fulfillment_date = fulfillment.created_at
+    if tracking_url == '' and fulfillment.tracking_url != blank
+      assign tracking_url = fulfillment.tracking_url
+    endif
+  endfor
+-%}
 
-    {%- capture actions -%}
-      <a href="{{ routes.account_url }}">Return to Account Details</a>
-    {%- endcapture -%}
+<section data-section-id="{{ section.id }}">
+  <div class="container py-8 lg:py-16">
+    <div class="lg:grid lg:grid-cols-4 lg:gap-4">
 
-    {% render 'section-header',
-              title: title,
-              actions: actions,
-              title_tag: 'h1'
-    %}    
+      {%- comment -%} ── Account sidebar ── {%- endcomment -%}
+      {% render 'account-sidebar', current: 'orders' %}
 
-    <div class="account-main">
-      <div class="flex-1">
-        <h3>Order Items</h3>
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Price</th>
-              <th>Qty</th>
-              <th>Total</th>
-            </tr>
-          </thead>          
-          <tbody>
-            {% for line_item in order.line_items %} 
-              <tr>
-                <td>
-                  <div>{{ line_item.product.title | link_to: line_item.product.url }}</div>
-                  {% comment %} Only show this line if there is non-default content {% endcomment %}
-                  {% if line_item.variant.title != "Default Title" %}
-                    <div>{{ line_item.variant.title }}</div>
-                  {% endif %}                
-                </td>
-                <td>{{ line_item.price | money }}</td>
-                <td>{{ line_item.quantity }}</td>
-                <td>{{ line_item.quantity | times: line_item.price | money }}</td>                
-              </tr>
-            {% endfor %}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="3">{{ 'customer.order.subtotal' | t }}</td>
-              <td>{{ order.subtotal_price | money }}</td>
-            </tr>
+      {%- comment -%} ── Order detail ── {%- endcomment -%}
+      <div class="lg:col-span-3 mt-6 lg:mt-0 min-w-0">
+        {%- comment -%} Figma starts the back link 16px above the sidebar eyebrow on desktop {%- endcomment -%}
+        <a href="{{ routes.account_url }}" class="inline-block lg:-mt-4 text-ui text-muted underline underline-offset-4 hover:text-ink">&larr;&#160; Back to orders</a>
 
-            {% for discount in order.discounts %}
-              <tr>
-                <td colspan="3">{{ discount.code }} {{ 'customer.order.discount' | t }}</td>
-                <td>{{ discount.savings | money }}</td>
-              </tr>
-            {% endfor %}
-
-            {% for shipping_method in order.shipping_methods %}
-              <tr>
-                <td colspan="3">{{ 'customer.order.shipping' | t }} ({{ shipping_method.title }})</td>
-                <td>
-                  {% if shipping_method.price == 0 %}
-                    Free
-                  {% else %}
-                    {{ shipping_method.price | money }}
-                  {% endif %}
-                </td>
-              </tr>
-            {% endfor %}
-
-            {% for tax_line in order.tax_lines %}
-              <tr>
-                <td colspan="3">{{ 'customer.order.tax' | t }} ({{ tax_line.title }} {{ tax_line.rate | times: 100 }}%)</td>
-                <td>{{ tax_line.price | money }}</td>
-              </tr>
-            {% endfor %}
-
-            <tr>
-              <td colspan="3">{{ 'customer.order.total' | t }}</td>
-              <td>
-                {% if order.total_price == 0 %}
-                  Free
-                {% else %}
-                  {{ order.total_price | money }}
-                {% endif %}
-              </td>              
-            </tr>
-          </tfoot>          
-        </table>
-      </div>
-
-      <div>
-        <h3>Details</h3>
-
-        <p>
-          <span>{{ 'customer.order.payment_status' | t }}: </span> {{- order.financial_status_label -}}
-          <br />
-          <span>{{ 'customer.order.fulfillment_status' | t }}: </span> {{- order.fulfillment_status_label -}}
+        <h1 class="text-section lg:text-title-lg mt-4 lg:mt-2">Order &#8470; {{ order.name | remove: '#' }}</h1>
+        <p class="text-ui lg:text-body text-muted mt-1 lg:mt-4">
+          Placed
+          <span class="lg:hidden">{{ order.created_at | date: "%-d %b" }}</span>
+          <span class="hidden lg:inline">{{ order.created_at | date: "%-d %B %Y" }}</span>
+          &middot;
+          {{ order.fulfillment_status_label }}
+          {%- if fulfillment_date != '' %}
+            <span class="lg:hidden">{{ fulfillment_date | date: "%-d %b %Y" }}</span>
+            <span class="hidden lg:inline">{{ fulfillment_date | date: "%-d %B %Y" }}</span>
+          {%- endif %}
         </p>
-        
-        <br />
-        <p class="type-fine">Shipping Status</p>
-        {{- order.shipping_address | format_address -}}
-        
-        <br />
-        <p class="type-fine">Billing Address</p>
-        {{- order.billing_address | format_address -}}
 
-        <br />
-        <p>
-          <a href="{{ routes.account_url }}" class="btn">View Account</a>
-        </p>        
+        {%- comment -%} ── Items ── {%- endcomment -%}
+        <div class="mt-6 lg:mt-4 pb-6 lg:pb-4">
+          <p class="pt-6 text-meta font-medium uppercase tracking-6 text-muted">Items</p>
+
+          <div class="mt-4 lg:mt-2.5 flex flex-col gap-4 lg:gap-6">
+            {% for line_item in order.line_items %}
+              <div class="flex items-start gap-2 lg:gap-4">
+                <div class="w-14 h-18 lg:w-16 lg:h-20 bg-ground overflow-hidden shrink-0">
+                  {% if line_item.image %}
+                    <img
+                      src="{{ line_item.image | image_url: width: 128 }}"
+                      alt="{{ line_item.title | escape }}"
+                      width="64"
+                      height="80"
+                      loading="lazy"
+                      class="w-full h-full object-cover"
+                    >
+                  {% endif %}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  {% assign item_vendor = line_item.vendor | default: line_item.product.vendor %}
+                  {% if item_vendor != blank %}
+                    <p class="text-eyebrow font-medium uppercase tracking-label text-muted">{{ item_vendor | escape }}</p>
+                  {% endif %}
+                  <a href="{{ line_item.product.url }}" class="block text-body-lg text-ink hover:text-muted transition-colors mt-1">{{ line_item.product.title | default: line_item.title | escape }}</a>
+                  {% if line_item.variant.title != "Default Title" and line_item.variant.title != blank %}
+                    <p class="text-ui text-muted mt-1">
+                      {%- for option in line_item.options_with_values -%}
+                        {%- unless forloop.first %} &middot; {% endunless -%}
+                        {%- assign option_name_down = option.name | downcase -%}
+                        {%- if option_name_down == 'size' -%}Size {{ option.value | escape }}{%- else -%}{{ option.value | escape }}{%- endif -%}
+                      {%- endfor -%}
+                    </p>
+                  {% endif %}
+                </div>
+
+                <p class="text-body-lg font-medium text-ink text-right shrink-0">{% render 'price-formatted', price: line_item.final_line_price %}</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        {%- comment -%} ── Totals ── {%- endcomment -%}
+        <dl class="w-full lg:w-80 lg:ml-auto mt-4 lg:mt-6">
+          <div class="flex items-baseline justify-between">
+            <dt class="text-meta font-medium uppercase tracking-6 text-muted">{{ 'customer.order.subtotal' | t }}</dt>
+            <dd class="text-ui font-medium text-ink">{% render 'price-formatted', price: order.subtotal_price %}</dd>
+          </div>
+
+          {% for discount in order.discounts %}
+            <div class="flex items-baseline justify-between mt-4">
+              <dt class="text-meta font-medium uppercase tracking-6 text-muted">{{ discount.code | escape }} {{ 'customer.order.discount' | t }}</dt>
+              <dd class="text-ui font-medium text-ink">{% render 'price-formatted', price: discount.savings %}</dd>
+            </div>
+          {% endfor %}
+
+          {% for shipping_method in order.shipping_methods %}
+            <div class="flex items-baseline justify-between mt-4">
+              <dt class="text-meta font-medium uppercase tracking-6 text-muted">{{ 'customer.order.shipping' | t }}</dt>
+              <dd class="text-ui font-medium text-ink">{% render 'price-formatted', price: shipping_method.price %}</dd>
+            </div>
+          {% endfor %}
+
+          {% for tax_line in order.tax_lines %}
+            <div class="flex items-baseline justify-between mt-4">
+              <dt class="text-meta font-medium uppercase tracking-6 text-muted">{% if tax_line.title != blank %}{{ tax_line.title | escape }}{% else %}{{ 'customer.order.tax' | t }}{% endif %} ({{ tax_line.rate | times: 100 }}%)</dt>
+              <dd class="text-ui font-medium text-ink">{% render 'price-formatted', price: tax_line.price %}</dd>
+            </div>
+          {% endfor %}
+
+          <div class="flex items-baseline justify-between mt-2">
+            <dt class="text-meta font-medium uppercase tracking-6 text-ink">{{ 'customer.order.total' | t }}</dt>
+            <dd class="text-ui font-medium text-ink">{% render 'price-formatted', price: order.total_price %}</dd>
+          </div>
+        </dl>
+
+        {%- comment -%} ── Delivery / Billing ── {%- endcomment -%}
+        {%- comment -%} TOKEN-GAP: Figma address lines are 13.5px/16px — between text-ui (13) and text-body (14) {%- endcomment -%}
+        <div class="mt-4 lg:mt-6 pt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <p class="text-meta font-medium uppercase tracking-6 text-muted">Delivery</p>
+            {%- assign addr = order.shipping_address -%}
+            <div class="mt-2 text-[13.5px] leading-[16px] text-ink">
+              <p>
+                {{ addr.first_name | capitalize | escape }} {{ addr.last_name | capitalize | escape }}<br>
+                {%- if addr.company != blank %}{{ addr.company | escape }}<br>{% endif -%}
+                {{ addr.address1 | escape }}{% if addr.address2 != blank %}<br>{{ addr.address2 | escape }}{% endif %}
+              </p>
+              <p class="mt-2">
+                {{ addr.zip | upcase | escape }} {{ addr.city | capitalize | escape }}<br>
+                {{ addr.country | escape }}
+              </p>
+              {% if addr.phone != blank %}
+                <p class="mt-2">{{ addr.phone | escape }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="hidden lg:block">
+            <p class="text-meta font-medium uppercase tracking-6 text-muted">Billing</p>
+            {%- assign addr = order.billing_address -%}
+            <div class="mt-2 text-[13.5px] leading-[16px] text-ink">
+              <p>
+                {{ addr.first_name | capitalize | escape }} {{ addr.last_name | capitalize | escape }}<br>
+                {%- if addr.company != blank %}{{ addr.company | escape }}<br>{% endif -%}
+                {{ addr.address1 | escape }}{% if addr.address2 != blank %}<br>{{ addr.address2 | escape }}{% endif %}
+              </p>
+              <p class="mt-2">
+                {{ addr.zip | upcase | escape }} {{ addr.city | capitalize | escape }}<br>
+                {{ addr.country | escape }}
+              </p>
+              {% if addr.phone != blank %}
+                <p class="mt-2">{{ addr.phone | escape }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {%- comment -%} ── Actions ── {%- endcomment -%}
+        <div class="mt-6 lg:pt-6 flex flex-col items-start lg:flex-row lg:items-center lg:gap-x-26">
+          <a href="{% if tracking_url != blank %}{{ tracking_url }}{% else %}/pages/shipping-and-postage{% endif %}" class="text-ui text-ink underline underline-offset-4 hover:text-muted">Track parcel&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+          <a href="/pages/shipping-and-postage" class="text-ui text-ink underline underline-offset-4 hover:text-muted">Return items&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+          <a href="/pages/contact" class="hidden lg:inline-block text-ui text-ink underline underline-offset-4 hover:text-muted">Contact us&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+        </div>
       </div>
     </div>
   </div>

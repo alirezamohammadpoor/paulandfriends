@@ -1,10 +1,43 @@
 {
   "sections": {
     "hero": {
-      "type": "page-hero"
+      "type": "split-hero",
+      "blocks": {
+        "left": { "type": "panel", "settings": { "label": "Women's new arrivals", "url": "/collections/womens-new-arrivals" } },
+        "right": { "type": "panel", "settings": { "label": "Men's new arrivals", "url": "/collections/mens-new-arrivals" } }
+      },
+      "block_order": ["left", "right"]
+    },
+    "recent": {
+      "type": "featured-products",
+      "settings": {
+        "title": "Recently added",
+        "source": "collection",
+        "collection": "new-arrivals",
+        "product_count": 4
+      }
+    },
+    "feature": {
+      "type": "editorial-feature",
+      "settings": {
+        "eyebrow": "F/W 2025",
+        "heading": "Our Legacy",
+        "subheading": "Camion jacket",
+        "body": "Carbon recycled wool-nylon. Cut long, worn open over the season’s knit.",
+        "cta_title": "Shop the collection",
+        "cta_url": "/collections/our-legacy"
+      }
+    },
+    "notes": {
+      "type": "journal-row",
+      "settings": { "title": "Notes for the season", "subtitle": "Three stories from Stockholm" },
+      "blocks": {
+        "s1": { "type": "story", "settings": { "eyebrow": "F/W 2025 — Workshop", "title": "Built for the colder months", "url": "/blogs/journal" } },
+        "s2": { "type": "story", "settings": { "eyebrow": "Notes on Our Legacy", "title": "Stockholm material restraint", "url": "/blogs/journal" } },
+        "s3": { "type": "story", "settings": { "eyebrow": "In the flagship", "title": "A Saturday at Norrlandsgatan 1", "url": "/blogs/journal" } }
+      },
+      "block_order": ["s1", "s2", "s3"]
     }
   },
-  "order": [
-    "hero"
-  ]
+  "order": ["hero", "recent", "feature", "notes"]
 }

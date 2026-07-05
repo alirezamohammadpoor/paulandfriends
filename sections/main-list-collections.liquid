@@ -1,21 +1,57 @@
 {%- paginate collections by 20 -%}
-  <div class="layout-content-wrapper">
-    <h1>Collections</h1>
-    
-    <ul>
-      {% for collection in collections %}
-        <li>
-          <a href="{{ collection.url }}">
-            {{ collection.title }}
-          </a>
-        </li>    
-      {% endfor %}
-    </ul>
+<div data-section-id="{{ section.id }}">
 
-    {% if paginate.pages > 1 %}
-      <div>
-        {{ paginate | default_pagination }}
-      </div>
-    {% endif %}  
+  {%- comment -%} ── Header — styled per Main PLP (Figma 13:2 / 17:2; no dedicated node) ── {%- endcomment -%}
+  <div class="container pt-8 md:pt-14 pb-4.5 md:pb-15">
+    <p class="text-eyebrow uppercase tracking-eyebrow text-ink">Menswear</p>
+    <div class="flex items-baseline gap-3 mt-1">
+      <h1 class="text-section md:text-display">Collections</h1>
+      <span class="text-meta text-ink">{{ collections.size }} {% if collections.size == 1 %}collection{% else %}collections{% endif %}</span>
+    </div>
   </div>
+
+  {%- comment -%} ── Tile grid ── {%- endcomment -%}
+  <div class="container">
+    <div class="pt-6 md:pt-10 pb-8">
+      {%- if collections.size > 0 -%}
+        <ul class="product-grid">
+          {%- for collection in collections -%}
+            {%- assign loading = 'lazy' -%}{%- if forloop.index <= 4 -%}{%- assign loading = 'eager' -%}{%- endif -%}
+            {%- assign tile_image = collection.image | default: collection.featured_image -%}
+            <li>
+              <a href="{{ collection.url }}" class="collection-tile group flex flex-col gap-3" title="{{ collection.title }}">
+                <div class="relative block w-full aspect-product bg-ground overflow-hidden">
+                  {%- if tile_image -%}
+                    {{ tile_image | image_url: width: 900 | image_tag: loading: loading, widths: '400, 600, 900', alt: collection.title, class: 'lazy-image absolute inset-0 w-full h-full object-cover', sizes: '(max-width: 47.98rem) 50vw, (max-width: 79.98rem) 33vw, 25vw' }}
+                  {%- endif -%}
+                </div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <p class="text-label uppercase tracking-label text-ink">{{ collection.title }}</p>
+                  <span class="text-meta text-ink whitespace-nowrap">{{ collection.products_count }}</span>
+                </div>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if paginate.pages > 1 -%}
+          <div class="flex flex-col items-center mt-10 pt-4 md:pt-6">
+            {{ paginate | default_pagination }}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        {%- comment -%} Empty state — left-aligned per PLP zero results (Figma 357:186 / 359:177) {%- endcomment -%}
+        <div class="mt-12 pb-19">
+          <p class="text-subtitle md:text-title">No collections yet.</p>
+          <p class="text-body md:text-body-lg text-ink mt-2">Check back soon, or browse the full catalogue.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-4 md:mt-5.5 text-body md:text-body-lg text-ink underline">Shop all</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
 {%- endpaginate -%}
+
+{% schema %}
+{ "name": "Collections List — Main", "settings": [] }
+{% endschema %}

@@ -1,0 +1,6 @@
+{%- comment -%}
+  Lightweight count-only view for the predictive search "View all" link.
+  Fetched as /search?q=<term>&type=product&view=count — returns the true total
+  result count as plain text (the predictive endpoint caps at 10 and has no total).
+{%- endcomment -%}
+{%- layout none -%}{{ search.results_count }}

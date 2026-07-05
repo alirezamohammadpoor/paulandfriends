@@ -1,7 +1,9 @@
 {% doc %}
-  
+
   Cart Body
   ------------------------------------------------------------------------------
+
+  @param {number} [free_shipping_threshold] - Free-shipping threshold in cents (falls back to 150000)
 
   @example
     {% render 'cart-body' %}
@@ -10,8 +12,8 @@
 <div
   class="ajax-cart__body"
   data-component="cart-body"
-> 
-  <div data-list>
+>
+  <div class="ajax-cart__list" data-list>
     {%- liquid
       for item in cart.items
         render 'cart-item', item: item
@@ -19,10 +21,5 @@
     -%}
   </div>
 
-  {% comment %} <span 
-    class="sr-only" 
-    role="status"
-    data-status
-    aria-live="polite"
-  ></span> {% endcomment %}
+  {%- if cart.item_count > 0 -%}{% render 'cart-extras', free_shipping_threshold: free_shipping_threshold %}{%- endif -%}
 </div>

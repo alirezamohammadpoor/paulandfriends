@@ -27,9 +27,9 @@ import HeaderSection from '@/sections/header'
 import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
+import SearchDrawerSection from '@/sections/searchDrawer'
 
 // Standalone components (not tied to sections)
-import AnnouncementRotator from '@/components/announcementRotator'
 import CurrencySelector from '@/components/currencySelector'
 import ScrollSection from '@/components/scrollSection'
 import DesktopMenu from '@/components/desktopMenu'
@@ -53,11 +53,9 @@ function init() {
   sectionManager.register(FooterSection)
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)
+  sectionManager.register(SearchDrawerSection)
 
   // Init standalone components (global, not tied to a section)
-  for (const el of document.querySelectorAll<HTMLElement>(AnnouncementRotator.SELECTOR)) {
-    new AnnouncementRotator(el)
-  }
   for (const el of document.querySelectorAll<HTMLElement>(CurrencySelector.SELECTOR)) {
     new CurrencySelector(el)
   }

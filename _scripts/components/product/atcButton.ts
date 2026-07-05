@@ -3,7 +3,8 @@ import BaseComponent from '@/components/base'
 import { getAppString } from '@/core/utils/string'
 
 const selectors = {
-  label: '[data-label]'
+  label: '[data-label]',
+  atcError: '[data-atc-error]'
 }
 
 export default class ATCButton extends BaseComponent {
@@ -13,6 +14,7 @@ export default class ATCButton extends BaseComponent {
 
   tempText: string | null
   label: HTMLElement
+  errorEl: HTMLElement | null
   successTimeoutId: ReturnType<typeof setTimeout> | null
 
   constructor(el: HTMLButtonElement) {
@@ -22,6 +24,7 @@ export default class ATCButton extends BaseComponent {
     this.successTimeoutId = null
 
     this.label = this.qs(selectors.label) as HTMLElement
+    this.errorEl = this.el.closest('form')?.querySelector(selectors.atcError) ?? null
 
     if (!this.label) {
       console.warn('No label found')
@@ -36,6 +39,7 @@ export default class ATCButton extends BaseComponent {
 
   /**
    * Updates the DOM state of the add to cart button based on the given variant.
+   * Label is just "Add to bag" — the price lives under the product title, not in the button.
    *
    * @param variant - LiteVariant object
    */
@@ -46,11 +50,11 @@ export default class ATCButton extends BaseComponent {
     if (variant) {
       if (variant.available) {
         isDisabled = false
-        labelText = getAppString('addToCart', 'Add To Cart')
+        labelText = 'Add to bag'
       }
       else {
         isDisabled = true
-        labelText = getAppString('soldOut', 'Sold Out')
+        labelText = 'Sold out — choose another size'
       }
     }
 
@@ -60,6 +64,7 @@ export default class ATCButton extends BaseComponent {
   }
 
   onAddStart() {
+    this.errorEl?.setAttribute('hidden', '')
     this.tempText = this.label.innerText // Save a copy of the original text
     this.label.innerText = getAppString('adding', 'Adding...') // Run the "adding" animation
   }
@@ -74,7 +79,8 @@ export default class ATCButton extends BaseComponent {
     }, 1000)
   }
 
-  onAddFail(e: Error) {
+  onAddFail() {
     this.label.innerText = this.tempText
+    this.errorEl?.removeAttribute('hidden') // Figma 364:56 - error line replaces the stock note
   }
 }

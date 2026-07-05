@@ -1,108 +1,116 @@
-<div class="container">
-  {% render 'section-header',
-            title: 'Create Account',
-            title_tag: 'h1'
-  %}
+<div class="container py-30 md:py-32">
+  {%- comment -%} TOKEN-GAP: column = middle third of the 1376px content grid (458.67px) — no spacing token {%- endcomment -%}
+  <div class="mx-auto max-w-[459px]">
 
-  <div class="grid grid-cols-10">
-    <div class="col-span-full lg:col-span-6 lg:col-start-3 xl:col-span-4 xl:col-start-4">
-      {% form 'create_customer' %}
+    <header class="mb-8">
+      <p class="text-meta font-medium uppercase tracking-label text-muted">Account</p>
+      {%- comment -%} TOKEN-GAP: Figma heading is 30px on desktop — between text-heading (28) and text-display (32) {%- endcomment -%}
+      <h1 class="text-title-lg md:text-[30px] mt-2">Create account</h1>
+      <p class="text-body text-muted mt-3">Join Paul &amp; Friends to track orders and save pieces.</p>
+    </header>
 
-        {{ form.errors | default_errors }}
-        
-        <div class="form-group">
-          <label for="RegisterForm-FirstName">First Name</label>
+    {% form 'create_customer' %}
 
-          <div class="form-control">
-            <input
-              type="text"
-              name="customer[first_name]"
-              id="RegisterForm-FirstName"
-              {% if form.first_name %}
-                value="{{ form.first_name }}"
-              {% endif %}
-              autocomplete="given-name"
-              placeholder="John"
-              autofocus
-            >
-          </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-5">
+        <div>
+          <label for="RegisterForm-FirstName" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">First name</label>
+          <input
+            type="text"
+            name="customer[first_name]"
+            id="RegisterForm-FirstName"
+            {% if form.first_name %}
+              value="{{ form.first_name | escape }}"
+            {% endif %}
+            autocomplete="given-name"
+            class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none"
+            autofocus
+          >
         </div>
-      
-        <div class="form-group">
-          <label for="RegisterForm-LastName">Last Name</label>
-          <div class="form-control">              
-            <input
-              type="text"
-              name="customer[last_name]"
-              id="RegisterForm-LastName"
-              {% if form.last_name %}
-                value="{{ form.last_name }}"
-              {% endif %}
-              autocomplete="family-name"
-              placeholder="Doe"
-            >
-          </div>
+
+        <div>
+          <label for="RegisterForm-LastName" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Last name</label>
+          <input
+            type="text"
+            name="customer[last_name]"
+            id="RegisterForm-LastName"
+            {% if form.last_name %}
+              value="{{ form.last_name | escape }}"
+            {% endif %}
+            autocomplete="family-name"
+            class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none"
+          >
         </div>
-      
-        <div class="form-group">
-          <label for="RegisterForm-email">Email</label>
+      </div>
 
-          <div class="form-control">
-            <input
-              type="email"
-              name="customer[email]"
-              id="RegisterForm-email"
-              {% if form.email %}
-                value="{{ form.email }}"
-              {% endif %}
-              spellcheck="false"
-              autocapitalize="off"
-              autocomplete="email"
-              required="true"
-              {% if form.errors contains 'email' %}
-                aria-invalid="true"
-                aria-describedby="RegisterForm-email-error"
-              {% endif %}
-              placeholder="shop@github.com"
-            >
-          </div>
-
+      <div class="mt-6">
+        <label for="RegisterForm-email" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Email</label>
+        <input
+          type="email"
+          name="customer[email]"
+          id="RegisterForm-email"
+          {% if form.email %}
+            value="{{ form.email | escape }}"
+          {% endif %}
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="email"
+          required="true"
+          class="w-full h-10 bg-transparent border-0 px-0 text-body focus:outline-none {% if form.errors contains 'email' %}border-b-2 border-signal{% else %}border-b border-line focus:border-ink{% endif %}"
           {% if form.errors contains 'email' %}
-            <div id="RegisterForm-email-error" class="form-group__error">
-              {{ form.errors.translated_fields.email | capitalize }}
-              {{ form.errors.messages.email }}.
-            </div>
-          {%- endif -%}          
-        </div>
-        
-        <div class="form-group">
-          <label for="RegisterForm-password">Password</label>
-          <div class="form-control">
-            <input
-              data-password-input
-              type="password"
-              name="customer[password]"
-              id="RegisterForm-password"
-              required="true"
-              {% if form.errors contains 'password' %}
-                aria-invalid="true"
-                aria-describedby="RegisterForm-password-error"
-              {% endif %}
-            >
-          </div>
+            aria-invalid="true"
+            aria-describedby="RegisterForm-email-error"
+          {% endif %}
+          placeholder="you@example.com"
+        >
 
+        {% if form.errors contains 'email' %}
+          <div id="RegisterForm-email-error" class="text-label text-signal mt-2">
+            {{ form.errors.translated_fields.email | capitalize }}
+            {{ form.errors.messages.email }}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="mt-6">
+        <label for="RegisterForm-password" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Password</label>
+        <input
+          data-password-input
+          type="password"
+          name="customer[password]"
+          id="RegisterForm-password"
+          required="true"
+          class="w-full h-10 bg-transparent border-0 px-0 text-body focus:outline-none {% if form.errors contains 'password' %}border-b-2 border-signal{% else %}border-b border-line focus:border-ink{% endif %}"
           {% if form.errors contains 'password' %}
-            <div id="RegisterForm-password-error" class="form-group__error">
-              {{ form.errors.translated_fields.password | capitalize }}
-              {{ form.errors.messages.password }}
-            </div>
-          {%- endif -%}          
-        </div>
-      
-        <div class="form-group text-center">
-          <button type="submit" class="btn btn-block">Create</button>
-        </div>
-      {% endform %}      
-    </div>
-  </div>  
+            aria-invalid="true"
+            aria-describedby="RegisterForm-password-error"
+          {% endif %}
+        >
+
+        {% if form.errors contains 'password' %}
+          <div id="RegisterForm-password-error" class="text-label text-signal mt-2">
+            {{ form.errors.translated_fields.password | capitalize }}
+            {{ form.errors.messages.password }}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <label class="flex items-center gap-2.5 mt-6 text-ui text-muted cursor-pointer">
+        <input type="checkbox" name="customer[accepts_marketing]" value="true" class="appearance-none w-4 h-4 border border-ink bg-transparent checked:bg-ink shrink-0">
+        <span>Keep me updated on new arrivals and editorials.</span>
+      </label>
+
+      {%- if form.errors contains 'form' -%}
+        <p class="text-ui text-signal mt-2" role="alert">{{ form.errors.messages.form }}</p>
+      {%- endif -%}
+
+      <div class="{% if form.errors contains 'form' %}mt-2{% else %}mt-6{% endif %}">
+        {% render 'button', label: 'Create account', variant: 'primary', type: 'submit', full: true %}
+      </div>
+
+      <div class="mt-6">
+        <p class="text-ui text-muted">Already have an account?</p>
+        <a href="{{ routes.account_login_url }}" class="inline-block mt-2 text-ui text-ink underline underline-offset-4 hover:text-muted">Sign in&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+      </div>
+    {% endform %}
+  </div>
 </div>

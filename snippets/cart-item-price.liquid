@@ -22,7 +22,7 @@
         <span class="sr-only">
           {{ 'products.product.price.regular_price' | t }}
         </span>
-        <s class="opacity-50">
+        <s class="text-muted">
           {% render 'price-formatted', price: item.variant.compare_at_price %}
         </s>
       </span>

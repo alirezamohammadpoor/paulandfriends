@@ -13,6 +13,7 @@ import Product from '@/sections/product'
 import ProductRelated from '@/sections/productRelated'
 import Login from '@/sections/login'
 import Search from '@/sections/search'
+import Wishlist from '@/sections/wishlist'
 import PageHero from '@/sections/pageHero'
 
 const redirect = (url: string) => {
@@ -50,6 +51,7 @@ export default class BaseRenderer extends Renderer {
       ProductRelated,
       Login,
       Search,
+      Wishlist,
       PageHero
     ].forEach(section => {
       this.sectionManager.register(section)

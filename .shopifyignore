@@ -1,0 +1,6 @@
+# Atomic-write temp files — editors/tooling write `<file>.tmp.<pid>.<hash>` then rename.
+# `shopify theme dev` otherwise catches them mid-write and rejects the filename as illegal.
+*.tmp.*
+*.tmp
+*~
+.!*

@@ -1,41 +1,47 @@
-{%- comment %}
+{%- comment -%}
+  Article card — anatomy mirrors the curated editorial story slot
+  (Figma 44:71 desktop / 44:91 mobile): portrait image, caps eyebrow,
+  sentence-case title, underlined "Read story".
 
-  Article Card
-  ------------------------------------------------------------------------------
+  {% render 'article-card', article: article, loading: 'lazy' %}
+    article  (article, required)
+    loading  ('eager' | 'lazy', default 'lazy')
+{%- endcomment -%}
+{%- if article -%}
+  {%- liquid
+    assign loading = loading | default: 'lazy'
+    assign alt_text = article.image.alt | default: article.title | escape
 
-  Usage:
-
-  {% render 'article-card',
-             article: { article } - required
-  %}
-
-{% endcomment -%}
-
-{% if article %}
-  <div class="flex flex-col gap-y-2">
-    <a href="{{ article.url }}" title="{{ article.title | escape }}">
-      <div class="relative aspect-[1.47]">
-        {%- liquid
-          assign alt_text =  article.image.alt | default: article.title | escape
-
-          capture image_widths
-            render 'image-widths', max_width: 900
-          endcapture
-        -%}
-
+    capture image_widths
+      render 'image-widths', max_width: 900
+    endcapture
+  -%}
+  <a href="{{ article.url }}" class="article-card group block" title="{{ article.title | escape }}">
+    <div class="aspect-[351/400] md:aspect-[17/20] bg-ground overflow-hidden">
+      {%- if article.image -%}
         {{
           article.image
           | image_url: width: 900
           | image_tag:
+            loading: loading,
             widths: image_widths,
             alt: alt_text,
-            class: 'h-full w-full object-cover lazy-image'
+            sizes: '(max-width: 47.98rem) 50vw, 25vw',
+            class: 'w-full h-full object-cover lazy-image transition-transform duration-700 group-hover:scale-[1.02]'
         }}
-      </div>
-      <div class="flex flex-col gap-y-2">
-        <div class="text-sm uppercase">{{- article.published_at | time_tag: format: 'date' -}}</div>
-        <div class="text-lg font-medium">{{ article.title }}</div>
-      </div>
-    </a>
-  </div>
-{% endif %}
+      {%- endif -%}
+    </div>
+    <div class="mt-2 md:mt-4">
+      {%- comment -%}TOKEN-GAP: 9px mobile card eyebrow (Figma 44:93) — no 9px step in the type scale{%- endcomment -%}
+      <p class="text-[9px] max-md:leading-[1.2] md:text-eyebrow font-medium uppercase tracking-label text-ink">
+        {%- if article.tags.size > 0 -%}
+          {{ article.tags.first | escape }}
+        {%- else -%}
+          <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %Y' }}</time>
+        {%- endif -%}
+      </p>
+      <h3 class="text-ui md:text-md font-normal text-ink min-h-8 mt-[5px] md:mt-1">{{ article.title | escape }}</h3>
+      <span class="inline-block text-meta md:text-label text-ink underline [text-underline-position:from-font]">Read story</span>
+    </div>
+  </a>
+{%- endif -%}

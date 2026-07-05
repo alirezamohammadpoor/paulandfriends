@@ -1,15 +1,2 @@
-.section-header {
-  @apply flex flex-col gap-y-4 lg:gap-y-6 items-center my-8 lg:my-12 text-center;
-
-  .section-header__title {
-    @apply text-2xl lg:text-3xl font-bold;
-  }
-
-  .section-header__subtitle {
-    @apply font-medium;
-  }
-
-  .section-header__actions {
-
-  }
-}
+/* Section header — styling lives in snippets/section-header.liquid utilities (Figma curated-row headers).
+   The legacy centered/bold .section-header block was removed: it overrode the snippet's layout. */

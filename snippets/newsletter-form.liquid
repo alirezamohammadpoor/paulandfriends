@@ -3,8 +3,8 @@
 
   @param {string} id_prefix - The id prefix to use for the form inputs - required
   @param {string} [success_message] - The success message to display - defaults to "Thank you for subscribing"
-  @param {string} [submit_text] - The text to display for the submit button - defaults to "Join"  
-  @param {string} [input_placeholder] - The placeholder text for the input field - defaults to "Your Email"
+  @param {string} [submit_text] - The text to display for the submit button - defaults to "Subscribe"
+  @param {string} [input_placeholder] - The placeholder text for the input field - defaults to "Email address"
   @param {string} [source] - The subscription source to use for the form (see Klaviyo API documentation for createClientSubscription)
 
   @example
@@ -27,29 +27,29 @@
     data-source="{{ source }}"
   {% endif %}
 >
+  {%- comment -%} Figma 46:68/46:100 — underline field "Email address" + underlined "Subscribe" right {%- endcomment -%}
   <div class="newsletter-form-contents" data-form-contents>
     <div class="newsletter-form-inputs">
-      <div class="flex items-center gap-x-2">
-        <div class="form-group flex-1">
+      <div class="flex items-end gap-x-6">
+        <div class="form-group flex-1 !mb-0">
           <label for="{{ input_id }}" class="sr-only">Enter your email</label>
 
-          <div class="form-control">
-            <input
-              id="{{ input_id }}"
-              name="email"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              autocorrect="off"
-              autocapitalize="off"              
-              required
-              placeholder="{{ input_placeholder | default: 'Your Email' }}"
-            />
-          </div>
+          <input
+            id="{{ input_id }}"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            autocorrect="off"
+            autocapitalize="off"
+            required
+            placeholder="{{ input_placeholder | default: 'Email address' | escape }}"
+            class="!w-full !h-9 !bg-transparent !border-0 !border-b !border-line !px-0 !text-body !text-ink placeholder:!text-muted focus:!border-ink focus:!outline-none"
+          />
         </div>
 
-        <button type="submit" class="underline">
-          {{ submit_text | default: 'Join' }}
+        <button type="submit" class="text-ui text-ink underline [text-underline-position:from-font] hover:text-muted transition-colors pb-2">
+          {{ submit_text | default: 'Subscribe' }}
         </button>
       </div>
     </div>
@@ -57,7 +57,7 @@
     <div
       class="newsletter-form-message"
       data-form-message
-      data-success="{{ success_message | default: 'Thank you for subscribing' }}"
+      data-success="{{ success_message | default: 'Thank you for subscribing' | escape }}"
       data-already-subscribed="This email address is already subscribed"
       data-fail="Please check your email and try again"
     >

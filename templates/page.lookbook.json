@@ -1,0 +1,70 @@
+{
+  "sections": {
+    "main": {
+      "type": "lookbook",
+      "blocks": {
+        "hero": {
+          "type": "hero",
+          "settings": {
+            "eyebrow": "F/W 2025 — WORKSHOP",
+            "heading": "Built for the colder months",
+            "caption": "Workshop overshirt, Daily crewneck, Five-pocket trouser  ·  Photographed in Stockholm"
+          }
+        },
+        "chapter_1": {
+          "type": "chapter",
+          "settings": {
+            "index_label": "01  ·  THE OVERSHIRT",
+            "layout": "image_left",
+            "product_1": "workshop-overshirt",
+            "x_1": 51,
+            "y_1": 35,
+            "product_2": "five-pocket-trouser",
+            "x_2": 43,
+            "y_2": 68,
+            "notes_title": "NOTES",
+            "notes_body": "The Workshop Overshirt sits between a shirt and a jacket. Stone organic cotton, mid-weight twill, four front pockets. Worn open in early autumn, buttoned closed by November.",
+            "shop_title": "SHOP THIS LOOK",
+            "shop_product_1": "workshop-overshirt",
+            "shop_product_2": "ribbed-crew-knit"
+          }
+        },
+        "chapter_2": {
+          "type": "chapter",
+          "settings": {
+            "index_label": "02  ·  THE LAYER",
+            "layout": "full",
+            "product_1": "daily-crewneck",
+            "x_1": 42,
+            "y_1": 40,
+            "product_2": "denim-jacket",
+            "x_2": 62,
+            "y_2": 59
+          }
+        },
+        "chapter_3": {
+          "type": "chapter",
+          "settings": {
+            "index_label": "03  ·  THE FINISH",
+            "layout": "image_right",
+            "product_1": "five-pocket-trouser",
+            "x_1": 23,
+            "y_1": 51,
+            "notes_title": "PHOTOGRAPHED IN STOCKHOLM",
+            "notes_body": "Shot at the flagship on Norrlandsgatan, Stockholm. October 2025. Garments are mid-weight wool and organic cotton, finished in Portugal and Italy."
+          }
+        },
+        "shop": {
+          "type": "shop_grid",
+          "settings": {
+            "title": "SHOP THE LOOKBOOK",
+            "collection": "new-arrivals",
+            "product_limit": 4
+          }
+        }
+      },
+      "block_order": ["hero", "chapter_1", "chapter_2", "chapter_3", "shop"]
+    }
+  },
+  "order": ["main"]
+}

@@ -1,139 +1,137 @@
-{% # theme-check-disable RemoteAsset %}
-{% # theme-check-disable UnusedAssign %}
-
 {% doc %}
-  Product Detail Form
-
-  @param {object} product - The product to display - required
-  @param {object} [current_variant] - The current variant to display - optional
-
-  @example
-    {% render 'product-price',
-              product: product
-    %}
+  Product Detail Form — P&F info rail (PDP redesign).
+  Breadcrumb → brand → title → price (stacked) → colour / size → ATC (price inside)
+  → accordions (Product information [open] / Details / Shipping / Help).
+  Size guide, stock note and "about the brand" removed per the redesign.
+  @param {object} product - required
+  @param {object} [current_variant]
 {% enddoc %}
-
 {% unless product == empty %}
-
   {%- liquid
     assign current_variant = current_variant | default: product.selected_or_first_available_variant
-  %}
 
-  <div
-    class="h-full"
-    data-component="product-detail-form"
-  >
-    {% form 'product', product, style: 'height: 100%' %} 
-      <div class="lg:sticky lg:top-0">
-        <div class="container">
-          <div class="lg:pt-28">
-            <h1 class="mb-2 text-center lg:text-left text-2xl uppercase font-bold">
-              {{ product.title }}
-            </h1>
+    comment
+      Product information list — description lines + composition / origin / model metafields.
+    endcomment
+    assign desc_marked = product.description | replace: '</p>', '¶' | replace: '<br>', '¶' | replace: '<br/>', '¶' | replace: '<br />', '¶' | replace: '</li>', '¶'
+    assign desc_lines = desc_marked | strip_html | split: '¶'
+    assign comp = product.metafields.custom.composition
+    assign origin = product.metafields.custom.country_of_origin
+    assign model = product.metafields.custom.model
+    assign care = product.metafields.custom.materials_care
+  -%}
 
-            <div class="text-center lg:text-left text-xl">
-              {% render 'product-detail-price',
-                        product: product,
-                        current_variant: current_variant
-              %}
-            </div>
+  <div class="product-detail-form lg:w-full lg:max-w-[440px]" data-component="product-detail-form">
+    {% form 'product', product %}
+      <div>
 
-            <div itemprop="offers" itemscope itemtype="http://schema.org/Offer">
-              <meta itemprop="priceCurrency" content="{{ shop.currency }}">
-              <meta itemprop="price" content="{{ current_variant.price | divided_by: 100.00 }}">
-              <link itemprop="availability" href="http://schema.org/{% if current_variant.available %}InStock{% else %}OutOfStock{% endif %}">
+        {%- comment -%} Breadcrumb — above the brand on all breakpoints (redesign). {%- endcomment -%}
+        <div class="mb-5 lg:mb-6">{% render 'product-breadcrumb', product: product %}</div>
 
-              <div
-                data-component="variant-picker"
-                class="flex flex-col gap-2"
-                {% if product.has_only_default_variant %}
-                  style="display: none;"
-                  aria-hidden="true"
-                {% endif %}
-              >
-                {% for option in product.options_with_values %}
-                  {%- liquid
-                    assign option_name_handle = option.name | handle
-                    assign hide_option = false
-                    assign selection_type = 'select'
+        {%- comment -%} Title block — brand / title / price, stacked. {%- endcomment -%}
+        {%- if product.vendor != blank -%}
+          {%- assign brand_handle = product.vendor | handle -%}
+          {%- assign brand_collection = collections[brand_handle] -%}
+          {%- if brand_collection.id -%}
+            <a href="{{ brand_collection.url }}" class="inline-block text-meta font-medium uppercase tracking-label text-ink hover:text-muted transition-colors">{{ product.vendor }}</a>
+          {%- else -%}
+            <p class="text-meta font-medium uppercase tracking-label text-ink">{{ product.vendor }}</p>
+          {%- endif -%}
+        {%- endif -%}
+        <h1 class="text-[15px] lg:text-[17px] min-w-0 mt-0.5 lg:mt-1">{{ product.title }}</h1>
+        {%- comment -%}TOKEN-GAP: mobile PDP price is 18px in Figma — between text-md(16) and text-subtitle(20).{%- endcomment -%}
+        <p class="text-ui mt-1 lg:mt-1.5" data-price>{% render 'product-detail-price', product: product, current_variant: current_variant %}</p>
+        {%- unless product.available -%}
+          <p class="text-meta font-medium uppercase tracking-label text-ink mt-4">Sold out</p>
+        {%- endunless -%}
 
-                    if option_name_handle == 'color'
-                      assign selection_type = 'radio'
-                    endif
+        {%- comment -%} Colour-link row — sibling products in other colours (renders nothing if unlinked) {%- endcomment -%}
+        {% render 'product-color-links', product: product %}
 
-                    comment
-                      Add any logic needed to hide specific options
-                    endcomment
-                  -%}
-                  
-                  <div
-                    {% if hide_option %}
-                      style="display: none;"
-                      aria-hidden="true"
-                    {% endif %}
-                  >
-
-                    {% render 'variant-picker-option',
-                              option: option,
-                              selection_type: selection_type
-                    %}                
-                  </div>
-                {% endfor %}
-              </div>
-
-                <label class="sr-only" for="no-js-variant-select">Select Variant</label>
-                <select name="id" class="no-js" id="no-js-variant-select">
-                  {% for variant in product.variants %}
-                    <option
-                      {% if variant == current_variant %}selected="selected"{% endif %}
-                      {% unless variant.available %}disabled="disabled"{% endunless %}
-                      value="{{ variant.id }}"
-                    >
-                        {{ variant.title }}
-                    </option>
-                  {% endfor %}
-                </select>
-
-                <input type="hidden" value="1" name="quantity" />
-
-                <button
-                  type="submit"
-                  name="add"
-                  class="btn"
-                  {% if current_variant.available == false %}
-                    disabled="disabled"
-                  {% endif %}
-                  data-component="atc-button"
-                >
-                  <span data-label>
-                    {% if current_variant.available %}
-                      Add To Cart
-                    {% else %}
-                      Sold Out
-                    {% endif %}
-                  </span>
-                </button>  
-
-                {% if product.available %}
-                  <div>
-                    {{ form | payment_terms }}
-                  </div>
-                {% endif %}
-
-              {% if product.description != blank %}
-                <div>
-                  {{ product.description }}
-                </div>
-              {% endif %}
-            </div>
-          </div>
+        {%- comment -%} Options — size chips {%- endcomment -%}
+        <div data-component="variant-picker" class="mt-5 lg:mt-6 flex flex-col gap-4 lg:gap-5"{% if product.has_only_default_variant %} style="display:none" aria-hidden="true"{% endif %}>
+          {%- for option in product.options_with_values -%}
+            {% render 'variant-picker-option', option: option, product: product %}
+          {%- endfor -%}
         </div>
-      </div>
 
-      <script type="application/json" data-product-json>
-        {% render 'product-json-lite', product: product %}
-      </script>      
+        {%- if product.available -%}
+          {%- comment -%} ATC failed state (Figma 364:82) — revealed by atcButton on add failure {%- endcomment -%}
+          <p class="text-meta lg:text-label text-signal mt-3 lg:mt-4" data-atc-error role="alert" hidden>Couldn&rsquo;t add to bag &mdash; please try again.</p>
+        {%- else -%}
+          <p class="text-ui text-ink mt-4">All sizes are currently sold out.</p>
+        {%- endif -%}
+
+        <label class="sr-only" for="no-js-variant-select">Variant</label>
+        <select name="id" class="no-js sr-only" id="no-js-variant-select">
+          {%- for variant in product.variants -%}
+            <option{% if variant == current_variant %} selected{% endif %}{% unless variant.available %} disabled{% endunless %} value="{{ variant.id }}">{{ variant.title }}</option>
+          {%- endfor -%}
+        </select>
+        <input type="hidden" name="quantity" value="1">
+
+        {%- if product.available -%}
+          {%- comment -%} ATC dark anchor — "Add to bag  —  €265" {%- endcomment -%}
+          <button type="submit" name="add" class="mt-5 w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui font-medium uppercase tracking-4 leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft disabled:opacity-40 disabled:pointer-events-none"{% unless current_variant.available %} disabled{% endunless %} data-component="atc-button">
+            <span data-label>{% if current_variant.available %}Add to bag{% else %}Sold out &mdash; choose another size{% endif %}</span>
+          </button>
+        {%- else -%}
+          {%- comment -%} Notify when back (Figma 291:833–837) — underline input + dark anchor {%- endcomment -%}
+          <div class="mt-8" data-back-in-stock>
+            <label class="block text-eyebrow font-medium uppercase tracking-label text-ink mb-1.5" for="bis-email">Email &mdash; notify when back</label>
+            <input type="email" id="bis-email" data-back-in-stock-email autocomplete="email" placeholder="you@example.com" class="block w-full bg-transparent border-0 border-b border-line px-0 pt-0 pb-2 text-body text-ink placeholder-muted focus:border-ink focus:outline-none">
+            <button type="button" class="btn btn-block mt-6" data-back-in-stock-submit data-component="atc-button"><span data-label>Notify me when back in stock</span></button>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Accordions — Product information (open) / Details / Shipping / Help {%- endcomment -%}
+        {%- capture detail_items -%}
+          {%- for line in desc_lines -%}
+            {%- assign t = line | strip -%}
+            {%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}
+          {%- endfor -%}
+          {%- if comp != blank -%}<li>{{ comp }}</li>{%- endif -%}
+          {%- if origin != blank -%}<li>Made in {{ origin }}</li>{%- endif -%}
+          {%- if model != blank -%}<li>Style: {{ model }}</li>{%- endif -%}
+        {%- endcapture -%}
+
+        <div class="mt-7 lg:mt-8">
+          {%- if detail_items != blank -%}
+            <details class="pdp-acc" open>
+              <summary class="pdp-acc__sum flex items-center justify-between gap-4 pt-4 pb-[19px] cursor-pointer select-none">
+                <span class="block text-eyebrow lg:text-meta font-medium uppercase tracking-label text-ink">Product information</span>
+                <span class="pdp-acc__mark text-md lg:text-icon text-ink" aria-hidden="true"></span>
+              </summary>
+              <div class="pb-6"><ul class="pdp-dashlist">{{ detail_items }}</ul></div>
+            </details>
+          {%- endif -%}
+          {%- if care != blank -%}
+            <details class="pdp-acc">
+              <summary class="pdp-acc__sum flex items-center justify-between gap-4 pt-4 pb-[19px] cursor-pointer select-none">
+                <span class="block text-eyebrow lg:text-meta font-medium uppercase tracking-label text-ink">Details</span>
+                <span class="pdp-acc__mark text-md lg:text-icon text-ink" aria-hidden="true"></span>
+              </summary>
+              <div class="text-ui leading-[1.55] text-ink pb-6">{{ care }}</div>
+            </details>
+          {%- endif -%}
+          <details class="pdp-acc">
+            <summary class="pdp-acc__sum flex items-center justify-between gap-4 pt-4 pb-[19px] cursor-pointer select-none">
+              <span class="block text-eyebrow lg:text-meta font-medium uppercase tracking-label text-ink">Shipping</span>
+              <span class="pdp-acc__mark text-md lg:text-icon text-ink" aria-hidden="true"></span>
+            </summary>
+            <div class="text-ui leading-[1.55] text-ink pb-6">Complimentary tracked delivery within the EU, 1&ndash;2 days &middot; free over &euro;150. 14-day returns on every order.</div>
+          </details>
+          <details class="pdp-acc">
+            <summary class="pdp-acc__sum flex items-center justify-between gap-4 pt-4 pb-[19px] cursor-pointer select-none">
+              <span class="block text-eyebrow lg:text-meta font-medium uppercase tracking-label text-ink">Help</span>
+              <span class="pdp-acc__mark text-md lg:text-icon text-ink" aria-hidden="true"></span>
+            </summary>
+            <div class="text-ui leading-[1.55] text-ink pb-6">Complimentary giftwrapping at checkout, and collection from the Stockholm flagship. Questions on fit, sizing or care &mdash; <a href="/pages/contact" class="underline hover:text-muted transition-colors">contact customer care</a>.</div>
+          </details>
+        </div>
+
+        <script type="application/json" data-product-json>{% render 'product-json-lite', product: product %}</script>
+      </div>
     {% endform %}
   </div>
-
 {% endunless %}

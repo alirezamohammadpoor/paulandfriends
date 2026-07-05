@@ -1,13 +1,47 @@
-<div class="container">
-  {% render 'section-header',
-            title: 'Page Not Found',
-            title_tag: 'h1'
-  %}
+{%- comment -%} 404 — Figma 233:683 (desktop) / 233:841 (mobile) {%- endcomment -%}
+<div data-section-id="{{ section.id }}" data-section-type="page-404">
 
-  <div class="mx-auto" style="max-width: 600px;">
-    <div class="text-center">
-      <p>The page you're looking for does not exist.</p>
-      <p><a href="{{ routes.root_url }}" class="btn">Go Back Home</a>.</p>
+  {%- comment -%} ── Message — centred: number, heading, line, arrow link ── {%- endcomment -%}
+  <div class="container pt-16 md:pt-22 text-center">
+    {%- comment -%} TOKEN-GAP: 54px mobile / 64px desktop "404" numeral (Figma 233:849 / 233:694) — documented one-off, no scale token {%- endcomment -%}
+    <p class="text-[54px] md:text-[64px] leading-[1.2] text-ink">404</p>
+    <h1 class="text-title md:text-title-lg mt-2 md:mt-3">Page not found</h1>
+    <p class="text-ui md:text-body text-ink mt-3 md:mt-2">
+      <span class="md:hidden">The link may be broken or sold out.</span>
+      <span class="hidden md:inline">The link may be broken, or the piece may have sold out.</span>
+    </p>
+    <div class="mt-4 md:mt-6">
+      <a href="{{ routes.root_url }}" class="inline-block text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors">Back to the homepage&nbsp; <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
+
+  {%- comment -%} ── You might like — caps label, rule below, 8-card grid ── {%- endcomment -%}
+  {%- assign suggestions = collections.all.products -%}
+  {%- if suggestions.size > 0 -%}
+    <div class="container pt-16 md:pt-22 pb-14 md:pb-16">
+      <p class="text-meta font-medium uppercase tracking-label text-ink">You might like</p>
+      <ul class="product-grid mt-8">
+        {%- for product in suggestions limit: 8 -%}
+          {%- comment -%} Eager-load all 8 (low-traffic page) so every suggestion shows reliably. {%- endcomment -%}
+          {%- assign loading = 'eager' -%}
+          <li>{% render 'product-card', product: product, loading: loading %}</li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} The 404 isn't a registered JS section, so the LazyImageController never runs here.
+      Fade the suggestion images in directly (Taxi re-runs this since it's inside the view). {%- endcomment -%}
+  <script>
+    (function () {
+      document.querySelectorAll('[data-section-type="page-404"] img.lazy-image').forEach(function (img) {
+        if (img.complete) { img.classList.add('is-loaded'); return; }
+        img.addEventListener('load', function () { img.classList.add('is-loaded'); }, { once: true });
+      });
+    })();
+  </script>
 </div>
+
+{% schema %}
+{ "name": "404 — Main", "settings": [] }
+{% endschema %}

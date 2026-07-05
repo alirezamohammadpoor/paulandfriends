@@ -1,93 +1,63 @@
+{%- liquid
+  assign nav = section.settings.primary_menu
+  if nav == blank or nav.links.size == 0
+    assign nav = linklists['main-menu']
+  endif
+-%}
 {% capture content %}
-  {%- if section.settings.primary_menu != blank and section.settings.primary_menu.links.size > 0 -%}
-    <nav aria-label="Mobile main navigation">
-      {%- for link in section.settings.primary_menu.links -%}
-        {% if link.links.size > 0 %}
-          <div>
-            {% assign id = section.id | append: '-primary-' | append: forloop.index %}
-            <div id="{{ id }}">
-              {{ link.title }}
-            </div>
-            
-            <div class="flex flex-col gap-5 py-3" role="group" aria-labelledby="{{ id }}">
-              {% for sublink in link.links %}
-                <div class="px-6">
-                  <a
-                    href="{{ sublink.url }}"
-                    {% if sublink.current %}
-                      aria-current="page"
-                    {% endif %}
-                  >
-                    {{ sublink.title }}
-                  </a>
-                </div>
-              {% endfor %}
-            </div>
+  {%- comment -%} Accordion groups — Figma 126:82: large caps rows, indented muted children {%- endcomment -%}
+  <nav aria-label="Mobile main navigation" class="flex flex-col pt-2">
+    {%- for link in nav.links -%}
+      {%- if link.links.size > 0 -%}
+        <details class="pdp-acc">
+          <summary class="pdp-acc__sum flex items-center justify-between h-16 text-ui uppercase tracking-label font-medium cursor-pointer select-none">{{ link.title }}<span class="pdp-acc__mark text-body" aria-hidden="true"></span></summary>
+          <div class="flex flex-col pb-5" role="group">
+            {%- for sublink in link.links -%}
+              <a href="{{ sublink.url }}" class="pl-3.5 py-2 text-label text-ink hover:text-muted transition-colors"{% if sublink.current %} aria-current="page"{% endif %}>{{ sublink.title }}</a>
+            {%- endfor -%}
           </div>
-        {% else %}
-          <a
-            href="{{ link.url }}"
-            {% if link.current %}
-              aria-current="page"
-            {% endif %}
-          >
-            {{ link.title }}
-          </a>       
-        {% endif %}
-      {%- endfor -%}
-    </nav>
-  {%- endif -%}
+        </details>
+      {%- else -%}
+        <a href="{{ link.url }}" class="flex items-center h-16 text-ui uppercase tracking-label font-medium hover:text-muted transition-colors"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
 
-
-  <div class="w-full max-w-[260px] my-16">
-    {% render 'search-inline', id_prefix: section.id, clear_button: true %}
-  </div>
-
-
+  {%- comment -%} INFORMATION — small caps header + plain ink links {%- endcomment -%}
   {%- if section.settings.secondary_menu != blank and section.settings.secondary_menu.links.size > 0 -%}
-    <nav aria-label="Mobile secondary navigation">
-      <ul class="grid grid-cols-2 gap-4">
+    <nav aria-label="Mobile secondary navigation" class="mt-8">
+      <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-3">Information</p>
+      <ul class="flex flex-col">
         {%- for link in section.settings.secondary_menu.links -%}
-          <li>
-            <a
-              href="{{ link.url }}"
-              {% if link.current %}
-                aria-current="page"
-              {% endif %}
-            >
-              {{ link.title }}
-            </a>
-          </li>
-        {%- endfor -%}              
+          <li><a href="{{ link.url }}" class="block py-1.5 text-body text-ink hover:text-muted transition-colors"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {%- endfor -%}
       </ul>
     </nav>
   {%- endif -%}
+
+  {%- comment -%} CONNECT — caps header + outlined social squares {%- endcomment -%}
+  <div class="mt-10 pb-10">
+    <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Connect</p>
+    <div class="flex items-center gap-3.5">
+      {%- assign socials = 'Instagram|https://instagram.com,Facebook|https://facebook.com,Pinterest|https://pinterest.com,TikTok|https://tiktok.com,YouTube|https://youtube.com,X|https://x.com' | split: ',' -%}
+      {%- for s in socials -%}
+        {%- assign parts = s | split: '|' -%}
+        <a href="{{ parts[1] }}" class="block w-5 h-5 border border-line hover:border-ink transition-colors" aria-label="{{ parts[0] }}" target="_blank" rel="noopener"></a>
+      {%- endfor -%}
+    </div>
+  </div>
 {% endcapture %}
 
-
 <div data-section-id="{{ section.id }}" data-section-type="mobile-menu">
-  {% render 'drawer',
-             id: section.id,
-             title: 'Mobile Menu',
-             content: content,
-             component: 'mobile-menu-drawer'
-  %}
+  {% render 'drawer', id: section.id, title: 'Paul & Friends', content: content, component: 'mobile-menu-drawer', origin: 'left' %}
 </div>
-  
+
 {% schema %}
 {
   "name": "Mobile Menu",
   "settings": [
-    {
-      "type": "link_list",
-      "id": "primary_menu",
-      "label": "Primary Menu"
-    },
-    {
-      "type": "link_list",
-      "id": "secondary_menu",
-      "label": "Secondary Menu"
-    }
+    { "type": "link_list", "id": "primary_menu", "label": "Primary menu" },
+    { "type": "link_list", "id": "secondary_menu", "label": "Information menu" }
   ]
 }
 {% endschema %}

@@ -2,49 +2,55 @@
   data-section-id="{{ section.id }}"
   data-section-type="reset-password"
 >
-  <div class="container">
-    {% render 'section-header',
-              title: 'Activate Account',
-              title_tag: 'h1'
-    %}
+  <div class="container py-32 md:py-36">
+    {%- comment -%} TOKEN-GAP: column = middle third of the 1376px content grid (458.67px) — no spacing token {%- endcomment -%}
+    <div class="mx-auto max-w-[459px]">
 
-    <div class="mx-auto" style="max-width: 560px;">
-      <p class="text-center">Create your password to activate your account.</p>
+      <header class="mb-8">
+        <p class="text-meta font-medium uppercase tracking-label text-muted">Account</p>
+        {%- comment -%} TOKEN-GAP: Figma heading is 30px on desktop — between text-heading (28) and text-display (32) {%- endcomment -%}
+        <h1 class="text-title-lg md:text-[30px] mt-2">Activate account</h1>
+        <p class="text-body text-muted mt-3">Create your password to activate your account.</p>
+      </header>
 
       {% form 'activate_customer_password' %}
 
-        <p>{{ form.errors | default_errors }}</p>
-        
-        <div class="form-group">
-          <label for="customer-password">Password</label>
-          <div class="form-control">
-            <input
-              type="password"
-              value=""
-              name="customer[password]"
-              id="customer-password"
-            >
-          </div>
+        <div>
+          <p class="text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Password</p>
+          <input
+            type="password"
+            value=""
+            name="customer[password]"
+            id="customer-password"
+            class="w-full h-10 bg-transparent border-0 px-0 text-body focus:outline-none {% if form.errors contains 'password' %}border-b-2 border-signal{% else %}border-b border-line focus:border-ink{% endif %}"
+            {% if form.errors contains 'password' %}
+              aria-invalid="true"
+            {% endif %}
+          >
         </div>
 
-        <div class="form-group">
-          <label for="customer-password-confirmation">Password Confirm</label>
-          <div class="form-control">
-            <input
-              type="password"
-              value=""
-              name="customer[password_confirmation]"
-              id="customer-password-confirmation"
-            >
-          </div>
+        <div class="mt-6">
+          <p class="text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Confirm password</p>
+          <input
+            type="password"
+            value=""
+            name="customer[password_confirmation]"
+            id="customer-password-confirmation"
+            class="w-full h-10 bg-transparent border-0 px-0 text-body focus:outline-none {% if form.errors contains 'password_confirmation' %}border-b-2 border-signal{% else %}border-b border-line focus:border-ink{% endif %}"
+            {% if form.errors contains 'password_confirmation' %}
+              aria-invalid="true"
+            {% endif %}
+          >
         </div>
 
-        <div class="form-group">
-          <input type="submit" class="btn" value="{{ 'customer.activate_account.submit' | t }}">
-        </div>
+        {%- if form.errors -%}
+          <p class="text-ui text-signal mt-2" role="alert">{{ form.errors | default_errors }}</p>
+        {%- endif -%}
 
-        <div class="form-group">
-          <input type="submit" class="btn" name="decline" value="{{ 'customer.activate_account.cancel' | t }}">  
+        {%- assign decline_label = 'customer.activate_account.cancel' | t -%}
+        <div class="{% if form.errors %}mt-2{% else %}mt-8{% endif %} flex flex-col gap-3">
+          {% render 'button', label: 'Activate account', variant: 'primary', type: 'submit', full: true %}
+          {% render 'button', label: decline_label, variant: 'secondary', type: 'submit', name: 'decline', full: true %}
         </div>
       {% endform %}
     </div>

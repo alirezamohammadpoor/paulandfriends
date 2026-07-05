@@ -1,0 +1,63 @@
+{%- comment -%} Announcement bar — Figma 272:2/272:6/272:11: light bar above nav, centred caps, dismissable ×. {%- endcomment -%}
+{%- if section.settings.text != blank -%}
+  <div class="announcement-bar bg-ink text-ground" data-section-id="{{ section.id }}" data-section-type="announcement-bar" data-announcement hidden>
+    <div class="container relative">
+      <p class="flex items-center justify-center h-8 text-meta uppercase tracking-label text-center">
+        {%- if section.settings.url != blank -%}
+          <a href="{{ section.settings.url }}" class="hover:text-line transition-colors">{{ section.settings.text }}</a>
+        {%- else -%}
+          {{ section.settings.text }}
+        {%- endif -%}
+      </p>
+      <button type="button" class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 text-label leading-none text-ground/60 hover:text-ground transition-colors" data-announcement-dismiss aria-label="Dismiss announcement">&times;</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var bar = document.querySelector('[data-announcement]');
+      if (!bar) return;
+      var KEY = 'pf:announcement-dismissed';
+      if (!sessionStorage.getItem(KEY)) bar.hidden = false;
+
+      function dismiss() {
+        sessionStorage.setItem(KEY, '1');
+
+        // Reduced motion: collapse instantly, no animation.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          bar.hidden = true;
+          return;
+        }
+
+        // Animate the collapse so the header glides up to fill the gap.
+        // Rare, one-time action → animation is appropriate; exit easing = strong ease-out, ~240ms.
+        var h = bar.offsetHeight;
+        bar.style.overflow = 'hidden';
+        bar.style.height = h + 'px';
+        bar.getBoundingClientRect(); // flush a start value so the height transition runs
+        bar.style.transition = 'height 240ms cubic-bezier(0.23, 1, 0.32, 1), opacity 240ms cubic-bezier(0.23, 1, 0.32, 1)';
+        bar.style.height = '0px';
+        bar.style.opacity = '0';
+
+        bar.addEventListener('transitionend', function onEnd(e) {
+          if (e.propertyName !== 'height') return;
+          bar.removeEventListener('transitionend', onEnd);
+          bar.hidden = true;
+          bar.removeAttribute('style');
+        });
+      }
+
+      bar.querySelector('[data-announcement-dismiss]').addEventListener('click', dismiss);
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Text", "default": "Complimentary shipping over 2 000 kr — Stockholm flagship now open" },
+    { "type": "url", "id": "url", "label": "Link" }
+  ]
+}
+{% endschema %}

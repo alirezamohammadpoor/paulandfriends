@@ -1,74 +1,231 @@
-{%- comment %}
+{% paginate collection.products by 24 %}
+<div data-section-id="{{ section.id }}" data-section-type="collection" data-collection-url="{{ collection.url }}">
+  {%- comment -%} Live filtered count source — JS reads this from the fetched section ({N} updates as filters are ticked). {%- endcomment -%}
+  <span class="sr-only" data-results-count>{{ collection.products_count }}</span>
 
-  Collection Main Section
-  ------------------------------------------------------------------------------
+  {%- comment -%} Desktop scrim — dims the page while the expand-down filter panel is open (mobile dims via summary::before). {%- endcomment -%}
+  <div class="collection-scrim" aria-hidden="true" data-filter-scrim></div>
 
-{% endcomment -%}
+  {%- comment -%} ── Header: brand-landing variant for single-vendor collections, else standard PLP ── {%- endcomment -%}
+  {%- assign is_brand = false -%}
+  {%- if collection.all_vendors.size == 1 -%}{%- assign is_brand = true -%}{%- endif -%}
 
-{% paginate collection.products by 12 %}
+  {%- if is_brand -%}
+    {%- comment -%} Brand landing — name + description only (SSENSE-style), no hero. Figma 295:993 {%- endcomment -%}
+    <div class="container pt-8 md:pt-14 pb-4 md:pb-8">
+      <h1 class="text-title md:text-heading font-medium uppercase tracking-6">{{ collection.title }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="rte text-label leading-relaxed text-ink mt-4 md:mt-5 max-w-[760px]">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+  {%- else -%}
+    {%- comment -%} Main PLP — Figma 13:2 (D) / 17:2 (M) {%- endcomment -%}
+    <div class="container pt-8 md:pt-14 pb-4.5 md:pb-15">
+      <p class="text-eyebrow uppercase tracking-eyebrow text-ink">Menswear</p>
+      <h1 class="text-section md:text-display mt-1">{{ collection.title }}</h1>
+      <p class="text-meta text-ink mt-3 md:hidden"><span data-filter-count>{{ collection.products_count }}</span> products</p>
+    </div>
+  {%- endif -%}
 
-<div data-section-id="{{ section.id }}" data-section-type="collection">
-  <div class="mb-8 lg:mb-10">
+  {%- comment -%} ── Filter row (Figma 19:27 / 19:39): Filter + chips left · count centre (desktop) · Sort right ── {%- endcomment -%}
+  <div class="collection-filterbar relative z-2 bg-ground pt-2{% if is_brand %} md:mt-2{% endif %}">
     <div class="container">
-      <h1 class="text-xl text-center">
-        {{ collection.title }}
-      </h1>
-    </div>    
+      <div class="relative flex items-start justify-between h-8">
+
+        <div class="flex items-start min-w-0">
+          <details class="collection-filter group/f">
+            <summary class="flex items-start text-meta md:text-label font-medium text-ink">
+              <span class="collection-filter__label flex items-start gap-2">Filter <span class="font-normal text-muted" aria-hidden="true"><span class="group-open/f:hidden">+</span><span class="hidden group-open/f:inline">–</span></span></span>
+              <span class="collection-filter__close text-icon leading-none text-ink" aria-hidden="true">×</span>
+            </summary>
+
+            {%- comment -%} Panel — desktop expand-down sheet (69:78) / mobile right drawer (70:86) {%- endcomment -%}
+            <div class="collection-panel collection-panel--filter">
+              <div class="collection-panel__head">
+                <p class="text-meta font-medium uppercase tracking-label text-ink">Filter</p>
+              </div>
+              <form data-filter-form>
+                {%- if collection.sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ collection.sort_by }}">{%- endif -%}
+                <div class="collection-panel__body">
+                  <div class="collection-panel__groups">
+                    {%- for filter in collection.filters -%}
+                      {%- assign fl = filter.label | downcase -%}
+                      {%- assign is_color_filter = false -%}
+                      {%- if fl contains 'colour' or fl contains 'color' -%}{%- assign is_color_filter = true -%}{%- endif -%}
+                      {%- assign is_size_filter = false -%}
+                      {%- if filter.type != 'price_range' and fl contains 'size' -%}{%- assign is_size_filter = true -%}{%- endif -%}
+
+                      {%- if is_size_filter -%}
+                        {%- comment -%} Split SIZE into a Clothing column + a Shoe size column (footwear sizes get jumbled in otherwise). {%- endcomment -%}
+                        {%- assign clothing_n = 0 -%}{%- assign shoe_n = 0 -%}{%- assign clothing_active = 0 -%}{%- assign shoe_active = 0 -%}
+                        {%- for value in filter.values -%}
+                          {%- capture vc -%}{% render 'size-class', label: value.label %}{%- endcapture -%}
+                          {%- if vc == 'shoe' -%}{%- assign shoe_n = shoe_n | plus: 1 -%}{%- if value.active -%}{%- assign shoe_active = shoe_active | plus: 1 -%}{%- endif -%}
+                          {%- else -%}{%- assign clothing_n = clothing_n | plus: 1 -%}{%- if value.active -%}{%- assign clothing_active = clothing_active | plus: 1 -%}{%- endif -%}{%- endif -%}
+                        {%- endfor -%}
+
+                        {%- if clothing_n > 0 -%}
+                          <details class="group/fg min-w-0" open>
+                            <summary class="flex items-baseline justify-between">
+                              <span class="text-eyebrow font-medium uppercase tracking-label text-ink">{{ filter.label }}{%- if clothing_active > 0 -%}&nbsp;({{ clothing_active }}){%- endif -%}</span>
+                              <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
+                            </summary>
+                            <ul class="mt-3">
+                              {%- for value in filter.values -%}
+                                {%- capture vc -%}{% render 'size-class', label: value.label %}{%- endcapture -%}
+                                {%- unless vc == 'shoe' -%}{% render 'filter-checkbox', value: value %}{%- endunless -%}
+                              {%- endfor -%}
+                            </ul>
+                          </details>
+                        {%- endif -%}
+
+                        {%- if shoe_n > 0 -%}
+                          <details class="group/fg min-w-0" open>
+                            <summary class="flex items-baseline justify-between">
+                              <span class="text-eyebrow font-medium uppercase tracking-label text-ink">Shoe size{%- if shoe_active > 0 -%}&nbsp;({{ shoe_active }}){%- endif -%}</span>
+                              <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
+                            </summary>
+                            <ul class="mt-3">
+                              {%- for value in filter.values -%}
+                                {%- capture vc -%}{% render 'size-class', label: value.label %}{%- endcapture -%}
+                                {%- if vc == 'shoe' -%}{% render 'filter-checkbox', value: value %}{%- endif -%}
+                              {%- endfor -%}
+                            </ul>
+                          </details>
+                        {%- endif -%}
+
+                      {%- else -%}
+                        <details class="group/fg min-w-0" open>
+                          <summary class="flex items-baseline justify-between">
+                            <span class="text-eyebrow font-medium uppercase tracking-label text-ink">{{ filter.label }}{%- if filter.active_values.size > 0 -%}&nbsp;({{ filter.active_values.size }}){%- endif -%}</span>
+                            <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
+                          </summary>
+                          {%- if filter.type == 'price_range' -%}
+                            <div class="flex items-center gap-2 mt-3">
+                              <input type="number" inputmode="decimal" name="{{ filter.min_value.param_name | escape }}" value="{{ filter.min_value.value | escape }}" placeholder="Min" aria-label="{{ filter.label | escape }} from" class="w-full h-10 px-2 border border-line bg-ground text-ui">
+                              <input type="number" inputmode="decimal" name="{{ filter.max_value.param_name | escape }}" value="{{ filter.max_value.value | escape }}" placeholder="Max" aria-label="{{ filter.label | escape }} to" class="w-full h-10 px-2 border border-line bg-ground text-ui">
+                            </div>
+                          {%- else -%}
+                            <ul class="mt-3">
+                              {%- for value in filter.values -%}{% render 'filter-checkbox', value: value, is_color_filter: is_color_filter, title_case: true %}{%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </details>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+
+                  {%- comment -%} Desktop actions: Clear all (secondary, left) · Apply — N items (primary, right) {%- endcomment -%}
+                  <div class="hidden md:flex items-center justify-between mt-6 pt-4">
+                    <a class="btn btn--secondary" href="{{ collection.url }}" data-taxi-ignore data-filter-clear>Clear all</a>
+                    <button class="btn" type="submit"><span>Apply <span data-filter-count>{{ collection.products_count }}</span> items</span></button>
+                  </div>
+                </div>
+
+                {%- comment -%} Mobile drawer footer: stacked, full-width {%- endcomment -%}
+                <div class="collection-panel__foot">
+                  <a class="btn btn--secondary btn-block" href="{{ collection.url }}" data-taxi-ignore data-filter-clear>Clear</a>
+                  <button class="btn btn-block" type="submit"><span>Apply <span data-filter-count>{{ collection.products_count }}</span> items</span></button>
+                </div>
+              </form>
+            </div>
+          </details>
+        </div>
+
+        <span class="hidden md:block absolute left-1/2 top-0 -translate-x-1/2 text-meta text-ink whitespace-nowrap"><span data-filter-count>{{ collection.products_count }}</span> products</span>
+
+        <details class="collection-sort group/s">
+          <summary class="flex items-start gap-1.5 text-meta md:text-label font-medium text-ink">Sort <span class="font-normal text-muted" aria-hidden="true"><span class="group-open/s:hidden">+</span><span class="hidden group-open/s:inline">–</span></span></summary>
+
+          {%- comment -%} Sort menu — Figma 69:150: 240px, 40px rows, selected = Medium ink + filled square {%- endcomment -%}
+          <div class="collection-panel absolute right-0 top-[calc(100%+1px)] w-60 bg-ground">
+            <ul>
+              {%- assign current_sort = collection.sort_by | default: collection.default_sort_by -%}
+              {%- for option in collection.sort_options -%}
+                {%- liquid
+                  assign sort_label = option.name
+                  case option.value
+                    when 'manual'
+                      assign sort_label = 'Featured'
+                    when 'created-descending'
+                      assign sort_label = 'Newest'
+                    when 'created-ascending'
+                      assign sort_label = 'Oldest'
+                    when 'price-ascending'
+                      assign sort_label = 'Price low→high'
+                    when 'price-descending'
+                      assign sort_label = 'Price high→low'
+                  endcase
+                -%}
+                <li class="mx-3.75">
+                  {%- if option.value == current_sort -%}
+                    <a href="{{ collection.url }}?sort_by={{ option.value }}" data-taxi-ignore aria-current="true" class="flex h-10 items-center justify-between text-ui font-medium text-ink">{{ sort_label }} <span class="size-1.75 bg-ink" aria-hidden="true"></span></a>
+                  {%- else -%}
+                    <a href="{{ collection.url }}?sort_by={{ option.value }}" data-taxi-ignore class="flex h-10 items-center text-ui text-ink hover:text-muted transition-colors">{{ sort_label }}</a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      {%- comment -%} Active filter chips — wrapping grid below the filter bar (Figma 19:30). {%- endcomment -%}
+      {%- assign has_active = false -%}
+      {%- for f in collection.filters -%}{%- if f.active_values.size > 0 -%}{%- assign has_active = true -%}{%- endif -%}{%- endfor -%}
+      {%- if has_active -%}
+        <div class="grid grid-cols-3 lg:grid-cols-6 gap-2 mt-3 md:mt-4" data-filter-chips>
+          {%- for f in collection.filters -%}
+            {%- assign cfl = f.label | downcase -%}
+            {%- assign chip_is_color = false -%}
+            {%- if cfl contains 'colour' or cfl contains 'color' -%}{%- assign chip_is_color = true -%}{%- endif -%}
+            {%- for v in f.active_values -%}
+              <a href="{{ v.url_to_remove }}" aria-label="Remove filter: {{ v.label | escape }}" class="inline-flex items-center justify-between h-6 pl-3 pr-3 gap-2 bg-ink text-eyebrow md:text-meta text-ground hover:bg-ink-soft transition-colors" data-filter-remove data-taxi-ignore>
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  {%- if v.swatch.color -%}<span class="block size-2 shrink-0 border border-line" style="background:rgb({{ v.swatch.color.rgb }})" aria-hidden="true"></span>
+                  {%- elsif v.swatch.image -%}<span class="block size-2 shrink-0 border border-line bg-cover bg-center" style="background-image:url({{ v.swatch.image | image_url: width: 16 }})" aria-hidden="true"></span>
+                  {%- elsif chip_is_color -%}{%- capture chip_hex -%}{% render 'color-swatch-hex', label: v.label %}{%- endcapture -%}{%- if chip_hex != blank -%}<span class="block size-2 shrink-0 border border-line" style="background:{{ chip_hex }}" aria-hidden="true"></span>{%- endif -%}{%- endif -%}
+                  <span class="truncate">{{ v.label }}</span>
+                </span>
+                <span class="text-ground/60 shrink-0" aria-hidden="true">×</span>
+              </a>
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
   </div>
 
-  <div class="container">
-    <div
-      class="results-display"
-      data-component="results-display"
-    >
-      <ul>
-        {% if collection.products.size > 0 %}   
-          {% for product in collection.products %}
-            {%- liquid
-              assign loading = blank
-
-              if forloop.index <= 8
-                assign loading = 'eager'
-              endif
-            %}
-                        
-            <li>
-              {% render 'product-card',
-                         product: product,
-                         loading: loading,
-                         secondary_image_enabled: true
-              %}
-            </li>
-          {% endfor %}
-        {% else %}
-          <li class="col-span-full text-center">
-            <p>Nothing Found..</p>
-          </li>
-        {% endif %}
-      </ul>
-
-
-      {% if paginate.next %}
-        <a
-          href="{{- paginate.next.url -}}"
-          class="h-0 w-0 overflow-hidden opacity-0"
-          aria-hidden="true"
-          data-more
-        >
-          Load more
-        </a>
-      {% endif %}      
+  {%- comment -%} ── Grid ── {%- endcomment -%}
+  <div class="container {% if is_brand %}pt-3 md:pt-5 pb-24 md:pb-28{% else %}pt-6 md:pt-10 pb-8{% endif %}">
+    <div class="results-display" data-component="results-display" data-more-manual>
+      {%- if collection.products.size > 0 -%}
+        {%- assign show_card_brand = true -%}{%- if is_brand -%}{%- assign show_card_brand = false -%}{%- endif -%}
+        <ul class="product-grid{% if is_brand %} product-grid--brand{% endif %}">
+          {%- for product in collection.products -%}
+            {%- assign loading = 'lazy' -%}{%- if forloop.index <= 8 -%}{%- assign loading = 'eager' -%}{%- endif -%}
+            <li>{% render 'product-card', product: product, show_brand: show_card_brand, loading: loading %}</li>
+          {%- endfor -%}
+        </ul>
+        <div class="flex flex-col items-center mt-10 pt-4 md:pt-6">
+          <p class="text-meta text-ink">Showing {{ collection.products.size }} of {{ collection.products_count }}</p>
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="mt-1 md:mt-3 text-meta md:text-label font-medium text-ink" data-more>Load more&nbsp;&nbsp;+</a>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        {%- comment -%} Zero results — Figma 357:186 (D) / 359:177 (M): left-aligned {%- endcomment -%}
+        <div class="mt-12 pb-19">
+          <p class="text-subtitle md:text-title">No items match these filters.</p>
+          <p class="text-body md:text-body-lg text-ink mt-2">Try removing a filter, or clear them all.</p>
+          <a href="{{ collection.url }}" class="inline-block mt-4 md:mt-5.5 text-body md:text-body-lg text-ink underline">Clear all filters</a>
+        </div>
+      {%- endif -%}
     </div>
   </div>
 </div>
-
 {% endpaginate %}
 
 {% schema %}
-{
-  "name": "Collection - Main",
-  "settings": [
-
-  ]
-}
+{ "name": "Collection — Main", "settings": [] }
 {% endschema %}

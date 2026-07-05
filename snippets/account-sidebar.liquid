@@ -1,0 +1,37 @@
+{% doc %}
+  Account sidebar — shared nav for the customer account pages
+  (main-account, main-order, main-addresses).
+
+  @param {string} [current] - The active nav item: 'orders' | 'details'.
+    Drives the highlighted link + aria-current. Defaults to 'orders'.
+
+  @example
+    {% render 'account-sidebar', current: 'details' %}
+{% enddoc %}
+
+{%- liquid
+  assign current = current | default: 'orders'
+  assign active_class = 'text-ink font-medium'
+  assign inactive_class = 'text-muted hover:text-ink transition-colors'
+-%}
+
+<aside class="pb-4 lg:pb-0">
+  <p class="text-meta font-medium uppercase tracking-label text-muted">Account</p>
+  <p class="text-title lg:text-subtitle text-ink mt-1 lg:mt-2">
+    {%- if customer.first_name != blank -%}
+      Hej, {{ customer.first_name | escape }}
+    {%- else -%}
+      Hej
+    {%- endif -%}
+  </p>
+
+  <nav class="mt-5 lg:mt-8 flex flex-row flex-wrap gap-x-5.5 gap-y-2 lg:flex-col lg:gap-2.5 text-ui lg:text-body">
+    <a href="{{ routes.account_url }}" class="{% if current == 'orders' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}"{% if current == 'orders' %} aria-current="page"{% endif %}>Orders</a>
+    <a href="{{ routes.account_addresses_url }}" class="{% if current == 'details' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}"{% if current == 'details' %} aria-current="page"{% endif %}>Details</a>
+    <a href="{{ routes.account_addresses_url }}" class="hidden lg:block {{ inactive_class }}">Addresses</a>
+    <a href="/pages/wishlist" class="{{ inactive_class }}">Wishlist</a>
+    <a href="{{ routes.account_logout_url }}" class="lg:hidden {{ inactive_class }}">Sign out</a>
+  </nav>
+
+  <a href="{{ routes.account_logout_url }}" class="hidden lg:inline-block mt-6 text-body {{ inactive_class }}">Sign out</a>
+</aside>

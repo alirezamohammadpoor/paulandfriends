@@ -1,7 +1,6 @@
 {%- liquid
   assign loading = 'lazy'
   assign fetch_priority = blank
-
   if section.index0 == 0 or section.index0 == 1
     assign loading = 'eager'
     assign fetch_priority = 'high'
@@ -9,85 +8,46 @@
 -%}
 
 <div data-section-id="{{ section.id }}" data-section-type="page-hero">
-  {% if section.settings.url != blank %}
-    <a href="{{ section.settings.url }}">
-  {% endif %}
-    <div
-      class="
-        relative h-screen min-h-[500px] flex flex-col items-center justify-end pt-12
-        {% if section.settings.dark_mode %}text-white{% else %}text-black{% endif %}
-      "
-    >
-      {% render 'graphic-cover'
+  {% if section.settings.url != blank %}<a href="{{ section.settings.url }}" class="block group">{% endif %}
+    <div class="relative h-[82vh] min-h-[480px] flex flex-col items-center justify-end pb-16 bg-ground {% if section.settings.dark_mode %}text-ground{% else %}text-ink{% endif %}">
+      {% render 'graphic-cover',
                   image: section.settings.image,
                   image_mobile: section.settings.image_mobile,
                   video: section.settings.video,
                   loading: loading,
-                  fetch_priority: fetch_priority                   
-      %}
+                  fetch_priority: fetch_priority %}
 
-      <div class="relative z-2 py-12">
-        {% if section.settings.title != blank %}
-          <h3 class="max-w-[7em] lg:max-w-[11em] mx-auto text-center">
-            {{ section.settings.title }}
-          </h3>
-        {% endif %}
+      <div class="relative z-2 text-center px-6">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="text-eyebrow font-medium uppercase tracking-eyebrow mb-3">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.title != blank -%}
+          <h1 class="text-display md:text-hero max-w-[14em] mx-auto">{{ section.settings.title | escape }}</h1>
+        {%- endif -%}
+        {%- if section.settings.cta_title != blank and section.settings.cta_url != blank -%}
+          <a href="{{ section.settings.cta_url }}" class="inline-block mt-5 text-ui underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</a>
+        {%- endif -%}
       </div>
     </div>
-  {% if section.settings.url != blank %}
-    </a>
-  {% endif %}
+  {% if section.settings.url != blank %}</a>{% endif %}
 </div>
 
 {% schema %}
-  {
-    "name": "Page Hero",
-    "settings": [
-      {
-        "type": "header",
-        "content": "Graphic"
-      }, 
-      {
-        "type": "image_picker",
-        "id": "image",
-        "label": "Image"
-      },
-      {
-        "type": "image_picker",
-        "id": "image_mobile",
-        "label": "Image - Mobile",
-        "info": "Optional - If left blank, above image will be used"
-      },      
-      {
-        "type": "video",
-        "id": "video",
-        "label": "Video"
-      },      
-      {
-        "type": "header",
-        "content": "Content"
-      },
-      {
-        "type": "text",
-        "id": "title",
-        "label": "Title"
-      },
-      {
-        "type": "url",
-        "id": "url",
-        "label": "URL",
-        "info": "Optional - If set, the entire graphic will be clickable"
-      },
-      {
-        "type": "header",
-        "content": "Design"
-      },
-      {
-        "type": "checkbox",
-        "id": "dark_mode",
-        "label": "Dark Mode",
-        "info": "Check if the graphic is primarily dark"
-      },      
-    ]    
-  }
+{
+  "name": "Page Hero",
+  "settings": [
+    { "type": "header", "content": "Graphic" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Image — mobile" },
+    { "type": "video", "id": "video", "label": "Video" },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Title" },
+    { "type": "text", "id": "cta_title", "label": "Link text" },
+    { "type": "url", "id": "cta_url", "label": "Link URL" },
+    { "type": "url", "id": "url", "label": "Whole-graphic link", "info": "Optional — makes the entire hero clickable" },
+    { "type": "header", "content": "Design" },
+    { "type": "checkbox", "id": "dark_mode", "label": "Dark image (use light text)" }
+  ]
+}
 {% endschema %}

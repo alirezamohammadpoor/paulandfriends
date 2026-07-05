@@ -1,6 +1,8 @@
 {% doc %}
   Product Detail Gallery
   ====================================
+  Single-frame slideshow on all breakpoints with a "1 / N" counter bottom-left
+  and an optional NEW flag top-left (Figma 36:173–176 desktop / 40:211–214 mobile).
 
   @param {object} product - The product to display - required
   @param {object} [current_variant] - The current variant to display - optional
@@ -12,6 +14,11 @@
 {%- liquid
   assign current_variant = current_variant | default: product.selected_or_first_available_variant
 
+  assign is_new = false
+  if product.tags contains 'New'
+    assign is_new = true
+  endif
+
   comment
     This block of logic loops through all product images and checks if we have at least 1 with valid alt text for *each* color option.
   endcomment
@@ -22,7 +29,7 @@
 
     if option_name_upcase == 'COLOR'
       assign colors_with_images = 0
-      
+
       for color in option.values
         assign color_upcase = color | upcase
 
@@ -39,7 +46,7 @@
       if colors_with_images == option.values.size
         assign color_galleries_possible = true
       endif
-    endif 
+    endif
   endfor
 %}
 
@@ -50,17 +57,17 @@
     {% assign option_position_label = 'option' | append: option.position %}
 
     {% if option_name_upcase == "COLOR" %}
-      {% for color in option.values %}    
+      {% for color in option.values %}
         {%- liquid
           assign color_upcase = color | upcase
-          assign list_items = ''
           assign slides = ''
+          assign thumbs = ''
           assign slides_count = 0
           assign is_active = false
-          
+
           if current_variant[option_position_label] == color
             assign is_active = true
-          endif 
+          endif
 
           for image in product.images
             assign image_alt_upcase = image.alt | upcase
@@ -73,21 +80,21 @@
                 assign fetchpriority = 'high'
               endif
 
-              capture list_item
-                render 'product-detail-gallery-item', image: image, loading: loading, fetchpriority: fetchpriority
-              endcapture
-
               capture slide
                 render 'product-detail-gallery-slide', image: image, loading: loading, fetchpriority: fetchpriority
               endcapture
+              assign slides = slides | append: slide
 
-              assign list_items = list_items | append: list_item
-              assign slides = slides | append: slide  
+              capture thumb
+                render 'product-detail-gallery-thumb', image: image, index: slides_count
+              endcapture
+              assign thumbs = thumbs | append: thumb
+
               assign slides_count = slides_count | plus: 1
             endif
           endfor
         -%}
-        
+
         <div
           class="product-detail-gallery"
           {% if is_active %}
@@ -95,14 +102,11 @@
           {% endif %}
           data-component="product-detail-gallery"
           data-product-title="{{ product.title | escape }}"
-          data-color="{{ color }}"
+          data-color="{{ color | escape }}"
         >
-          {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count %}
-
-          <div class="product-detail-gallery__list">
-            {{ list_items }}
-          </div>       
-        </div>         
+          {%- if slides_count > 1 -%}<div class="pdg-thumbs">{{ thumbs }}</div>{%- endif -%}
+          {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count, show_flag: is_new %}
+        </div>
       {% endfor %}
     {% endif %}
   {% endfor %}
@@ -112,8 +116,8 @@
       Make one gallery for all colors ....
     endcomment
 
-    assign list_items = ''
     assign slides = ''
+    assign thumbs = ''
     assign slides_count = 0
 
     for image in product.images
@@ -125,16 +129,16 @@
         assign fetchpriority = 'high'
       endif
 
-      capture list_item
-        render 'product-detail-gallery-item', image: image, loading: loading, fetchpriority: fetchpriority
-      endcapture
-
       capture slide
         render 'product-detail-gallery-slide', image: image, loading: loading, fetchpriority: fetchpriority
       endcapture
+      assign slides = slides | append: slide
 
-      assign list_items = list_items | append: list_item
-      assign slides = slides | append: slide   
+      capture thumb
+        render 'product-detail-gallery-thumb', image: image, index: forloop.index0
+      endcapture
+      assign thumbs = thumbs | append: thumb
+
       assign slides_count = slides_count | plus: 1
     endfor
   -%}
@@ -145,10 +149,7 @@
     data-component="product-detail-gallery"
     data-product-title="{{ product.title | escape }}"
   >
-    {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count %}
-
-    <div class="product-detail-gallery__list">
-      {{ list_items }}
-    </div>   
-  </div>    
+    {%- if slides_count > 1 -%}<div class="pdg-thumbs">{{ thumbs }}</div>{%- endif -%}
+    {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count, show_flag: is_new %}
+  </div>
 {% endif %}

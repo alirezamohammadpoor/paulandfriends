@@ -2,35 +2,35 @@ button[disabled] {
   @apply cursor-not-allowed;
 }
 
-.btn-group {
-  @apply flex flex-wrap gap-x-12 gap-y-5;
+/* Dark anchor — the P&F primary button */
+.btn {
+  @apply inline-flex items-center justify-center text-center;
+  @apply h-12 px-6 border border-ink;
+  @apply bg-ink text-ground;
+  @apply text-[12px] font-medium leading-none tracking-[0.04em];
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease;
 }
 
-.btn {
-  @apply inline-flex items-center justify-center text-center; /* Layout */
-  @apply py-3 px-5 rounded-sm border; /* Design */
-  @apply bg-[#444] text-white border-[#222]; /* Colors */
-  @apply uppercase text-sm leading-none font-bold; /* Text */
+.btn:not([disabled]):hover {
+  @apply bg-ink-soft border-ink-soft;
+}
 
-  transition-property: background-color, border-color, color;
-  transition-duration: 250ms;
-  transition-timing-function: ease;
+.btn[disabled] {
+  @apply opacity-40;
+}
 
-  &[disabled] {
-    @apply bg-[#222] border-[#111] text-[#DDD];
-  }
-
-  &:not([disabled]) {
-    @apply hover:bg-[#222] hover:border-black;
-    @apply active:bg-black active:border-black;
-  }
-
-  /* Alternative styles go here... */
-  /* &--primary {
-
-  } */
+/* Hairline-outline secondary */
+.btn--secondary {
+  @apply bg-transparent text-ink border-line;
+}
+.btn--secondary:not([disabled]):hover {
+  @apply border-ink bg-transparent text-ink;
 }
 
 .btn-block {
-  @apply w-full flex-1;
+  @apply w-full;
+}
+
+.btn-group {
+  @apply flex flex-wrap gap-x-8 gap-y-4;
 }

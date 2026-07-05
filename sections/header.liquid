@@ -1,97 +1,162 @@
-<header
-  class="header"
-  data-section-id="{{ section.id }}"
-  data-section-type="header"
-  role="banner"
->
-  <a href="{{ routes.root_url }}" title="{{ shop.name }}" class="header-logo">
-    Logo Goes Here
-    <span class="sr-only">{{ shop.name }} logo</span>
-  </a> 
+<header class="header" data-section-id="{{ section.id }}" data-section-type="header" role="banner" data-search-open="false">
+  <div class="container h-full">
+    {%- liquid
+      assign nav = linklists[section.settings.primary_menu]
+      if nav == blank or nav.links.size == 0
+        assign nav = linklists['main-menu']
+      endif
+      assign featured_menu = linklists[section.settings.featured_menu]
+      assign editorials_menu = linklists[section.settings.editorials_menu]
+      assign popular_menu = linklists[section.settings.popular_menu]
+    -%}
+    <div class="header-bar relative flex items-center justify-between h-full">
 
-  <div class="container">
-    <div class="header-main">
-      <div class="header-nav">
-        <nav class="header-nav__list" aria-label="Main">
-          <ul>
-            <li class="lg:hidden">
-              <button
-                class="header-nav__item"
-                data-mobile-menu-toggle
-                aria-label="Toggle Menu"
-                aria-controls="mobile-menu"
-                aria-expanded="false"                
-              >
-                Menu
-              </button>
-            </li>
+      {%- comment -%} Left — hamburger (mobile) · wordmark · nav (desktop, left-grouped — Figma 19:5) {%- endcomment -%}
+      <div class="flex items-center gap-8 xl:gap-10">
+        <button class="header-burger lg:hidden text-label uppercase tracking-label text-ink hover:text-muted transition-colors" data-mobile-menu-toggle aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
+        {%- comment -%} Desktop wordmark moved to centre (mirrors mobile) — nav now sits hard-left {%- endcomment -%}
 
-            {% for link in linklists[section.settings.primary_menu].links %}
-              <li class="hidden lg:inline-block">
-                <a
-                  href="{{ link.url }}"
-                  class="header-nav__item"
-                  {% if link.current %}
-                    aria-current="page"
-                  {% endif %}                  
-                >
-                  {{ link.title }}
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        </nav>  
+        <nav class="header-nav hidden lg:flex items-stretch gap-6 xl:gap-8 h-full" aria-label="Main">
+          {%- for link in nav.links -%}
+            {%- assign lh = link.title | handleize -%}
+            {%- if link.links.size > 0 -%}
+              <div class="group/nav flex items-center h-full">
+                <a href="{{ link.url }}" class="text-label uppercase tracking-label text-ink hover:text-muted transition-colors{% if link.current or link.child_active %} text-ink{% endif %}">{{ link.title }}</a>
+
+                {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
+                <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
+                  <div class="container pt-6 pb-8">
+                    <p class="text-meta uppercase tracking-label text-ink">{{ link.title }}</p>
+
+                    <div class="grid grid-cols-4 gap-4 mt-8">
+                      {%- if lh == 'brands' -%}
+                        {%- comment -%} Brands: children split across 3 plain columns + View all (Figma 154:2) {%- endcomment -%}
+                        {%- assign per_col = link.links.size | plus: 2 | divided_by: 3 -%}
+                        {%- for col in (1..3) -%}
+                          <div>
+                            {%- assign col_start = col | minus: 1 | times: per_col -%}
+                            {%- for child in link.links offset: col_start limit: per_col -%}
+                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                            {%- endfor -%}
+                          </div>
+                        {%- endfor -%}
+                      {%- else -%}
+                        {%- comment -%} Mens: FEATURED · CATEGORIES (= children) · EDITORIALS (Figma 125:82).
+                            FEATURED / EDITORIALS fall back to defaults so all four columns stay flush when the
+                            merchant hasn't wired the optional link lists. {%- endcomment -%}
+                        <div>
+                          <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Featured</p>
+                          {%- if featured_menu.links.size > 0 -%}
+                            {%- for child in featured_menu.links -%}
+                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                            {%- endfor -%}
+                          {%- else -%}
+                            {%- assign featured_fallback = 'The F/W 2025 edit|/collections/new-arrivals,New in: Knitwear|/collections/knitwear,Back in stock|/collections/all,Last sizes|/collections/all' | split: ',' -%}
+                            {%- for item in featured_fallback -%}
+                              {%- assign fb = item | split: '|' -%}
+                              <a href="{{ fb[1] }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ fb[0] }}</a>
+                            {%- endfor -%}
+                          {%- endif -%}
+                        </div>
+                        <div>
+                          <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Categories</p>
+                          {%- for child in link.links -%}
+                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                          {%- endfor -%}
+                        </div>
+                        <div>
+                          <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Editorials</p>
+                          {%- if editorials_menu.links.size > 0 -%}
+                            {%- for child in editorials_menu.links -%}
+                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                            {%- endfor -%}
+                          {%- else -%}
+                            {%- assign editorials_fallback = 'Lookbook — F/W 2025|/pages/lookbook,Journal|/blogs/journal,Notes for the season|/blogs/journal,The Our Legacy story|/collections/our-legacy,About Paul & Friends|/pages/about' | split: ',' -%}
+                            {%- for item in editorials_fallback -%}
+                              {%- assign fb = item | split: '|' -%}
+                              <a href="{{ fb[1] }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ fb[0] }}</a>
+                            {%- endfor -%}
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+
+                      {%- comment -%} Image column {%- endcomment -%}
+                      {%- liquid
+                        assign dd_image = section.settings.mens_image
+                        assign dd_eyebrow = section.settings.mens_image_eyebrow
+                        assign dd_cta_label = section.settings.mens_image_cta_label
+                        assign dd_cta_url = section.settings.mens_image_cta_url
+                        if lh == 'brands'
+                          assign dd_image = section.settings.brands_image
+                          assign dd_eyebrow = section.settings.brands_image_eyebrow
+                          assign dd_cta_label = section.settings.brands_image_cta_label
+                          assign dd_cta_url = section.settings.brands_image_cta_url
+                        endif
+                      -%}
+                      <div>
+                        <div class="aspect-[340/390] bg-ground overflow-hidden">
+                          {%- if dd_image -%}<img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+                        </div>
+                        {%- if dd_eyebrow != blank -%}<p class="text-meta uppercase tracking-label text-ink mt-3">{{ dd_eyebrow }}</p>{%- endif -%}
+                        {%- if dd_cta_label != blank -%}
+                          <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors mt-1">{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
+                        {%- endif -%}
+                      </div>
+                    </div>
+
+                    {%- if lh == 'brands' -%}
+                      <a href="{{ routes.collections_url }}" class="inline-flex items-center gap-1.5 text-body text-ink hover:text-muted transition-colors mt-8">View all brands <span aria-hidden="true">&rarr;</span></a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            {%- else -%}
+              <a href="{{ link.url }}" class="flex items-center h-full text-label uppercase tracking-label text-ink hover:text-muted transition-colors{% if link.current %} text-ink{% endif %}">{{ link.title }}</a>
+            {%- endif -%}
+          {%- endfor -%}
+        </nav>
       </div>
-    
-      <div class="header-nav header-nav--right">
-        <div class="header-nav__list">
-          <button
-            class="header-nav__item"
-            data-ajax-cart-toggle
-            aria-label="Toggle Cart"
-            aria-controls="ajax-cart"
-            aria-expanded="false"
-          >
-            <span
-              class="{% if cart.item_count > 0 %}has-items{% endif %}"
-              data-component="header-cart-control"
-            >
-              Cart <span class="header-cart-count" data-count>{{ cart.item_count }}</span>
-            </span>
-          </button>
-        
-          <a
-            href="{{ routes.search_url }}"
-            class="header-nav__item"
-          >
-            {{- 'icon-search.svg' | inline_asset_content -}}
-            <span class="sr-only">Search icon</span>
-          </a>
-        </div>  
+
+      {%- comment -%} Wordmark — centred on all breakpoints (Figma 19:5) {%- endcomment -%}
+      <a href="{{ routes.root_url }}" class="absolute left-1/2 -translate-x-1/2 text-wordmark uppercase tracking-wordmark font-medium text-ink" title="{{ shop.name }}">Paul &amp; Friends</a>
+
+      {%- comment -%} Right — utility (Figma 19:5: Search · (SE) SEK · Account · Cart) {%- endcomment -%}
+      <div class="header-utility flex items-center gap-5">
+        {% render 'search-overlay', popular_menu: popular_menu %}
+        <button type="button" class="lg:hidden text-label uppercase tracking-label text-ink hover:text-muted transition-colors" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">Search</button>
+        <span class="hidden xl:inline text-label uppercase tracking-label text-ink">(SE) SEK</span>
+        <a href="{{ routes.account_url }}" class="hidden lg:inline text-label uppercase tracking-label text-ink hover:text-muted transition-colors">Account</a>
+        <button class="text-label uppercase tracking-label text-ink hover:text-muted transition-colors" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
+          <span data-component="header-cart-control">Bag&nbsp;(<span data-count>{{ cart.item_count }}</span>)</span>
+        </button>
       </div>
     </div>
   </div>
 </header>
 
-{% comment %}
-  Borrowed from Dawn
-  Not sure why they put it in the header but I'm copying them...
-{% endcomment %}
+{%- comment -%} Keep the mega-menu flush to the sticky header's live bottom edge — accounts for the
+    announcement bar whether it's present, dismissed, or scrolled past. {%- endcomment -%}
+<script>
+  (function () {
+    var header = document.querySelector('header.header');
+    if (!header) return;
+    var raf;
+    function sync() {
+      document.documentElement.style.setProperty('--header-bottom', Math.max(0, header.getBoundingClientRect().bottom) + 'px');
+    }
+    function onScroll() { if (raf) return; raf = requestAnimationFrame(function () { raf = null; sync(); }); }
+    sync();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+  })();
+</script>
+
 <script type="application/ld+json">
   {
     "@context": "http://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
-    {% if shop.brand.logo %}
-      "logo": {{ shop.brand.logo | image_url: width: 500 | prepend: "https:" | json }},
-    {% endif %}
-    "sameAs": [
-      {{ settings.social_link_twitter   | json }},
-      {{ settings.social_link_facebook  | json }},
-      {{ settings.social_link_youtube   | json }},
-      {{ settings.social_link_tiktok    | json }},
-      {{ settings.social_link_instagram | json }}
-    ],
+    {% if shop.brand.logo %}"logo": {{ shop.brand.logo | image_url: width: 500 | prepend: "https:" | json }},{% endif %}
     "url": {{ request.origin | append: page.url | json }}
   }
 </script>
@@ -100,11 +165,21 @@
 {
   "name": "Header",
   "settings": [
-    {
-      "type": "link_list",
-      "id": "primary_menu",
-      "label": "Primary Menu" 
-    }
+    { "type": "link_list", "id": "primary_menu", "label": "Primary menu" },
+    { "type": "header", "content": "Mens dropdown" },
+    { "type": "link_list", "id": "featured_menu", "label": "Featured links" },
+    { "type": "link_list", "id": "editorials_menu", "label": "Editorials links" },
+    { "type": "image_picker", "id": "mens_image", "label": "Image" },
+    { "type": "text", "id": "mens_image_eyebrow", "label": "Image eyebrow", "default": "F/W 2025" },
+    { "type": "text", "id": "mens_image_cta_label", "label": "Image CTA label", "default": "View the lookbook" },
+    { "type": "url", "id": "mens_image_cta_url", "label": "Image CTA link" },
+    { "type": "header", "content": "Brands dropdown" },
+    { "type": "image_picker", "id": "brands_image", "label": "Image" },
+    { "type": "text", "id": "brands_image_eyebrow", "label": "Image eyebrow", "default": "Acne Studios" },
+    { "type": "text", "id": "brands_image_cta_label", "label": "Image CTA label", "default": "Shop the brand" },
+    { "type": "url", "id": "brands_image_cta_url", "label": "Image CTA link" },
+    { "type": "header", "content": "Search overlay" },
+    { "type": "link_list", "id": "popular_menu", "label": "Popular searches" }
   ]
 }
 {% endschema %}

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Classify a size value as 'shoe' or 'clothing' for the split SIZE filter columns.
+  Shoe = pure number (incl. .5 half sizes), no letters and no waist/inseam slash.
+  Clothing = letter sizes (XS/S/M/L…) and waist×inseam combos (28/34).
+  @param {string} label - the size value label
+{%- endcomment -%}
+{%- liquid
+  assign sv = label | downcase
+  assign sv_alpha = sv | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: ',' | remove: ' ' | remove: '/' | remove: '½' | remove: '⅓' | remove: '⅔' | remove: '¼' | remove: '¾'
+  assign result = 'clothing'
+  if sv_alpha == blank
+    unless sv contains '/'
+      assign result = 'shoe'
+    endunless
+  endif
+  echo result
+-%}

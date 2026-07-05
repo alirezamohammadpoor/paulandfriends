@@ -1,0 +1,6 @@
+# Shopify CLI environments.
+# `shopify theme dev -e dev` → Paul & Friends store on a fixed port, so it never
+# drifts to another store and never fights brandofroses-2 (which owns 9292).
+[environments.dev]
+store = "paulandfriends.myshopify.com"
+port = 9293

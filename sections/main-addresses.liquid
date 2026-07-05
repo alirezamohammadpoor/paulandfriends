@@ -1,229 +1,243 @@
-{% comment %} @TODO - Convert form inputs to latest form-group styles {% endcomment %}
 <section data-section-id="{{ section.id }}" data-section-type="addresses">
-  <div class="container">
-    {%- capture actions -%}
-      <a href="{{ routes.account_url }}">Return to Account Details</a>
-    {%- endcapture -%}
+  <div class="container py-8 lg:py-16">
+    <div class="lg:grid lg:grid-cols-4 lg:gap-4">
 
-    {% render 'section-header',
-              title: 'Your Addresses',
-              actions: actions,
-              title_tag: 'h1'
-    %}
+      {%- comment -%} ── Account sidebar ── {%- endcomment -%}
+      {% render 'account-sidebar', current: 'details' %}
 
-    {% paginate customer.addresses by 5 %}
-      {% if customer.addresses_count == 0 %}
-        <p>We don't have an address saved for you</p>
-      {% else %}
+      {%- comment -%} ── Details ── {%- endcomment -%}
+      <div class="lg:col-span-3 mt-6 lg:mt-0 min-w-0">
+        <h1 class="text-title lg:text-title-lg">Details</h1>
+        <p class="hidden lg:block text-body text-muted mt-2">Your personal information.</p>
 
-        {% comment %}
-          List all customer addresses with a unique edit form.
-        {% endcomment %}
-        <h4 class="text-center">Addresses</h4>
+        {% paginate customer.addresses by 5 %}
 
-        <div style="display: flex; flex-direction: column; gap: 50px">
-          {% for address in customer.addresses %}
-            <div>
-              <div class="text-center">
-                <address>
-                  {{ address.first_name | capitalize }} {{ address.last_name | capitalize }}
-                  <br />
-                  {% if address.company != blank %}
-                    {{ address.company }}<br />
-                  {% endif %}
-                  {{ address.street }}<br />
-                  {{ address.city | capitalize }},
-                  {% if address.province_code != blank %}
-                    {{ address.province_code | upcase }}, 
-                  {% endif %}
-                  {{ address.zip | upcase }}<br />
-                  {{ address.country }}<br />
-                  {{ address.phone }}
-                </address>
+          {%- assign default = customer.default_address -%}
 
-                {% if address == customer.default_address %}
-                  <p class="text-sm">This is your default address</p>
+          <div class="mt-3 lg:mt-6">
+            {%- comment -%} Name {%- endcomment -%}
+            <div class="flex items-start justify-between gap-6 pt-6 pb-3">
+              <div class="min-w-0">
+                <p class="text-meta font-medium uppercase tracking-6 text-muted">Name</p>
+                <p class="text-body-lg text-ink mt-2">{{ customer.name | escape }}</p>
+              </div>
+            </div>
+
+            {%- comment -%} Email {%- endcomment -%}
+            <div class="flex items-start justify-between gap-6 pt-6 pb-3">
+              <div class="min-w-0">
+                <p class="text-meta font-medium uppercase tracking-6 text-muted">Email</p>
+                <p class="text-body-lg text-ink mt-2 break-words">{{ customer.email | escape }}</p>
+              </div>
+            </div>
+
+            {%- comment -%} Password {%- endcomment -%}
+            <div class="flex items-start justify-between gap-6 pt-6 pb-3">
+              <div class="min-w-0">
+                <p class="text-meta font-medium uppercase tracking-6 text-muted">Password</p>
+                <p class="text-body-lg text-ink mt-2">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</p>
+              </div>
+              <a href="{{ routes.account_login_url }}#recover" class="text-label text-muted underline underline-offset-4 hover:text-ink shrink-0">Edit</a>
+            </div>
+
+            {%- comment -%} Default address {%- endcomment -%}
+            <div class="flex items-start justify-between gap-6 pt-6 pb-3">
+              <div class="min-w-0">
+                <p class="text-meta font-medium uppercase tracking-6 text-muted">Default address</p>
+                {% if default != blank %}
+                  <p class="text-body-lg text-ink mt-2">
+                    {{ default.street | escape }} &middot; {{ default.zip | upcase | escape }} {{ default.city | capitalize | escape }} &middot; {{ default.country | escape }}
+                  </p>
+                {% else %}
+                  <p class="text-body-lg text-muted mt-2">No address saved.</p>
                 {% endif %}
+              </div>
+              {% if default != blank %}
+                <a href="#" class="text-label text-muted underline underline-offset-4 hover:text-ink shrink-0" data-toggle-form data-id="{{ default.id }}">Edit</a>
+              {% else %}
+                <a href="#" class="text-label text-muted underline underline-offset-4 hover:text-ink shrink-0" data-toggle-new>Add</a>
+              {% endif %}
+            </div>
 
-                <div class="btn-group" style="gap: 10px; justify-content: center">
-                  <a href="#" class="btn" data-toggle-form data-id="{{ address.id }}">Edit</a>
-                  <a href="#" class="btn" data-delete-address data-id="{{ address.id }}">Delete</a>
+            {%- comment -%} Newsletter {%- endcomment -%}
+            <div class="flex items-start justify-between gap-6 pt-6 pb-3">
+              <div class="min-w-0">
+                <p class="text-meta font-medium uppercase tracking-6 text-muted">Newsletter</p>
+                <p class="text-body-lg text-ink mt-2">
+                  {% if customer.accepts_marketing %}Subscribed{% else %}Not subscribed{% endif %}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {%- comment -%}
+            ── Address management ──
+            Not part of the drawn page: every form stays in the DOM, hidden by
+            default, so the CountryProvinceSelector wiring initialises and full
+            CRUD remains available. The "Edit" / "Add" row links above toggle
+            these forms; Delete lives inside each edit form.
+          {%- endcomment -%}
+          {% for address in customer.addresses %}
+            <div
+              id="edit-address-{{ address.id }}"
+              class="mt-8 pb-8"
+              style="
+                {% unless form.errors %} display: none;{% endunless %}
+              "
+            >
+              {% form 'customer_address', address, data-address-form: true, data-id: address.id %}
+
+                <h3 class="text-title mb-6">Edit address</h3>
+
+                {%- if form.errors -%}
+                  <div class="text-ui text-signal mb-6">{{ form.errors | default_errors }}</div>
+                {%- endif -%}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="address-first-name-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">First name</label>
+                    <input type="text" id="address-first-name-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[first_name]" value="{{ form.first_name | escape }}" autocapitalize="words">
+                  </div>
+
+                  <div>
+                    <label for="address-last-name-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Last name</label>
+                    <input type="text" id="address-last-name-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[last_name]" value="{{ form.last_name | escape }}" autocapitalize="words">
+                  </div>
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-company-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Company</label>
+                  <input type="text" id="address-company-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[company]" value="{{ form.company | escape }}" autocapitalize="words">
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-address1-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Address 1</label>
+                  <input type="text" id="address-address1-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[address1]" value="{{ form.address1 | escape }}" autocapitalize="words">
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-address2-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Address 2</label>
+                  <input type="text" id="address-address2-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[address2]" value="{{ form.address2 | escape }}" autocapitalize="words">
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-city-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">City</label>
+                  <input type="text" id="address-city-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[city]" value="{{ form.city | escape }}" autocapitalize="words">
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-country-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Country</label>
+                  <select id="address-country-{{ form.id }}" name="address[country]" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" data-default="{{ form.country | escape }}">{{ country_option_tags }}</select>
+                </div>
+
+                <div id="address-province-container-{{ form.id }}" class="mt-5" style="display:none">
+                  <label for="address-province-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Province</label>
+                  <select id="address-province-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[province]" data-default="{{ form.province | escape }}"></select>
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-zip-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Zip</label>
+                  <input type="text" id="address-zip-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[zip]" value="{{ form.zip | escape }}" autocapitalize="characters">
+                </div>
+
+                <div class="mt-5">
+                  <label for="address-phone-{{ form.id }}" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Phone</label>
+                  <input type="tel" id="address-phone-{{ form.id }}" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[phone]" value="{{ form.phone | escape }}">
+                </div>
+
+                <label class="flex items-center gap-2.5 mt-6 text-ui text-muted cursor-pointer">
+                  <input type="checkbox" id="address_default_address_{{ form.id }}" name="address[default]" value="1" class="appearance-none w-4 h-4 border border-ink bg-transparent checked:bg-ink shrink-0">
+                  <span>Set as default address</span>
+                </label>
+
+                <div class="mt-8 flex items-center gap-6">
+                  {% render 'button', label: 'Save', variant: 'primary', type: 'submit' %}
+                  <a href="#" data-toggle-form data-id="{{ address.id }}" class="text-ui text-ink underline underline-offset-4 hover:text-muted">Cancel</a>
+                  <a href="#" data-delete-address data-id="{{ address.id }}" class="text-ui text-signal underline underline-offset-4 hover:opacity-70">Delete</a>
+                </div>
+              {% endform %}
+            </div>
+          {% endfor %}
+
+          {% comment %} Add address form, hidden by default {% endcomment %}
+          <div
+            class="mt-8 pb-8"
+            data-new
+            style="
+              {% unless form.errors %} display: none;{% endunless %}
+            ">
+            {% form 'customer_address', customer.new_address %}
+              <h3 class="text-title mb-6">Add a new address</h3>
+
+              {%- if form.errors -%}
+                <div class="text-ui text-signal mb-6">{{ form.errors | default_errors }}</div>
+              {%- endif -%}
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="address-first-name-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">First name</label>
+                  <input type="text" id="address-first-name-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[first_name]" value="{{ form.first_name | escape }}" autocapitalize="words">
+                </div>
+
+                <div>
+                  <label for="address-last-name-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Last name</label>
+                  <input type="text" id="address-last-name-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[last_name]" value="{{ form.last_name | escape }}" autocapitalize="words">
                 </div>
               </div>
 
-              <div
-                id="edit-address-{{ address.id }}"
-                class="account-form-wrapper"
-                style="
-                  {% unless form.errors %} display: none;{% endunless %}
-                "
-              >
-                {% form 'customer_address', address, class: 'form-horizontal', data-address-form: true, data-id: address.id %}
-
-                  <h4>Edit Address</h4>
-                  
-                  {{ form.errors | default_errors }}
-
-                  <div class="form-group">
-                    <label for="address-first-name-{{ form.id }}">First Name</label>
-                    <input type="text" id="address-first-name-{{ form.id }}" class="form-control" name="address[first_name]" value="{{ form.first_name }}" autocapitalize="words">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="address-last-name-{{ form.id }}">Last Name</label>
-                    <input type="text" id="address-last-name-{{ form.id }}" class="form-control" name="address[last_name]" value="{{ form.last_name }}" autocapitalize="words">            
-                  </div>
-
-                  <div class="form-group">
-                    <label for="address-company-{{ form.id }}">Company</label>
-                    <input type="text" id="address-company-{{ form.id }}" class="form-control" name="address[company]" value="{{ form.company }}" autocapitalize="words">
-                  </div>
-                  
-                  <div class="form-group">
-                    <label for="address-address1-{{ form.id }}">Address 1</label>
-                    <input type="text" id="address-address1-{{ form.id }}" class="form-control" name="address[address1]" value="{{ form.address1 }}" autocapitalize="words">
-                  </div>
-                  
-                  <div class="form-group">
-                    <label for="address-address2-{{ form.id }}">Address 2</label>
-                    <input type="text" id="address-address2-{{ form.id }}" class="form-control" name="address[address2]" value="{{ form.address2 }}" autocapitalize="words">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="address-city-{{ form.id }}">City</label>
-                    <input type="text" id="address-city-{{ form.id }}" class="form-control" name="address[city]" value="{{ form.city }}" autocapitalize="words">
-                  </div>
-          
-                  <div class="form-group">
-                    <label for="address-country-{{ form.id }}">Country</label>
-                    <select id="address-country-{{ form.id }}" name="address[country]" class="form-control" data-default="{{ form.country }}">{{ country_option_tags }}</select>
-                  </div>
-
-                  <div id="address-province-container-{{ form.id }}" class="form-group" style="display:none">
-                    <label for="address-province-{{ form.id }}">Province</label>
-                    <select id="address-province-{{ form.id }}" class="form-control" name="address[province]" data-default="{{ form.province }}"></select>
-                  </div>
-          
-                  <div class="form-group">
-                    <label for="address-zip-{{ form.id }}">Zip</label>
-                    <input type="text" id="address-zip-{{ form.id }}" class="form-control" name="address[zip]" value="{{ form.zip }}" autocapitalize="characters">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="address-phone-{{ form.id }}">Phone</label>
-                    <input type="tel" id="address-phone-{{ form.id }}" class="form-control" name="address[phone]" value="{{ form.phone }}">
-                  </div>
-
-                  <div class="form-group">
-                    <div class="form-check">
-                      <input type="checkbox" id="address_default_address_{{ form.id }}" name="address[default]" value="1" class="form-check-input">
-                      <label class="form-check-label" for="address_default_address_{{ form.id }}">
-                        Set as default address
-                      </label>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <p>
-                      <button type="submit" class="btn">Save</button>
-                    </p>
-                    <a href="#" data-toggle-form data-id="{{ address.id }}">Cancel</a>
-                  </div>
-                {% endform %}
+              <div class="mt-5">
+                <label for="address-company-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Company</label>
+                <input type="text" id="address-company-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[company]" value="{{ form.company | escape }}" autocapitalize="words">
               </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
 
-      <div class="text-center">
-        <a href="#" class="btn" data-toggle-new>
-          Add New Address
-        </a>
-      </div>
+              <div class="mt-5">
+                <label for="address-address1-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Address 1</label>
+                <input type="text" id="address-address1-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[address1]" value="{{ form.address1 | escape }}" autocapitalize="words">
+              </div>
 
-      {% comment %}
-        Add address form, hidden by default
-      {% endcomment %}
+              <div class="mt-5">
+                <label for="address-address2-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Address 2</label>
+                <input type="text" id="address-address2-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[address2]" value="{{ form.address2 | escape }}" autocapitalize="words">
+              </div>
 
-      <div
-        class="account-form-wrapper"
-        data-new
-        style="
-          {% unless form.errors %} display: none;{% endunless %}
-        ">
-        {% form 'customer_address', customer.new_address %}
-          <h4>Add A New Address</h4>
+              <div class="mt-5">
+                <label for="address-city-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">City</label>
+                <input type="text" id="address-city-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[city]" value="{{ form.city | escape }}" autocapitalize="words">
+              </div>
 
-          {{ form.errors | default_errors }}
+              <div class="mt-5">
+                <label for="address-country-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Country</label>
+                <select id="address-country-new" name="address[country]" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" data-default="{{ form.country | escape }}">{{ country_option_tags }}</select>
+              </div>
 
-          <div class="form-group">
-            <label for="address-first-name-new">First Name</label>
-            <input type="text" id="address-first-name-new" class="form-control" name="address[first_name]" value="{{ form.first_name }}" autocapitalize="words">
-          </div>
+              <div class="mt-5" id="address-province-container-new" style="display:none">
+                <label for="address-province-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Province</label>
+                <select id="address-province-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[province]" data-default="{{ form.province | escape }}"></select>
+              </div>
 
-          <div class="form-group">
-            <label for="address-last-name-new">Last Name</label>
-            <input type="text" id="address-last-name-new" class="form-control" name="address[last_name]" value="{{ form.last_name }}" autocapitalize="words">
-          </div>
+              <div class="mt-5">
+                <label for="address-zip-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Zip</label>
+                <input type="text" id="address-zip-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[zip]" value="{{ form.zip | escape }}" autocapitalize="characters">
+              </div>
 
-          <div class="form-group">
-            <label for="address-company-new">Company</label>
-            <input type="text" id="address-company-new" class="form-control" name="address[company]" value="{{ form.company }}" autocapitalize="words">
-          </div>
+              <div class="mt-5">
+                <label for="address-phone-new" class="block text-eyebrow font-medium uppercase tracking-label text-muted mb-1">Phone</label>
+                <input type="tel" id="address-phone-new" class="w-full h-10 bg-transparent border-0 border-b border-line px-0 text-body focus:border-ink focus:outline-none" name="address[phone]" value="{{ form.phone | escape }}">
+              </div>
 
-          <div class="form-group">
-            <label for="address-address1-new">Address 1</label>
-            <input type="text" id="address-address1-new" class="form-control" name="address[address1]" value="{{ form.address1 }}" autocapitalize="words">
-          </div>
-
-          <div class="form-group">
-            <label for="address-address2-new">Address 2</label>
-            <input type="text" id="address-address2-new" class="form-control" name="address[address2]" value="{{ form.address2 }}" autocapitalize="words">
-          </div>
-
-          <div class="form-group">
-            <label for="address-city-new">City</label>
-            <input type="text" id="address-city-new" class="form-control" name="address[city]" value="{{ form.city }}" autocapitalize="words">
-          </div>
-
-          <div class="form-group">
-            <label for="address-country-new">Country</label>
-            <select id="address-country-new" name="address[country]" class="form-control" data-default="{{ form.country }}">{{ country_option_tags }}</select>
-          </div>
-
-          <div class="form-group" id="address-province-container-new" style="display:none">
-            <label for="address-province-new">Province</label>
-            <select id="address-province-new" class="form-control" name="address[province]" data-default="{{ form.province }}"></select>
-          </div>
-
-          <div class="form-group">
-            <label for="address-zip-new">Zip</label>
-            <input type="text" id="address-zip-new" class="form-control" name="address[zip]" value="{{ form.zip }}" autocapitalize="characters">
-          </div>
-
-          <div class="form-group">
-            <label for="address-phone-new">Phone</label>
-            <input type="tel" id="address-phone-new" class="form-control" name="address[phone]" value="{{ form.phone }}">
-          </div>
-
-          <div class="form-group">
-            <div class="form-check">
-              <input type="checkbox" id="address_default_address_new" name="address[default]" value="1" class="form-check-input">
-              <label class="form-check-label" for="address_default_address_new">
-                Set as default address
+              <label class="flex items-center gap-2.5 mt-6 text-ui text-muted cursor-pointer">
+                <input type="checkbox" id="address_default_address_new" name="address[default]" value="1" class="appearance-none w-4 h-4 border border-ink bg-transparent checked:bg-ink shrink-0">
+                <span>Set as default address</span>
               </label>
-            </div>
-          </div>
 
-          <div class="form-group">
-            <p>
-              <button type="submit" class="btn">Add Address</button>
-            </p>
-            <a href="#" data-toggle-new>Cancel</a>
+              <div class="mt-8 flex items-center gap-6">
+                {% render 'button', label: 'Add address', variant: 'primary', type: 'submit' %}
+                <a href="#" data-toggle-new class="text-ui text-ink underline underline-offset-4 hover:text-muted">Cancel</a>
+              </div>
+            {% endform %}
           </div>
-        {% endform %}
+        {% endpaginate %}
       </div>
-    {% endpaginate %}
+    </div>
   </div>
 </section>

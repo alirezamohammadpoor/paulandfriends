@@ -1,6 +1,6 @@
 .drawer {
-  @apply fixed z-(--z-drawer) top-0 h-[100dvh] w-full max-w-[min(90vw,500px)];
-  @apply bg-white;
+  @apply fixed z-(--z-drawer) top-0 h-[100dvh] w-full md:max-w-[min(90vw,440px)];
+  @apply bg-ground;
 
   transition: var(--transition-drawer-out);
 
@@ -10,7 +10,7 @@
 
   &.drawer--right {
     @apply right-0 translate-x-full;
-  }  
+  }
 
   &:not([aria-hidden="true"]) {
     @apply translate-x-0;
@@ -27,7 +27,6 @@
 
   &:not([aria-hidden="true"]) {
     @apply pointer-events-auto;
-
     opacity: var(--backdrop-opacity);
     transition: var(--transition-backdrop-in);
   }

@@ -25,6 +25,7 @@ export default class ResultsDisplay extends BaseComponent {
   a11yStatus: A11yStatus | null
   more: HTMLAnchorElement | undefined
   moreObserver: IntersectionObserver | null
+  manualMore: boolean
   replacementTl: gsap.core.Timeline | null
 
   constructor(el: HTMLElement, options: ResultsDisplaySettings = {}) {
@@ -40,9 +41,11 @@ export default class ResultsDisplay extends BaseComponent {
     this.a11yStatus = null
     this.more = null
     this.moreObserver = null
+    this.manualMore = false
     this.replacementTl = null
 
     this.onMoreIntersection = this.onMoreIntersection.bind(this)
+    this.onMoreClick = this.onMoreClick.bind(this)
 
     this.setup()
   }
@@ -52,20 +55,27 @@ export default class ResultsDisplay extends BaseComponent {
 
     this.list = this.qs(selectors.list) as HTMLUListElement | null
     this.more = this.qs(selectors.more) as HTMLAnchorElement | undefined
+    this.manualMore = this.el.hasAttribute('data-more-manual')
 
     if (this.more) {
-      const rootMargin = window.innerWidth < BREAKPOINTS.md ? '1000px' : `${Math.max(window.innerHeight*2, 1500)}px`
+      if (this.manualMore) {
+        // Click-to-load (P&F PLP): fetch + append the next page on click, not on scroll
+        this.more.addEventListener('click', this.onMoreClick)
+      }
+      else {
+        const rootMargin = window.innerWidth < BREAKPOINTS.md ? '1000px' : `${Math.max(window.innerHeight*2, 1500)}px`
 
-      this.moreObserver = new IntersectionObserver(this.onMoreIntersection, {
-        root: null,
-        rootMargin,
-        threshold: 0.1
-      })
+        this.moreObserver = new IntersectionObserver(this.onMoreIntersection, {
+          root: null,
+          rootMargin,
+          threshold: 0.1
+        })
 
-      // Prevent immediate triggering
-      requestAnimationFrame(() => {
-        this.moreObserver.observe(this.more)
-      })
+        // Prevent immediate triggering
+        requestAnimationFrame(() => {
+          this.moreObserver.observe(this.more)
+        })
+      }
     }
 
     this.a11yStatus = A11yStatus.generate(this.el)  
@@ -76,13 +86,15 @@ export default class ResultsDisplay extends BaseComponent {
     this.productCards = []
 
     this.list = null
+
+    this.more?.removeEventListener('click', this.onMoreClick)
     this.more = null
 
     this.moreObserver?.disconnect()
     this.moreObserver = null
 
-    this.a11yStatus.el?.remove()
-    this.a11yStatus.destroy()
+    this.a11yStatus?.el?.remove()
+    this.a11yStatus?.destroy()
     this.a11yStatus = null
   }
 
@@ -176,5 +188,12 @@ export default class ResultsDisplay extends BaseComponent {
     if (!this.more) return // Prevent a race condition
 
     this.settings.onMoreIntersection?.(entries)
+  }
+
+  onMoreClick(e: MouseEvent) {
+    e.preventDefault()
+
+    // Reuse the intersection callback path with a synthetic "intersecting" entry
+    this.onMoreIntersection([{ isIntersecting: true, target: this.more } as unknown as IntersectionObserverEntry])
   }
 }

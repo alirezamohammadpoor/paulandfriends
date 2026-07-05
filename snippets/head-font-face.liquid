@@ -1,45 +1,21 @@
-{% # theme-check-disable AssetPreload %}
-
-<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-Roman.woff2' | asset_url }}" type="font/woff2" crossorigin>
-<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-It.woff2' | asset_url }}" type="font/woff2" crossorigin>
-<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-Bd.woff2' | asset_url }}" type="font/woff2" crossorigin>
-<link rel="preload" as="font" href="{{ 'HelveticaNeueLTStd-BdIt.woff2' | asset_url }}" type="font/woff2" crossorigin>
-
+{%- comment -%} ABC Helveesti (Dinamo) — Regular 400 + Medium 500, trial weights, swap. {%- endcomment -%}
+<link rel="preload" href="{{ 'ABCHelveesti-Regular.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ 'ABCHelveesti-Medium.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
 <style>
-  {%- capture content -%}
-    @font-face {
-      font-family: 'Helvetica Neue LT';
-      src: url("{{ 'HelveticaNeueLTStd-Roman.woff2' | asset_url }}") format('woff2');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'Helvetica Neue LT';
-      src: url("{{ 'HelveticaNeueLTStd-It.woff2' | asset_url }}") format('woff2');
-      font-weight: 400;
-      font-style: italic;
-      font-display: swap;
-    }    
-
-    @font-face {
-      font-family: 'Helvetica Neue LT';
-      src: url("{{ 'HelveticaNeueLTStd-Bd.woff2' | asset_url }}") format('woff2');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'Helvetica Neue LT';
-      src: url("{{ 'HelveticaNeueLTStd-BdIt.woff2' | asset_url }}") format('woff2');
-      font-weight: 700;
-      font-style: italic;
-      font-display: swap;
-    }    
-  {%- endcapture -%}
-
-  {{ content | strip_newlines | strip }}
+  @font-face {
+    font-family: 'ABC Helveesti';
+    src: url('{{ 'ABCHelveesti-Regular.woff2' | asset_url }}') format('woff2'),
+      url('{{ 'ABCHelveesti-Regular.woff' | asset_url }}') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'ABC Helveesti';
+    src: url('{{ 'ABCHelveesti-Medium.woff2' | asset_url }}') format('woff2'),
+      url('{{ 'ABCHelveesti-Medium.woff' | asset_url }}') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
 </style>
-

@@ -1,25 +1,99 @@
+{%- comment -%}
+  Journal article — Figma 294:993 (desktop, 1440×4042) / 294:1088 (mobile, 375×3466).
+  Anatomy: eyebrow (blog · tag/season) → display title → byline → lead image →
+  standfirst (excerpt) → editorial body (620px measure, full-bleed images,
+  pull quote, optional right-floated portrait for the two-column spread) →
+  "Shop the story" product row. Body typography lives in _styles/components/_article.css.
+{%- endcomment -%}
 <div data-section-id="{{ section.id }}" data-section-type="article">
-  <div class="container">
-    <div class="flex flex-col gap-y-8 my-8 text-center">
-      <h1 class="text-2xl font-medium">
-        {{ article.title }}
-      </h1>
+  <article class="container pt-10 md:pt-12 pb-15 md:pb-25">
 
-      <div class="text-lg">
-        {{- article.published_at | time_tag: format: 'date' -}}
-        
-        {% if section.settings.show_author %}
-          By: {{ article.author }}
-        {% endif %}
-      </div>
+    {%- comment -%} ── Masthead — Figma 294:1004-1006 (D) / 294:1096-1098 (M) ── {%- endcomment -%}
+    <header>
+      <p class="text-meta font-medium uppercase tracking-6 text-ink">
+        {%- if blog.title != blank -%}{{ blog.title | escape }}{%- else -%}Journal{%- endif -%}
+        {%- if article.tags.size > 0 %} &middot; {{ article.tags.first | escape }}
+        {%- elsif article.published_at %} &middot; {{ article.published_at | date: '%b %Y' }}
+        {%- endif -%}
+      </p>
+
+      {%- comment -%}TOKEN-GAP: 30px mobile article title (Figma 294:1097) — between heading 28 and display 32{%- endcomment -%}
+      <h1 class="text-[30px] max-md:leading-[1.2] md:text-display-lg text-ink mt-2 md:mt-3">{{ article.title | escape }}</h1>
+
+      {%- liquid
+        assign word_count = article.content | strip_html | split: ' ' | size
+        assign read_min = word_count | divided_by: 200 | at_least: 1
+      -%}
+      <p class="text-ui text-ink mt-2 md:mt-[18px]">
+        {%- if section.settings.show_author and article.author != blank -%}Words by {{ article.author | escape }} &middot; {% endif -%}
+        {{- article.published_at | date: '%B %-d, %Y' }} &middot; {{ read_min }} min read
+      </p>
+    </header>
+
+    {%- comment -%} ── Lead image — Figma 294:1007 (1408×720) / 294:1099 (359×440) ── {%- endcomment -%}
+    {%- if article.image -%}
+      <figure class="mt-6 md:mt-8">
+        {%- liquid
+          assign alt_text = article.image.alt | default: article.title | escape
+          capture image_widths
+            render 'image-widths', max_width: 1600
+          endcapture
+        -%}
+        <div class="aspect-[359/440] md:aspect-[88/45] bg-ground overflow-hidden">
+          {{
+            article.image
+            | image_url: width: 1600
+            | image_tag:
+              widths: image_widths,
+              alt: alt_text,
+              sizes: '100vw',
+              class: 'w-full h-full object-cover lazy-image'
+          }}
+        </div>
+      </figure>
+    {%- endif -%}
+
+    {%- comment -%} ── Standfirst — excerpt at lead scale, full measure — Figma 294:1008 / 294:1100 ── {%- endcomment -%}
+    {%- if article.excerpt != blank -%}
+      {%- comment -%}TOKEN-GAP: 18px mobile standfirst (Figma 294:1100) — between md 16 and subtitle 20{%- endcomment -%}
+      <div class="rte text-[18px] max-md:leading-[1.25] md:text-title text-ink mt-10 md:mt-16">{{ article.excerpt }}</div>
+    {%- endif -%}
+
+    {%- comment -%}
+      ── Body — Figma 294:1009-1014 / 294:1101-1106 ──
+      620px measure, 15/16px ink. Full-bleed images, 34px pull quotes.
+      An image float-aligned right in the rich-text editor reproduces the
+      desktop two-column spread (Figma 294:1010, 636/1408 ≈ 45.17%).
+    {%- endcomment -%}
+    <div class="article-body rte mt-8 md:mt-12">
+      {{ article.content }}
     </div>
 
-    <div class="mx-auto mt-8 max-w-[600px]">
-      <div class="article-content rte">
-        {{ article.content }}
-      </div>
-    </div>
-  </div>    
+    {%- comment -%} ── Shop the story — Figma 294:1015-1017/1031/1045 (D) / 294:1107-1121 (M) ── {%- endcomment -%}
+    {%- liquid
+      assign story_collection = collections[section.settings.story_collection]
+      assign story_products = story_collection.products
+    -%}
+    {%- if story_products.size > 0 -%}
+      <aside class="mt-14">
+        <h2 class="text-meta font-medium uppercase tracking-label text-ink">{{ section.settings.story_heading | default: 'Shop the story' | escape }}</h2>
+        <div class="mt-0.5 md:mt-2.5"></div>
+        {%- comment -%}
+          Desktop: three 24.148%-wide tracks (340/1408) spread with 9.375% gaps
+          (132/1408) — Figma card x: 16 / 488 / 960. Mobile: 2-up, third+ hidden
+          (Figma 294:1088 shows two cards).
+        {%- endcomment -%}
+        <ul class="grid grid-cols-2 gap-x-2 md:grid-cols-[repeat(3,24.148%)] md:gap-x-[9.375%] gap-y-10 mt-3">
+          {%- for product in story_products limit: section.settings.story_count -%}
+            <li{% if forloop.index > 2 %} class="hidden md:block"{% endif %}>
+              {% render 'product-card', product: product, loading: 'lazy', sizes: '(max-width: 47.98rem) 50vw, 25vw' %}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </aside>
+    {%- endif -%}
+
+  </article>
 </div>
 
 {% schema %}
@@ -29,7 +103,32 @@
     {
       "type": "checkbox",
       "id": "show_author",
-      "label": "Show Author"
+      "label": "Show author in byline",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Shop the story"
+    },
+    {
+      "type": "text",
+      "id": "story_heading",
+      "label": "Heading",
+      "default": "Shop the story"
+    },
+    {
+      "type": "collection",
+      "id": "story_collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "story_count",
+      "label": "Products",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 3
     }
   ]
 }

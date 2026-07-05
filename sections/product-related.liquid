@@ -1,34 +1,78 @@
-{% assign limit = 6 %}
+{%- liquid
+  assign limit = 4
+  assign outfit = product.metafields.custom.outfit.value
+  assign has_outfit = false
+  if outfit != blank
+    assign outfit_count = outfit | size
+    if outfit_count > 0
+      assign has_outfit = true
+    endif
+  endif
+-%}
 
-{%- if recommendations.performed? -%}
-  <div class="container" data-content>
-    <div class="product-grid">
-      {%- liquid
-        for product in recommendations.products limit: limit
-          render 'product-card', product: product
-        endfor
-      %}
-    </div>
-  </div>
-{%- else -%}   
-  <section
-    data-section-id="{{ section.id }}"
-    data-section-type="product-related"
-    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ limit }}&intent=related"
-  >
-    {% if section.settings.title != blank %}
-      <div class="container">        
-        <h3>
-          {{ section.settings.title }}
-        </h3>
+{%- comment -%}
+  Cross-sell band — PLP-style product grid (not a scroller).
+  · Layout A — product has an outfit (product.metafields.custom.outfit): curated "Wear it with".
+  · Layout B — standard: "Related" (same collection) + "Recently viewed" (localStorage) toggle.
+  Hidden on a fully sold-out product with no outfit.
+{%- endcomment -%}
+
+{%- unless product.available == false and has_outfit == false -%}
+  {%- if has_outfit -%}
+    {%- comment -%} ── Layout A — Wear it with ───────────────────────────────── {%- endcomment -%}
+    <section data-section-id="{{ section.id }}" data-section-type="product-related" data-mode="outfit" data-current-handle="{{ product.handle }}">
+      <div class="container pt-8 lg:pt-12 pb-16">
+        <div class="cross-sell">
+          <div class="cross-sell__head">
+            <h2 class="cross-sell__title text-meta lg:text-label font-medium uppercase tracking-label text-ink">{{ section.settings.title | default: 'Wear it with' }}</h2>
+          </div>
+          <div data-cross-grid class="cross-sell__grid">
+            {%- for p in outfit limit: limit -%}
+              {% render 'product-card', product: p %}
+            {%- endfor -%}
+          </div>
+        </div>
       </div>
-    {% endif %}
-
-    <div data-content-target>
-      <!-- Cards go here... -->
-    </div>
-  </section>
-{%- endif -%}
+    </section>
+  {%- else -%}
+    {%- comment -%} ── Layout B — Related (collection) + Recently viewed ───────── {%- endcomment -%}
+    {%- liquid
+      assign rel_collection = nil
+      for c in product.collections
+        if c.handle != 'all' and c.handle != 'frontpage' and rel_collection == nil
+          assign rel_collection = c
+        endif
+      endfor
+      if rel_collection == nil
+        assign rel_collection = product.collections.first
+      endif
+    -%}
+    <section data-section-id="{{ section.id }}" data-section-type="product-related" data-mode="standard" data-current-handle="{{ product.handle }}" data-card-url-base="{{ routes.root_url }}">
+      <div class="container pt-8 lg:pt-12 pb-16">
+        <div class="cross-sell">
+          <div class="cross-sell__head">
+            <div class="cross-sell__tabs" role="tablist">
+              <button type="button" role="tab" data-tab="related" class="cross-sell__tab is-active" aria-selected="true">Related</button>
+              <button type="button" role="tab" data-tab="recent" class="cross-sell__tab" aria-selected="false">Recently viewed</button>
+            </div>
+          </div>
+          <div data-cross-grid class="cross-sell__grid">
+            {%- if rel_collection -%}
+              {%- assign shown = 0 -%}
+              {%- for p in rel_collection.products limit: 50 -%}
+                {%- if p.id != product.id and shown < limit -%}
+                  {% render 'product-card', product: p %}
+                  {%- assign shown = shown | plus: 1 -%}
+                  {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endunless -%}
 
 {% schema %}
 {
@@ -37,7 +81,8 @@
     {
       "type": "text",
       "id": "title",
-      "label": "Title"
+      "label": "Outfit title (Layout A)",
+      "default": "Wear it with"
     }
   ]
 }

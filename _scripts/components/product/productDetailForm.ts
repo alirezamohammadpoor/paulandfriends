@@ -1,4 +1,5 @@
 import CartAPI from '@/core/cartAPI'
+import KlaviyoAPI from '@/core/klaviyoAPI'
 import { toAriaBoolean } from '@/core/utils/a11y'
 import type { LiteProduct, LiteVariant } from '@/types/shopify'
 
@@ -13,7 +14,10 @@ const selectors = {
   form: 'form[action*="/cart/add"]',
   submit: '[type="submit"]',
   productJSON: '[data-product-json]',
-  masterSelect: 'select[name="id"]'
+  masterSelect: 'select[name="id"]',
+  infoModal: ProductInfoModal.SELECTOR,
+  colorLinks: '[data-color-links]',
+  colorLabel: '[data-color-label]'
 }
 
 interface ProductDetailFormSettings {
@@ -37,6 +41,11 @@ export default class ProductDetailForm extends BaseComponent {
 
   #onInfoTriggerClick: (e: Event) => void
   #onFormSubmitBound: (e: SubmitEvent) => void
+
+  // Colour-link row hover: swap the label name to the hovered swatch's colour
+  #colorLinksEl: HTMLElement | null = null
+  #colorLabel: HTMLElement | null = null
+  #colorDefault = ''
 
   /**
    * ProductDetailForm constructor
@@ -63,12 +72,33 @@ export default class ProductDetailForm extends BaseComponent {
     this.price = new ProductPrice(this.qs(ProductPrice.SELECTOR))
     this.atcButton = new ATCButton(this.qs(ATCButton.SELECTOR) as HTMLButtonElement)
 
+    // Notify-when-back (sold-out PDP, Figma 291:833–837) → Klaviyo back-in-stock
+    const bisSubmit = this.qs('[data-back-in-stock-submit]') as HTMLButtonElement | null
+    if (bisSubmit) {
+      const bisEmail = this.qs('[data-back-in-stock-email]') as HTMLInputElement | null
+      bisSubmit.addEventListener('click', async () => {
+        if (!bisEmail || !bisEmail.value.trim() || !bisEmail.checkValidity()) {
+          bisEmail?.reportValidity()
+          return
+        }
+        const bisLabel = bisSubmit.querySelector('[data-label]')
+        try {
+          await KlaviyoAPI.createBackInStockSubscription({ email: bisEmail.value.trim(), variant: this.masterSelect?.value })
+          if (bisLabel) bisLabel.textContent = 'You’re on the list'
+          bisSubmit.disabled = true
+        } catch (err) {
+          console.error(err)
+          if (bisLabel) bisLabel.textContent = 'Something went wrong — try again'
+        }
+      })
+    }
+
     this.variantPicker = new VariantPicker(this.qs(VariantPicker.SELECTOR), {
       product: this.product,
       onVariantChange: this.onVariantChange.bind(this)
     })
 
-    const infoModalEl = document.querySelector(ProductInfoModal.SELECTOR) as HTMLElement | null
+    const infoModalEl = this.qs(selectors.infoModal) as HTMLElement | null
     this.infoModal = infoModalEl ? new ProductInfoModal(infoModalEl) : null
 
     // Info trigger buttons open the modal — store bound ref for cleanup
@@ -84,11 +114,33 @@ export default class ProductDetailForm extends BaseComponent {
 
     this.#onFormSubmitBound = this.onFormSubmit.bind(this)
     this.form.addEventListener('submit', this.#onFormSubmitBound)
+
+    this.#setupColorLinks()
+  }
+
+  #onColorOver = (e: Event) => {
+    const sw = (e.target as HTMLElement).closest('[data-color-swatch]') as HTMLElement | null
+    if (sw && this.#colorLabel && sw.dataset.color) this.#colorLabel.textContent = sw.dataset.color
+  }
+
+  #onColorOut = () => {
+    if (this.#colorLabel) this.#colorLabel.textContent = this.#colorDefault
+  }
+
+  #setupColorLinks() {
+    this.#colorLinksEl = this.qs(selectors.colorLinks) as HTMLElement | null
+    if (!this.#colorLinksEl) return
+    this.#colorLabel = this.qs(selectors.colorLabel) as HTMLElement | null
+    this.#colorDefault = this.#colorLabel?.dataset.colorDefault || this.#colorLabel?.textContent?.trim() || ''
+    this.#colorLinksEl.addEventListener('mouseover', this.#onColorOver)
+    this.#colorLinksEl.addEventListener('mouseleave', this.#onColorOut)
   }
 
   destroy() {
     this.el.removeEventListener('click', this.#onInfoTriggerClick)
     this.form.removeEventListener('submit', this.#onFormSubmitBound)
+    this.#colorLinksEl?.removeEventListener('mouseover', this.#onColorOver)
+    this.#colorLinksEl?.removeEventListener('mouseleave', this.#onColorOut)
     super.destroy()
   }
 
@@ -129,7 +181,7 @@ export default class ProductDetailForm extends BaseComponent {
 
     if (this.submitInProgress) return
 
-    const submit = this.form.querySelector(selectors.submit) as HTMLButtonElement
+    const submit = this.qs(selectors.submit) as HTMLButtonElement
 
     // Disable the button so the user knows the form is being submitted
     submit.disabled = true

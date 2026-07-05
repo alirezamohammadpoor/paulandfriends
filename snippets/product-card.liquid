@@ -1,116 +1,121 @@
 {% doc %}
-  @param {product} product - The product to display - required
-  @param {string} [loading] - Optional loading attribute for the image - defaults to "lazy"
-  @param {string} [sizes] - Optional sizes attribute for the image - defaults to sizes for results grid
-  @param {number} [image_min_width] - Optional minimum width for the image - defaults to 500
-  @param {number} [image_max_width] - Optional maximum width for the image - defaults to 900  
-  @param {object} [primary_image] - Primary image to display - defaults to the product's featured image
-  @param {object} [secondary_image] - Secondary image to display - defaults to the product's second image
-  @param {boolean} [secondary_image_enabled] - Whether to display the secondary image - defaults to false
-
-  @example
-  {% render 'product-card',
-             product: product,
-             loading: 'eager',
-             sizes: '(max-width: 767.98px) 100vw, 25vw',
-             image_min_width: 500,
-             image_max_width: 900,
-  %}
+  Product card — P&F. Image-dominant 4:5, compact left info: brand caps · name · price, swatches right.
+  @param {product} product - required
+  @param {string} [loading] - default 'lazy'
+  @param {string} [sizes]
+  @param {boolean} [show_brand] - default true (omit on brand PLP)
 {% enddoc %}
-
 {% if product %}
   {%- liquid
     assign selected_variant = product.selected_or_first_available_variant
     assign loading = loading | default: 'lazy'
-    assign image_min_width = image_min_width | default: 500
-    assign image_max_width = image_max_width | default: 1200
     assign sizes = sizes | default: '(max-width: 47.98rem) 50vw, (max-width: 79.98rem) 33vw, 25vw'
-    assign is_on_sale = false
-    assign primary_image = primary_image | default: product.featured_image
-    assign secondary_image = secondary_image | default: product.images[1]
-    assign secondary_image_enabled = secondary_image_enabled | default: false
-
-    capture image_widths
-      render 'image-widths', min_width: image_min_width, max_width: image_max_width
-    endcapture
-
+    assign show_brand = show_brand | default: true
+    assign primary_image = product.featured_image
+    assign secondary_image = product.images[1]
     assign product_url = product.url
     if collection and collection.handle != 'all'
       assign product_url = product.url | within: collection
     endif
-    
-    assign compare_at_price = selected_variant.compare_at_price
-    if compare_at_price > product.price
+    assign compare_at = selected_variant.compare_at_price
+    assign is_on_sale = false
+    if compare_at > product.price
       assign is_on_sale = true
     endif
+    assign is_new = false
+    if product.tags contains 'New'
+      assign is_new = true
+    endif
+    assign size_option = nil
+    assign color_option = nil
+    for opt in product.options_with_values
+      assign on = opt.name | downcase
+      if on contains 'size'
+        assign size_option = opt
+      endif
+      if on contains 'color' or on contains 'colour'
+        assign color_option = opt
+      endif
+    endfor
+    capture image_widths
+      render 'image-widths', min_width: 400, max_width: 900
+    endcapture
   -%}
 
-  {%- capture alt_text %}
-    {% if product.featured_image.alt %}
-      {{ product.featured_image.alt }}
-    {% else %}
-      "{{ product.title }}" Featured Image
-    {% endif %}
-  {%- endcapture %}
-  {% assign alt_text = alt_text | strip_newlines | strip %}
-
-
-  <div
-    class="product-card flex flex-col gap-4"
-    data-component="product-card"
-  >
-    <a href="{{ product_url }}" class="relative w-full aspect-product" title="{{ product.title }}" tabindex="-1">
-      {% if primary_image %}
-        <div class="product-card__media-primary">
-          {{ primary_image
-            | image_url: width: image_max_width
-            | image_tag:
-              loading: loading,
-              widths: image_widths,
-              alt: alt_text,
-              class: 'lazy-image',
-              sizes: sizes
-          }}
+  <div class="product-card group relative flex flex-col" data-component="product-card">
+    <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-placeholder overflow-hidden" title="{{ product.title }}" tabindex="-1">
+      {%- if is_on_sale or is_new -%}
+        <div class="absolute left-2 top-2 md:left-2.5 md:top-2.5 z-1">
+          {%- if is_on_sale -%}{% render 'chip', label: 'SALE', variant: 'black' %}{%- else -%}{% render 'chip', label: 'NEW', variant: 'black' %}{%- endif -%}
         </div>
-      {% endif %}
+      {%- endif -%}
 
-      
-      {% if secondary_image and secondary_image_enabled %}
-        <div class="product-card__media-secondary" data-media-secondary>
-          {% capture secondary_image_html %}
-            {{ secondary_image
-              | image_url: width: image_max_width
-              | image_tag:
-                loading: 'lazy',
-                widths: image_widths,
-                alt: secondary_image.alt,
-                sizes: sizes,
-                aria-hidden: true
-            }}
-          {% endcapture %}
-
-          {{ secondary_image_html | replace: 'src=', 'data-src=' | replace: 'srcset=', 'data-srcset=' }}
+      {%- if primary_image -%}
+        <div class="product-card__img">
+          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, widths: image_widths, alt: product.title, class: 'lazy-image', sizes: sizes }}
         </div>
-      {% endif %}            
+      {%- endif -%}
+
+      {%- if secondary_image -%}
+        <div class="product-card__img product-card__img--secondary" data-media-secondary>
+          {%- capture s -%}{{ secondary_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: image_widths, alt: '', sizes: sizes, aria-hidden: true }}{%- endcapture -%}
+          {{ s | replace: 'src=', 'data-src=' | replace: 'srcset=', 'data-srcset=' }}
+        </div>
+      {%- endif -%}
     </a>
 
-    <a href="{{ product_url }}" title="{{ product.title }}" class="block text-center px-4">
-      <div class="font-bold">{{ product.title }}</div>
-      <div>
-        {% if product.available %}
-          {% if is_on_sale %}
-            <span class="sr-only">{{ 'products.product.price.regular_price' | t }}</span>
-            <s>{% render 'price-formatted', price: compare_at_price %}</s>
-            <span class="sr-only">{{ 'products.product.price.sale_price' | t }}</span>
-            {% render 'price-formatted', price: selected_variant.price %}
-          {%  else %}
-            <span class="sr-only">{{ 'products.product.price.price' | t }}</span>
-            {% render 'price-formatted', price: selected_variant.price %}
-          {%  endif %}
-        {% else %}
-          {{ 'products.product.sold_out' | t }}
-        {% endif %}
+    {%- comment -%} Caption — Figma 19:51 (desktop) / 19:65 (mobile) exact metrics {%- endcomment -%}
+    <a href="{{ product_url }}" class="block pt-[13px] md:pt-[15px]" title="{{ product.title }}">
+      {%- if show_brand and product.vendor != blank -%}
+        <p class="text-[8px] md:text-[9px] uppercase tracking-10 text-ink truncate">{{ product.vendor }}</p>
+      {%- endif -%}
+      <p class="text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px]">{{ product.title }}</p>
+      <div class="flex items-center justify-between gap-2 mt-[9px] md:mt-2">
+        <p class="text-[10px] md:text-label text-ink leading-none">
+          {%- if is_on_sale -%}<s class="text-muted mr-1">{% render 'price-formatted', price: compare_at %}</s>{%- endif -%}
+          {% render 'price-formatted', price: product.price %}
+        </p>
+        {%- assign sib_colors = product.metafields.custom.related_colors.value -%}
+        {%- if sib_colors != blank and sib_colors.size > 0 -%}
+          {%- comment -%} Colour group: this product + related_colors siblings — 3 hex squares + "+N" (Figma 19:51 / 63:11) {%- endcomment -%}
+          <div class="flex items-center gap-1 md:gap-1.5 shrink-0">
+            {%- if sib_colors.size > 2 -%}<span class="text-[8px] md:text-[9px] text-muted leading-none mr-0.5">+{{ sib_colors.size | minus: 2 }}</span>{%- endif -%}
+            {%- capture here_hex -%}{% render 'color-swatch-hex', label: product.metafields.custom.color %}{%- endcapture -%}
+            {%- if here_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ here_hex }}" title="{{ product.metafields.custom.color | escape }}"></span>{%- endif -%}
+            {%- for sib in sib_colors limit: 2 -%}
+              {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}
+              {%- if sib_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ sib_hex }}" title="{{ sib.metafields.custom.color | escape }}"></span>{%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
       </div>
     </a>
+
+    {%- comment -%} Hover expansion — Figma 159:33: sizes text row + 14px swatches below the caption (desktop only) {%- endcomment -%}
+    {%- if size_option or color_option -%}
+      <div class="product-card__expand hidden md:block absolute top-full inset-x-0 z-1 bg-ground pt-1.5 pb-3 opacity-0 invisible transition-opacity duration-150 group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible" aria-hidden="true">
+        {%- if size_option -%}
+          <div class="flex items-center gap-2.5">
+            {%- for value in size_option.values limit: 8 -%}
+              <span class="text-label leading-none {% if value.available %}text-ink{% else %}text-disabled{% endif %}">{{ value }}</span>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if color_option and color_option.values.size > 0 -%}
+          <div class="flex items-center gap-2 mt-3.5">
+            {%- for value in color_option.values limit: 5 -%}
+              {%- if value.swatch.color -%}
+                <span class="block w-3.5 h-3.5" style="background:rgb({{ value.swatch.color.rgb }})" title="{{ value.name | escape }}"></span>
+              {%- elsif value.swatch.image -%}
+                <span class="block w-3.5 h-3.5 bg-cover bg-center" style="background-image:url({{ value.swatch.image | image_url: width: 28 }})" title="{{ value.name | escape }}"></span>
+              {%- else -%}
+                {%- capture cc_hex2 -%}{% render 'color-swatch-hex', label: value.name %}{%- endcapture -%}
+                {%- if cc_hex2 != blank -%}<span class="block w-3.5 h-3.5" style="background:{{ cc_hex2 }}" title="{{ value.name | escape }}"></span>{%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
   </div>
 {% endif %}

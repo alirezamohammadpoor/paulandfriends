@@ -4,14 +4,74 @@
 @source not '../.cursor/rules/**/*.liquid';
 
 @theme {
-  --color-red: #F00;
-  --color-blue: #00F;
-  --color-green: #0F0;
-  --color-grey: #999;
+  /* Colour — pure white ground, neutral monochrome (Figma Foundations 136:2, post-neutralization) */
+  --color-ground: #FFFFFF;      /* page field — pure white */
+  --color-ink: #111111;         /* primary text + the single dark anchor */
+  --color-ink-soft: #444444;    /* eyebrow / strong label */
+  --color-muted: #6E6E6E;       /* secondary text, counts */
+  --color-line: #E2E2E2;        /* hairline rules + component outlines */
+  --color-disabled: #B5B5B5;    /* sold-out / inactive */
+  --color-placeholder: #EAEAEA; /* product/image ground — darkened from #F7F7F7 so white/pale cutouts read */
+  --color-signal: #6E2E2B;      /* oxblood — errors / signals ONLY */
+
+  /* Type scale — Inter; px from Figma Foundations + production audit */
+  --text-eyebrow: 0.625rem;            /* 10 */
+  --text-eyebrow--line-height: 1.2;
+  --text-meta: 0.6875rem;              /* 11 — system label (Medium 11 · caps +8%) */
+  --text-meta--line-height: 1.3;
+  --text-label: 0.75rem;               /* 12 */
+  --text-label--line-height: 1.2;
+  --text-ui: 0.75rem;                  /* 12 — workhorse: card names/prices, buttons, nav (dropped from 13) */
+  --text-ui--line-height: 1.3;
+  --text-wordmark: 0.8125rem;          /* 13 — header wordmark (pair with tracking-wordmark) */
+  --text-wordmark--line-height: 1;
+  --text-body: 0.875rem;               /* 14 — body (Regular 14 · 155% leading) */
+  --text-body--line-height: 1.55;
+  --text-body-lg: 0.9375rem;           /* 15 — empty-state / support body */
+  --text-body-lg--line-height: 1.5;
+  --text-md: 1rem;                     /* 16 — brand lines (Medium 16 · caps +8%) */
+  --text-md--line-height: 1.3;
+  --text-icon: 1.125rem;               /* 18 — glyph buttons × + − */
+  --text-icon--line-height: 1;
+  --text-subtitle: 1.25rem;            /* 20 — empty-state titles */
+  --text-subtitle--line-height: 1.3;
+  --text-title: 1.375rem;              /* 22 */
+  --text-title--line-height: 1.25;
+  --text-section: 1.5rem;              /* 24 — product / section titles (Regular 24) */
+  --text-section--line-height: 1.2;
+  --text-title-lg: 1.625rem;           /* 26 — PDP title, sign-in heading */
+  --text-title-lg--line-height: 1.2;
+  --text-heading: 1.75rem;             /* 28 */
+  --text-heading--line-height: 1.15;
+  --text-display: 2rem;                /* 32 */
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.01em;
+  --text-wordmark-lg: 2.25rem;         /* 36 — mobile footer wordmark */
+  --text-wordmark-lg--line-height: 1;
+  --text-hero: 2.5rem;                 /* 40 — hero titles (Regular 40) */
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -0.02em;
+  --text-display-lg: 2.75rem;          /* 44 — editorial display */
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.025em;
+  /* One-offs (34 quote · 54/56 hero-xl · 64 "404" · 140 footer wordmark) use documented arbitrary values at the call site. */
+
+  /* Tracking — positive on caps labels; negative on large sentence-case display */
+  --tracking-tighter: -0.04em;  /* one-off display ≥ 54px (apply at call-site) */
+  --tracking-tight: -0.02em;    /* one-off display 32–48px (apply at call-site) */
+  --tracking-2: 0.02em;
+  --tracking-4: 0.04em;
+  --tracking-6: 0.06em;
+  --tracking-label: 0.08em;     /* system labels: BAG, SEARCH, MENU, FILTER */
+  --tracking-10: 0.1em;
+  --tracking-wordmark: 0.14em;  /* PAUL & FRIENDS */
+  --tracking-eyebrow: 0.1em;    /* category eyebrow: MENSWEAR (tightened from 0.16) */
+
+  /* Font — ABC Helveesti (Dinamo); @font-face in snippets/head-font-face.liquid. Diatype (non-rounded) is the target once trial files land. */
+  --font-sans: 'ABC Helveesti', ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif;
 
   --spacing-container: 1rem;
-
-  --font-sans: 'Helvetica Neue LT', sans-serif;
+  --aspect-product: 0.8;        /* 4:5 product card */
 
   --z-1: 1;
   --z-2: 2;
@@ -20,15 +80,18 @@
   --z-ajax-cart: 200;
   --z-drawer: 200;
   --z-skip: 10000;
-
-  --aspect-product: 0.8;
 }
 
 @utility container {
+  /* Figma grid: 8px margins on mobile, 16px from md up */
   max-width: none;
   width: 100%;
-  padding-inline: var(--spacing-container);
+  padding-inline: calc(var(--spacing-container) / 2);
   margin-inline: auto;
+
+  @media (min-width: 48rem) {
+    padding-inline: var(--spacing-container);
+  }
 }
 
 @layer base {
@@ -43,10 +106,11 @@
     --lazy-image-transition-duration: 0.32s;
     --lazy-image-transition: opacity var(--lazy-image-transition-timing-function, ease-in) var(--lazy-image-transition-duration, 0.25s);    
 
-    --backdrop-color: #000;
-    --backdrop-opacity: 0.6;      
+    /* Figma scrim: rgba(17,17,17,0.32) on all overlay nodes */
+    --backdrop-color: #111111;
+    --backdrop-opacity: 0.32;
 
-    --header-height: 65px;
+    --header-height: 40px;
     --header-logo-width: 110px;
 
     @media (min-width: 80rem) {
@@ -105,6 +169,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Reserve the scrollbar gutter always, so locking body scroll (cart/drawers) doesn't
+       widen the page and shift fixed/centred elements behind the modal. */
+    scrollbar-gutter: stable;
     scroll-padding-top: calc(var(--header-height) + 20px);
 
     &:not(.is-theme-editor) {
@@ -113,7 +180,7 @@
   }
 
   body {
-    @apply font-sans font-normal bg-white text-black text-base;
+    @apply font-sans font-normal bg-ground text-ink text-body;
 
     text-rendering: optimizeLegibility;
     -moz-osx-font-smoothing: grayscale;
@@ -161,7 +228,7 @@
   }
   
   *:focus-visible:not([disabled]) {
-    @apply outline outline-solid outline-black outline-offset-3;
+    @apply outline outline-solid outline-ink outline-offset-3;
   }  
 
   /* Remove all animations and transitions for people that prefer not to see them */

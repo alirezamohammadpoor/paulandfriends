@@ -1,118 +1,73 @@
-<section>
-  <div class="container">
-    {%- capture actions -%}
-      <a href="{{ routes.account_logout_url }}" class="btn">Log Out</a>
-    {%- endcapture -%}
+<section data-section-id="{{ section.id }}">
+  <div class="container py-8 lg:py-16">
+    <div class="lg:grid lg:grid-cols-4 lg:gap-4">
 
-    {% render 'section-header',
-              title: 'My Account',
-              actions: actions,
-              title_tag: 'h1'
-    %}
+      {%- comment -%} ── Account sidebar ── {%- endcomment -%}
+      {% render 'account-sidebar', current: 'orders' %}
 
-    <div class="account-main">
-      <div class="flex-1">
-        <h3>Order History</h3>
+      {%- comment -%} ── Orders ── {%- endcomment -%}
+      <div class="lg:col-span-3 mt-6 lg:mt-0 min-w-0">
+        <h1 class="text-title lg:text-title-lg">Orders</h1>
+        <p class="hidden lg:block text-body text-muted mt-2">Your order history.</p>
+
         {% paginate customer.orders by 20 %}
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Date</th>
-                <th>Payment Status</th>
-                <th>Fulfillment Status</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
+          {% if customer.orders.size > 0 %}
+            <div class="mt-3 lg:mt-6">
               {% for order in customer.orders %}
-                <tr>
-                  <td>
-                    <a href="{{ order.customer_url }}" style="padding: 5px 7px; background-color: gray;">
-                      {{ order.name }}
-                    </a>
-                  </td>
-                  <td>{{ order.created_at | date: "%B %d, %Y" }}</td>
-                  <td>{{ order.financial_status_label }}</td>
-                  <td>{{ order.fulfillment_status_label }}</td>
-                  <td>{{ order.total_price | money }}</td>
-                </tr>
+                <div class="pt-6 pb-2 lg:pb-4">
+                  <div class="flex items-stretch justify-between gap-6">
+                    <div class="min-w-0">
+                      <p class="text-ui font-medium uppercase tracking-4 text-ink">Order &#8470; {{ order.name | remove: '#' }}</p>
+                      <p class="text-ui text-muted mt-2">
+                        {{ order.created_at | date: "%-d %B %Y" }} &middot;
+                        {{ order.item_count }} {% if order.item_count == 1 %}item{% else %}items{% endif %}
+                      </p>
+
+                      <div class="flex items-center gap-2 mt-2">
+                        {% for line_item in order.line_items limit: 4 %}
+                          <div class="w-11 h-14 lg:w-12 lg:h-15 bg-ground overflow-hidden">
+                            {% if line_item.image %}
+                              <img
+                                src="{{ line_item.image | image_url: width: 120 }}"
+                                alt="{{ line_item.title | escape }}"
+                                width="48"
+                                height="60"
+                                loading="lazy"
+                                class="w-full h-full object-cover"
+                              >
+                            {% endif %}
+                          </div>
+                        {% endfor %}
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col items-end shrink-0 text-right">
+                      <p class="text-body-lg font-medium text-ink">{% render 'price-formatted', price: order.total_price %}</p>
+                      <p class="hidden lg:block text-ui text-muted mt-2">{{ order.fulfillment_status_label }}</p>
+                      <a href="{{ order.customer_url }}" class="hidden lg:inline-block mt-auto text-ui text-ink underline underline-offset-4 hover:text-muted">View order&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                  </div>
+
+                  <div class="lg:hidden flex items-center justify-between mt-4">
+                    <p class="text-ui text-muted">{{ order.fulfillment_status_label }}</p>
+                    <a href="{{ order.customer_url }}" class="text-ui text-ink underline underline-offset-4 hover:text-muted">View&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+                  </div>
+                </div>
               {% endfor %}
-            </tbody>
-          </table>
-      
-          {% if paginate.pages > 1 %}
-            <div class="text-center">
-              {{ paginate | default_pagination }}
+            </div>
+
+            {% if paginate.pages > 1 %}
+              <div class="mt-8">
+                {{ paginate | default_pagination }}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="mt-3 lg:mt-6 pt-8">
+              <p class="text-body text-muted">You haven't placed any orders yet.</p>
+              <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-4 text-body text-ink underline underline-offset-4 hover:text-muted">Start shopping</a>
             </div>
           {% endif %}
-      
-          {% if customer.orders.size == 0 %}
-            <p class="text-center">No Orders Found</p>
-          {% endif %}
         {% endpaginate %}
-      </div>
-      <div>
-        <div>
-          <h3>Account Details</h3>
-        
-          <p class="type-fine">Name</p>
-          <p>{{ customer.name }}</p>
-        
-          {% if customer.default_address != nil %}
-            <br />
-            <p class="type-fine">Shipping Address</p>
-            <address>
-              {% comment %} Line 1 {% endcomment %}
-              {{ customer.default_address.address1 }}
-        
-              {% if customer.default_address.address2 != "" %}
-                {{ customer.default_address.address2 }}
-              {% endif %}
-              <br />
-        
-              {% comment %} Line 2 {% endcomment %}
-              {% if customer.default_address.city != "" %}
-                {{ customer.default_address.city }}
-              {% endif %}
-        
-              {% if customer.default_address.province_code != "" %}
-                {{ customer.default_address.province_code | upcase }}
-              {% endif %}
-        
-              {% if customer.default_address.zip != "" %}
-                {{ customer.default_address.zip | upcase }}
-              {% endif %}
-        
-              {% if customer.default_address.city != "" or customer.default_address.province_code != "" or customer.default_address.zip != "" %}
-                <br />
-              {% endif %}
-        
-              {% comment %} Line 3 {% endcomment %}
-              {% if customer.default_address.country != "" %}
-                {{ customer.default_address.country }}
-                <br />
-              {% endif %}
-        
-              {% comment %} Line 4 {% endcomment %}
-              {% if customer.default_address.phone != "" %}
-                {{ customer.default_address.phone }}
-              {% endif %}
-            </address>
-            <br />
-            <p>
-              <a href="{{ routes.account_addresses_url }}" class="btn">View Addresses ({{ customer.addresses_count }})</a>
-            </p>
-        
-          {% else %}
-        
-            <p>You haven't entered an address yet</p>
-            <p>
-              <a href="{{ routes.account_addresses_url }}" class="btn">Add Address</a>
-            </p>        
-        
-          {% endif %}
-        </div>      
       </div>
     </div>
   </div>

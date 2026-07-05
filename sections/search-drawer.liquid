@@ -1,0 +1,63 @@
+{%- comment -%}
+  Mobile search drawer — reuses the cart/menu drawer shell (right origin). Predictive results
+  render into [data-search-results] via the shared engine (SearchDrawer component). Desktop uses
+  the inline header search instead; this drawer auto-closes at md.
+{%- endcomment -%}
+{% capture search_header %}
+  <span class="text-label uppercase tracking-label text-ink">Search</span>
+{% endcapture %}
+
+{% capture content %}
+  <form action="{{ routes.search_url }}" method="get" role="search" class="pt-2" data-search-form>
+    <label class="sr-only" for="search-drawer-input">Search</label>
+    <input
+      id="search-drawer-input"
+      type="search"
+      name="q"
+      placeholder="What are you looking for?"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+      class="w-full bg-transparent border-0 border-b border-line py-3 text-body-lg text-ink placeholder:text-muted focus:outline-none focus:border-ink appearance-none"
+      data-search-input
+    >
+    <input type="hidden" name="type" value="product">
+  </form>
+
+  <div class="pt-6 pb-10">
+    <div data-search-idle>
+      <div data-search-recent-wrap hidden>
+        <p class="text-meta uppercase tracking-label text-ink">Recent</p>
+        <div class="mt-3 space-y-0.5" data-search-recent></div>
+      </div>
+      <div data-search-popular-wrap class="[&:not(:first-child)]:mt-7">
+        <p class="text-meta uppercase tracking-label text-ink">Popular</p>
+        <div class="mt-3 space-y-0.5">
+          {%- if section.settings.popular_menu.links.size > 0 -%}
+            {%- for link in section.settings.popular_menu.links -%}
+              <a href="{{ link.url }}" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">{{ link.title }}</a>
+            {%- endfor -%}
+          {%- else -%}
+            <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">New arrivals</a>
+            <a href="/collections/knitwear" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">Knitwear</a>
+            <a href="/collections/footwear" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">Footwear</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+    <div data-search-results hidden></div>
+  </div>
+{% endcapture %}
+
+<div data-section-id="{{ section.id }}" data-section-type="search-drawer">
+  {% render 'drawer', id: section.id, header_html: search_header, close_label: 'Close', content: content, component: 'search-drawer', origin: 'right' %}
+</div>
+
+{% schema %}
+{
+  "name": "Search Drawer",
+  "settings": [
+    { "type": "link_list", "id": "popular_menu", "label": "Popular searches" }
+  ]
+}
+{% endschema %}

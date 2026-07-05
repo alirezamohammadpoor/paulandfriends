@@ -1,0 +1,95 @@
+{%- comment -%}
+  Figma 45:68 (desktop) / 45:88 (mobile) — curated-row/brands. Brand-spotlight row:
+  caps label + muted subtitle in column 1, three brand slots across columns 2–4
+  (image 340×240, brand caps, bio teaser, underlined "Shop the brand").
+  Mobile: label stack on top (64px zone), 2-col slot grid (image 175.5×120).
+  Not part of the homepage template — drop into brand/landing pages.
+{%- endcomment -%}
+<section data-section-id="{{ section.id }}" data-section-type="curated-brands" class="pt-12 md:pt-17 pb-12 md:pb-17">
+  <div class="container">
+    <div class="md:grid md:grid-cols-4 md:gap-x-4">
+      <div class="h-16 md:h-auto">
+        {%- if section.settings.title != blank -%}
+          <h2 class="text-meta md:text-label font-medium uppercase tracking-label text-ink">{{ section.settings.title | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtitle != blank -%}
+          <p class="text-meta md:text-ui text-ink mt-2.5">{{ section.settings.subtitle | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="grid grid-cols-2 gap-x-2 gap-y-5 md:col-span-3 md:grid-cols-3 md:gap-x-4 md:gap-y-4">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b_title = block.settings.title
+            if b_title == blank
+              assign b_title = block.settings.collection.title
+            endif
+            assign b_url = block.settings.url
+            if b_url == blank
+              assign b_url = block.settings.collection.url
+            endif
+            assign b_image = block.settings.image
+            if b_image == blank
+              assign b_image = block.settings.collection.featured_image
+            endif
+          -%}
+          {%- liquid
+            assign slot_tag = 'div'
+            if b_url != blank
+              assign slot_tag = 'a'
+            endif
+          -%}
+          <{{ slot_tag }}{% if b_url != blank %} href="{{ b_url }}"{% endif %} class="block group" {{ block.shopify_attributes }}>
+            <div class="aspect-[117/80] md:aspect-[17/12] bg-ground overflow-hidden">
+              {%- if b_image -%}
+                <img
+                  src="{{ b_image | image_url: width: 800 }}"
+                  srcset="{{ b_image | image_url: width: 400 }} 400w, {{ b_image | image_url: width: 800 }} 800w"
+                  sizes="(min-width: 48rem) 24vw, 50vw"
+                  width="{{ b_image.width }}"
+                  height="{{ b_image.height }}"
+                  alt=""
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                  loading="lazy">
+              {%- endif -%}
+            </div>
+            {%- if b_title != blank -%}
+              <p class="text-label md:text-md font-medium uppercase tracking-label text-ink mt-4 md:mt-6">{{ b_title | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.bio != blank -%}
+              {%- comment -%}TOKEN-GAP: Figma bio is 11px (M) / 13px (D) at 1.5 leading — text-meta/text-ui carry 1.3, so leading is overridden here.{%- endcomment -%}
+              <p class="text-meta md:text-ui leading-[1.5] text-ink mt-2.5 md:mt-1 max-w-[166px] md:max-w-[326px]">{{ block.settings.bio | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.link_label != blank and b_url != blank -%}
+              <span class="inline-block text-meta md:text-label text-ink underline decoration-from-font [text-underline-position:from-font] mt-2 group-hover:text-muted transition-colors">{{ block.settings.link_label | escape }}</span>
+            {%- endif -%}
+          </{{ slot_tag }}>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Curated brands",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Brands we stock" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Three from the mix" }
+  ],
+  "blocks": [
+    { "type": "brand", "name": "Brand", "settings": [
+      { "type": "collection", "id": "collection", "label": "Brand collection", "info": "Name, image and link fall back to this collection when left blank" },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "title", "label": "Brand name" },
+      { "type": "text", "id": "bio", "label": "Bio" },
+      { "type": "url", "id": "url", "label": "Link" },
+      { "type": "text", "id": "link_label", "label": "Link text", "default": "Shop the brand" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Curated brands", "blocks": [ { "type": "brand" }, { "type": "brand" }, { "type": "brand" } ] }
+  ]
+}
+{% endschema %}

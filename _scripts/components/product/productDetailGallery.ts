@@ -1,12 +1,13 @@
 import EmblaCarousel, { EmblaCarouselType } from 'embla-carousel'
 import BaseComponent from '@/components/base'
 import A11yStatus from '@/components/a11y/a11yStatus'
+import { toAriaBoolean } from '@/core/utils/a11y'
 
 const selectors = {
-  buttonNext: 'button[data-next]',
-  buttonPrevious: 'button[data-previous]',
   pagination: '[data-pagination]',
 }
+
+const DESKTOP_MQ = '(min-width: 64rem)'
 
 export default class ProductDetailGallery extends BaseComponent {
   static TYPE = 'product-detail-gallery'
@@ -19,11 +20,11 @@ export default class ProductDetailGallery extends BaseComponent {
   slides: HTMLElement[]
   dots: HTMLElement[]
   pagination: HTMLElement | undefined
-  buttonNext: HTMLElement | undefined
-  buttonPrevious: HTMLElement | undefined
   slideshowDisabled: boolean
   emblaA11yStatus: A11yStatus | undefined
   emblaApi: EmblaCarouselType | undefined
+  io: IntersectionObserver | undefined
+  desktopMq: MediaQueryList
 
   constructor(el: HTMLElement) {
     super(el)
@@ -35,6 +36,7 @@ export default class ProductDetailGallery extends BaseComponent {
     this.emblaNode = this.qs('.embla')
     this.emblaViewport = this.qs('.embla__viewport')
     this.slides = this.qsa('.embla__slide')
+    this.desktopMq = window.matchMedia(DESKTOP_MQ)
 
     if (!this.emblaNode) {
       console.warn('ProductDetailGallery: Embla node not found')
@@ -43,54 +45,93 @@ export default class ProductDetailGallery extends BaseComponent {
 
     this.pagination = this.qs(selectors.pagination)
     this.dots = this.qsa('[data-dot]')
-    this.buttonNext = this.qs(selectors.buttonNext)
-    this.buttonPrevious = this.qs(selectors.buttonPrevious)
-
     this.slideshowDisabled = this.slideCount <= 1
 
     this.emblaA11yStatus = A11yStatus.generate(this.emblaNode)
 
+    // Embla drives the mobile swipe carousel; disabled from lg up, where CSS stacks
+    // the slides into a vertical scrolling column with a sticky thumbnail rail.
     this.emblaApi = EmblaCarousel(this.emblaViewport, {
       loop: this.slideCount > 1,
       watchDrag: !this.slideshowDisabled,
+      breakpoints: {
+        [DESKTOP_MQ]: { active: false },
+      },
     })
 
-    const setCurrentStatus = () => {
-      this.updatePagination()
-      this.updateCurrentStatus()
-    }
+    const onSelect = () => this.updateCounter()
+    this.emblaApi.on('init', onSelect)
+    this.emblaApi.on('reInit', onSelect)
+    this.emblaApi.on('select', onSelect)
 
-    this.emblaApi.on('init', setCurrentStatus)
-    this.emblaApi.on('reInit', setCurrentStatus)
-    this.emblaApi.on('select', setCurrentStatus)
+    // Highlight the thumbnail of the slide in view. Works for the mobile carousel
+    // (only the on-screen slide intersects) and the desktop stack (slide crossing centre).
+    this.io = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            this.setActiveThumb(this.slides.indexOf(entry.target as HTMLElement))
+          }
+        })
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
+    )
+    this.slides.forEach(slide => this.io!.observe(slide))
 
-    this.buttonNext?.addEventListener('click', this.onButtonNextClick.bind(this))
-    this.buttonPrevious?.addEventListener('click', this.onButtonPreviousClick.bind(this))
+    this.dots.forEach(dot => dot.addEventListener('click', this.onDotClick.bind(this)))
   }
 
-  get activeIndex() {
-    return this.emblaApi?.selectedScrollSnap() ?? 0
+  onDotClick(e: MouseEvent) {
+    const idx = +((e.currentTarget as HTMLElement).dataset.dot ?? 0)
+
+    if (this.desktopMq.matches) {
+      this.slides[idx]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+
+    this.emblaApi?.scrollTo(idx)
   }
 
   get slideCount() {
     return this.slides?.length ?? 0
   }
 
-  destroy() {
-    this.emblaApi?.destroy()
+  setActiveThumb(idx: number) {
+    if (idx < 0) return
 
-    super.destroy()
+    this.dots.forEach(dot => {
+      const active = +(dot.dataset.dot ?? -1) === idx
+      if (active) dot.setAttribute('aria-current', toAriaBoolean(true))
+      else dot.removeAttribute('aria-current')
+    })
   }
 
+  updateCounter() {
+    const idx = this.emblaApi?.selectedScrollSnap() ?? 0
+    const total = this.emblaApi?.scrollSnapList().length ?? this.slideCount
+
+    if (this.pagination) {
+      this.pagination.innerHTML = `${idx + 1} / ${total}`
+    }
+
+    if (this.emblaA11yStatus) {
+      let msg = `Image ${idx + 1} of ${total} for ${this.productTitle}`
+      if (this.color) msg = `${msg} in ${this.color}`
+      this.emblaA11yStatus.text = msg
+    }
+  }
+
+  // Per-colour galleries: only the selected colour's gallery is shown (aria-current).
   activate() {
     if (this.isActive) return
 
-    (this.qsa('img') as HTMLImageElement[]).forEach(img => img.setAttribute('loading', 'eager'))
+    const imgs = this.qsa('img') as HTMLImageElement[]
+    imgs.forEach(img => img.setAttribute('loading', 'eager'))
 
     this.el.setAttribute('aria-current', 'true')
-    this.emblaApi?.scrollTo(0, true)
     this.emblaApi?.reInit()
-    this.updatePagination()
+    this.emblaApi?.scrollTo(0, true)
+    this.updateCounter()
     this.isActive = true
   }
 
@@ -99,50 +140,10 @@ export default class ProductDetailGallery extends BaseComponent {
     this.isActive = false
   }
 
-  updatePagination() {
-    const idx = this.emblaApi?.selectedScrollSnap() ?? 0
-    const total = this.emblaApi?.scrollSnapList().length ?? 0
+  destroy() {
+    this.io?.disconnect()
+    this.emblaApi?.destroy()
 
-    if (this.pagination) {
-      this.pagination.innerHTML = `${idx + 1} / ${total}`
-    }
-
-    this.dots.forEach(d => {
-      const isActive = +d.dataset.dot === idx
-      d.classList.toggle('bg-fg', isActive)
-      d.classList.toggle('bg-muted', !isActive)
-    })
-  }
-
-  updateAriaCurrent(items: HTMLElement[], activeIndex: number) {
-    items?.forEach((item, index) => {
-      if (index === activeIndex) {
-        item.setAttribute('aria-current', 'true')
-      }
-      else {
-        item.removeAttribute('aria-current')
-      }
-    })
-  }
-
-  updateCurrentStatus() {
-    let msg = `Image ${this.activeIndex + 1} of ${this.slideCount} for ${this.productTitle}`
-
-    if (this.color) {
-      msg = `${msg} in ${this.color}`
-    }
-
-    this.emblaA11yStatus.text = msg    
-    this.updateAriaCurrent(this.slides, this.activeIndex) 
-  }
-
-  onButtonNextClick(e: MouseEvent) {
-    e.preventDefault()
-    this.emblaApi?.scrollNext()
-  }
-
-  onButtonPreviousClick(e: MouseEvent) {
-    e.preventDefault()
-    this.emblaApi?.scrollPrev()
+    super.destroy()
   }
 }

@@ -1,0 +1,41 @@
+{%- comment -%}
+  Title-case a label for DISPLAY ONLY — never mutates Shopify data.
+  Downcases the string, then upper-cases the first letter of each word.
+  Word boundaries = spaces and hyphens, so "t-shirts" → "T-Shirts" and
+  "comme des garçons" → "Comme Des Garçons". Accented letters are preserved.
+
+  Known limitation: acronyms collapse ("APC" → "Apc"). If the catalogue
+  carries acronym brands, add a lookup override above the split below.
+
+  @param {string} str - the label to title-case
+{%- endcomment -%}
+{%- liquid
+  assign src = str | downcase
+  assign out = ''
+  assign space_parts = src | split: ' '
+  for sp in space_parts
+    assign hyphen_out = ''
+    assign hyphen_parts = sp | split: '-'
+    for hp in hyphen_parts
+      assign first = hp | slice: 0 | upcase
+      assign rest_len = hp.size | minus: 1
+      if rest_len > 0
+        assign rest = hp | slice: 1, rest_len
+      else
+        assign rest = ''
+      endif
+      assign hword = first | append: rest
+      if forloop.first
+        assign hyphen_out = hword
+      else
+        assign hyphen_out = hyphen_out | append: '-' | append: hword
+      endif
+    endfor
+    if forloop.first
+      assign out = hyphen_out
+    else
+      assign out = out | append: ' ' | append: hyphen_out
+    endif
+  endfor
+  echo out | escape
+-%}

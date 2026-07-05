@@ -1,85 +1,72 @@
-{%- capture actions -%}
-  <div style="max-width: 625px; margin: 0 auto 40px">
-    {% render 'search-inline', id_prefix: section.id, include_terms: true %}
-  </div>   
-{%- endcapture -%}
-
 {% paginate search.results by 12 %}
 
 <div data-section-id="{{ section.id }}" data-section-type="search">
-  <div class="container">
-    {% render 'section-header',
-              title: 'Search Our Site',
-              actions: actions,
-              title_tag: 'h1'
-    %}
+
+  {%- comment -%} ── Header + field — borderless editorial field (matches the search drawer).
+      The query lives in the field; SearchSection wires AJAX re-search via data-component="search-inline". ── {%- endcomment -%}
+  <div class="container pt-10 md:pt-14 pb-6">
+    <p class="text-eyebrow uppercase tracking-eyebrow text-ink">Search</p>
+    <form data-component="search-inline" action="{{ routes.search_url }}" method="get" role="search" class="relative mt-3 max-w-2xl">
+      <label for="search-page-input" class="sr-only">Search</label>
+      <input
+        id="search-page-input"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="What are you looking for?"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        class="w-full bg-transparent border-0 border-b border-line py-2 pr-10 text-title md:text-display text-ink placeholder:text-muted focus:outline-none focus:border-ink appearance-none"
+      >
+      <input type="hidden" name="type" value="product">
+      {%- if search.terms != blank -%}
+        <a href="{{ routes.search_url }}" class="absolute right-0 top-1/2 -translate-y-1/2 text-icon leading-none text-muted hover:text-ink transition-colors" aria-label="Clear search">&times;</a>
+      {%- endif -%}
+    </form>
+    {%- if search.performed and search.results_count > 0 -%}
+      <p class="text-meta text-ink mt-4">{{ search.results_count }} {% if search.results_count == 1 %}result{% else %}results{% endif %}</p>
+    {%- endif -%}
   </div>
 
-  <div class="container">
-    <div
-      class="results-display"
-      data-component="results-display"
-    >
-      <ul>
-        {% if search.performed %}
-          {% if search.results_count == 0 %}
-            <li class="col-span-full text-center">
-              <p>
-                Your search for "{{ search.terms | url_decode }}" did not yield any results.
-              </p>
-            </li>
-          {% else %}
-            {%- liquid
-              assign product_card_set_html = blank
-    
-              for item in search.results
-                assign loading = blank
+  {%- comment -%} ── Results ── {%- endcomment -%}
+  <div class="container py-10">
+    <div class="results-display" data-component="results-display">
+      {%- if search.performed -%}
+        {%- if search.results_count == 0 -%}
+          <div class="text-center py-24">
+            <p class=”text-title”>No results for “{{ search.terms | escape }}”.</p>
+            <p class="text-body text-ink mt-2">Check the spelling, try a broader term, or browse the full catalogue.</p>
+            <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-6 text-body underline">Shop all</a>
+          </div>
+        {%- else -%}
+          <ul class="product-grid">
+            {%- for item in search.results -%}
+              {%- if item.object_type == 'product' -%}
+                {%- assign loading = 'lazy' -%}{%- if forloop.index <= 8 -%}{%- assign loading = 'eager' -%}{%- endif -%}
+                <li>{% render 'product-card', product: item, loading: loading %}</li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
 
-                if forloop.index <= 8
-                  assign loading = 'eager'
-                endif
-
-                if item.object_type == 'product'
-                  capture card_html
-                    echo '<li>'
-                      render 'product-card', product: item, loading: loading
-                    echo '</li>'
-                  endcapture
-    
-                  assign product_card_set_html = product_card_set_html | append: card_html
-
-                comment
-                elsif item.object_type == 'article'
-                  capture card_html
-                    echo '<div>'
-                      render 'article-card', article: item
-                    echo '</div>'
-                  endcapture
-    
-                  assign article_grid_html = article_grid_html | append: card_html
-                endcomment
-                endif
-              endfor
-            %}
-    
-            {% if product_card_set_html != blank %}
-              {{ product_card_set_html }}
-            {% endif %}
-          {% endif %}
-        {% endif %}
-      </ul>
-
-      {% if paginate.next %}
-        <a
-          href="{{- paginate.next.url -}}"
-          class="h-0 w-0 overflow-hidden opacity-0"
-          aria-hidden="true"
-          data-more
-        >
-          Load more
-        </a>
-      {% endif %}      
-    </div>  
+          {%- comment -%} Footer count + load-more — same pattern as the PLP grid {%- endcomment -%}
+          <div class="flex flex-col items-center gap-3 mt-14">
+            <p class="text-meta text-ink">Showing {{ search.results.size }} of {{ search.results_count }}</p>
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="text-label font-medium" data-more>Load more&nbsp;+</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        {%- comment -%} Idle state — centred prompt + message + CTA, no arrows {%- endcomment -%}
+        <div class="text-center py-24">
+          <p class="text-title">What are you looking for?</p>
+          <p class="text-body text-ink mt-2">Search by product, brand, or category to find pieces across the catalogue.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-6 text-body underline">Browse everything</a>
+        </div>
+      {%- endif -%}
+    </div>
   </div>
 </div>
 

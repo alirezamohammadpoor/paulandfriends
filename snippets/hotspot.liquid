@@ -1,0 +1,8 @@
+{%- comment -%}
+  Hotspot atom — Figma 65:20. 18×18 (mobile, 52:334) / 20×20 (desktop) square,
+  white at 85% over imagery, ink hairline, + glyph 11/12 Regular.
+  Params: label, x, y (percent positions for standalone absolute placement)
+{%- endcomment -%}
+<button type="button" class="pf-hotspot inline-flex items-center justify-center size-[18px] md:size-5 bg-ground/85 border border-ink text-ink text-meta md:text-label leading-none"
+  {%- if x %} style="position:absolute;left:{{ x }}%;top:{{ y }}%;transform:translate(-50%,-50%)"{% endif %}
+  aria-label="{{ label | default: 'View product' | escape }}">+</button>

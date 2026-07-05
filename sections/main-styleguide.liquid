@@ -1,73 +1,115 @@
-<style>
-  .sg-title {
-    margin-bottom: 16px;
-    font-size: 1.125rem;
-    font-weight: bold;
-  }
-  
-  .sg-island {
-    padding: 20px;
-    border-radius: 8px;
-    border: 1px solid #DDD;
-    max-width: 650px;
-  }
-  
-  .sg-island + .sg-island {
-    margin-top: 36px;
-  }
-  
-  .sg-island-title {
-    margin: 25px 0 10px;
-    opacity: 0.5;
-    font-size: 0.815rem;
-  }
-  
-  .sg-island-title:first-child {
-    margin-top: 0;
-  }
-  
-  .sg-swatch {
-    border: 1px solid #DDD;
-  
-    width: 40px;
-    aspect-ratio: 1;
-    border-radius: 4px;
-  }
-  
-  .sg-social-icon {
-    display: inline-block;
-    width: 16px;
-  }
-  
-  .sg-social-icon svg {
-    width: 100%;
-    height: auto;
-  }
-</style>
+{%- comment -%} Living styleguide — foundation tokens + atoms, for review in `shopify theme dev`. {%- endcomment -%}
+<section class="styleguide bg-ground text-ink" data-section-type="styleguide" data-section-id="{{ section.id }}">
+  <div class="container py-16 md:py-24 space-y-16">
 
-<div class="mb-s128">
-  <div class="container">
+    <header>
+      <p class="text-eyebrow uppercase tracking-eyebrow text-ink-soft">Paul &amp; Friends</p>
+      <h1 class="text-display mt-2">Styleguide</h1>
+      <p class="text-meta text-muted mt-2">Foundation tokens + atoms — Phase 0 / Phase 1.</p>
+    </header>
 
-    <div class="py-s128">
-      {%- render 'section-header', title: 'Styleguide' %}
+    {%- comment -%} ── Color ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Color</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div><div class="aspect-[3/2] border border-line bg-ground"></div><p class="text-meta mt-2">ground</p><p class="text-meta text-muted">#FFFFFF</p></div>
+        <div><div class="aspect-[3/2] bg-ink"></div><p class="text-meta mt-2">ink</p><p class="text-meta text-muted">#111111</p></div>
+        <div><div class="aspect-[3/2] bg-ink-soft"></div><p class="text-meta mt-2">ink-soft</p><p class="text-meta text-muted">#444444</p></div>
+        <div><div class="aspect-[3/2] bg-muted"></div><p class="text-meta mt-2">muted</p><p class="text-meta text-muted">#6E6E6E</p></div>
+        <div><div class="aspect-[3/2] border border-line bg-line"></div><p class="text-meta mt-2">line</p><p class="text-meta text-muted">#E2E2E2</p></div>
+        <div><div class="aspect-[3/2] border border-line bg-disabled"></div><p class="text-meta mt-2">disabled</p><p class="text-meta text-muted">#B5B5B5</p></div>
+        <div><div class="aspect-[3/2] border border-line bg-placeholder"></div><p class="text-meta mt-2">placeholder</p><p class="text-meta text-muted">#F0F0F0</p></div>
+        <div><div class="aspect-[3/2] bg-signal"></div><p class="text-meta mt-2">signal (oxblood)</p><p class="text-meta text-muted">#6E2E2B</p></div>
+      </div>
     </div>
 
-    <div class="flex flex-col gap-y-s96">
-      {%- render 'styleguide-forms' %}
+    {%- comment -%} ── Type ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Type</p>
+      <div class="space-y-4 border-t border-line pt-5">
+        <p class="text-display-lg">Display-lg 44 — Notes from the flagship</p>
+        <p class="text-hero">Hero 40 — Built for the colder months</p>
+        <p class="text-display">Display 32 — Shirts</p>
+        <p class="text-heading">Heading 28 — Wishlist</p>
+        <p class="text-title-lg">Title-lg 26 — Sign in</p>
+        <p class="text-section">Section 24 — Shirts</p>
+        <p class="text-title">Title 22 — Your bag is empty</p>
+        <p class="text-subtitle">Subtitle 20 — Your wishlist is empty</p>
+        <p class="text-md">Md 16 — OUR LEGACY</p>
+        <p class="text-body-lg">Body-lg 15 — Save pieces from any product to find them here.</p>
+        <p class="text-body">Body 14 — Considered material research, handled with restraint.</p>
+        <p class="text-ui">UI 13 — Camion jacket · €420</p>
+        <p class="text-label uppercase tracking-label">Label 12 — FILTER&nbsp;+</p>
+        <p class="text-meta text-muted">Meta 11 — 0 items</p>
+        <p class="text-eyebrow uppercase tracking-eyebrow text-ink-soft">Eyebrow 10 — MENSWEAR</p>
+        <p class="text-wordmark uppercase tracking-wordmark">Wordmark 13 — PAUL &amp; FRIENDS</p>
+      </div>
     </div>
+
+    {%- comment -%} ── Atom: Button ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Button</p>
+      <div class="flex flex-wrap items-start gap-4">
+        {%- render 'button', label: 'Add to bag', variant: 'primary' -%}
+        {%- render 'button', label: 'Add to bag', variant: 'secondary' -%}
+        {%- render 'button', label: 'Sold out', variant: 'primary', disabled: true -%}
+      </div>
+      <p class="text-meta text-muted mt-4">primary (dark anchor) · secondary (hairline) · disabled</p>
+    </div>
+
+    {%- comment -%} ── Atom: Chip ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Chip</p>
+      <div class="flex flex-wrap items-start gap-3">
+        {%- render 'chip', label: 'NEW' -%}
+        {%- render 'chip', label: 'SALE' -%}
+        {%- render 'chip', label: 'MEN' -%}
+      </div>
+    </div>
+
+    {%- comment -%} ── Atom: Size chip ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Size chip</p>
+      <div class="flex flex-wrap items-start gap-2">
+        {%- render 'size-chip', label: 'S', state: 'default' -%}
+        {%- render 'size-chip', label: 'M', state: 'selected' -%}
+        {%- render 'size-chip', label: 'L', state: 'soldout' -%}
+      </div>
+      <p class="text-meta text-muted mt-3">default · selected · sold-out</p>
+    </div>
+
+    {%- comment -%} ── Atom: Swatch ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Swatch</p>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3 h-3 border border-line" style="background:#1B1A18"></span>
+        <span class="inline-block w-3 h-3 border border-line" style="background:#525252"></span>
+        <span class="inline-block w-3 h-3 border border-line" style="background:#DBD4C7"></span>
+        <span class="inline-block w-3 h-3 border border-line outline outline-1 outline-ink outline-offset-2" style="background:#6E2E2B"></span>
+      </div>
+      <p class="text-meta text-muted mt-3">12px squares · last = selected</p>
+    </div>
+
+    {%- comment -%} ── Atom: Hotspot ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Hotspot</p>
+      {%- render 'hotspot', label: 'View product' -%}
+    </div>
+
+    {%- comment -%} ── Molecule: Product card ── {%- endcomment -%}
+    <div>
+      <p class="text-label uppercase tracking-label text-muted mb-5">Product card</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
+        {%- for p in collections.all.products limit: 4 -%}
+          {%- render 'product-card', product: p -%}
+        {%- endfor -%}
+      </div>
+      <p class="text-meta text-muted mt-5">4:5 · brand caps + sentence name · price right · NEW/SALE chip · hover → 2nd image + sizes</p>
+    </div>
+
   </div>
-</div>
+</section>
 
 {% schema %}
-{
-  "name": "Styleguide",
-  "settings": [
-
-  ],
-  "presets": [
-    {
-      "name": "Styleguide"
-    }
-  ]
-}
+{ "name": "Styleguide", "settings": [] }
 {% endschema %}

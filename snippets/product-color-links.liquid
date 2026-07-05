@@ -1,0 +1,29 @@
+{% doc %}
+  PDP colour-link row. Renders the colour group (this product + its custom.related_colors
+  siblings) as small square hex swatches. The label shows the active colour name and swaps to a
+  swatch's colour on hover (handled by productDetailForm). Siblings link to their product pages.
+  Renders nothing if unlinked.
+  @param {object} product - required
+{% enddoc %}
+{%- liquid
+  assign sibs = product.metafields.custom.related_colors.value
+  assign here = product.metafields.custom.color
+-%}
+{%- if sibs != blank and sibs.size > 0 -%}
+  <div class="variant-option mt-5 lg:mt-6" data-color-links>
+    <span class="block text-meta text-ink mb-2 lg:mb-2.5" data-color-label data-color-default="{{ here | escape }}">{{ here }}</span>
+    <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
+      {%- capture here_hex -%}{% render 'color-swatch-hex', label: here %}{%- endcapture -%}
+      <span class="inline-flex border-b border-ink pb-1.5" data-color-swatch data-color="{{ here | escape }}" title="{{ here | escape }}" aria-label="{{ here | escape }}" aria-current="true">
+        <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ here_hex | default: '#EAEAEA' }}"></span>
+        <span class="sr-only"> ({{ 'general.accessibility.selected' | t: default: 'selected' }})</span>
+      </span>
+      {%- for sib in sibs -%}
+        {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}
+        <a href="{{ sib.url }}" class="inline-flex border-b border-transparent hover:border-line pb-1.5 transition-colors" data-color-swatch data-color="{{ sib.metafields.custom.color | escape }}" title="{{ sib.metafields.custom.color | escape }}" aria-label="{{ sib.metafields.custom.color | escape }}">
+          <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ sib_hex | default: '#EAEAEA' }}"></span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}

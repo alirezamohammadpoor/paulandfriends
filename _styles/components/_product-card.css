@@ -2,22 +2,23 @@
   @apply h-full;
 }
 
-.product-card__media-primary,
-.product-card__media-secondary {
+/* Hard 4:5 crop; image fills the frame */
+.product-card__img,
+.product-card__img--secondary {
+  position: absolute;
+  inset: 0;
   height: 100%;
   width: 100%;
-  
+
   img {
-    @apply absolute h-full w-full object-contain select-none;
+    @apply absolute inset-0 h-full w-full object-cover select-none;
   }
 }
 
-.product-card__media-secondary {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transition: opacity 0.5s ease-out;
+/* Secondary image revealed on hover/focus */
+.product-card__img--secondary {
   opacity: 0;
+  transition: opacity 0.4s ease-out;
 
   &:not(.is-ready) img {
     opacity: 0;
@@ -27,13 +28,24 @@
     .product-card:hover & {
       opacity: 1;
       transition-duration: 0.25s;
-      transition-timing-function: ease-in-out;
     }
   }
 
   .product-card:focus-within & {
     opacity: 1;
     transition-duration: 0.25s;
-    transition-timing-function: ease-in-out;
+  }
+}
+
+/* Size quick-shop reveal sits above the secondary image */
+.product-card__sizes {
+  z-index: 2;
+  background: linear-gradient(to top, rgb(248 247 242 / 0.96), rgb(248 247 242 / 0.7) 70%, transparent);
+}
+
+/* No reveal on touch — keep the card a still card */
+@media (hover: none) {
+  .product-card__sizes {
+    display: none;
   }
 }

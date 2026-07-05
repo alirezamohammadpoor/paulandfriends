@@ -1,0 +1,49 @@
+{%- comment -%}
+  Cart extras — free-shipping progress + "Pair with" upsell, rendered inside the
+  drawer body below the line items. Full-bleed hairline blocks per Figma
+  49:266–276 (desktop) / 49:303–313 (mobile).
+  Accepts: free_shipping_threshold (number, cents) — falls back to 150000.
+{%- endcomment -%}
+{%- liquid
+  assign threshold = free_shipping_threshold | default: 150000 | plus: 0
+-%}
+
+{%- if threshold > 0 -%}
+  {%- liquid
+    assign remaining = threshold | minus: cart.total_price
+    assign pct = cart.total_price | times: 100 | divided_by: threshold
+    if pct > 100
+      assign pct = 100
+    endif
+  -%}
+  <div class="ajax-cart__shipping">
+    {%- if remaining > 0 -%}
+      <p class="text-meta md:text-label text-ink mb-[10px]">{% render 'price-formatted', price: remaining %} to free EU shipping</p>
+    {%- else -%}
+      <p class="text-meta md:text-label text-ink mb-[10px]">You&rsquo;ve unlocked free EU shipping.</p>
+    {%- endif -%}
+    <div class="relative h-0.5 bg-ground">
+      <div class="absolute left-0 top-0 h-0.5 bg-ink" style="width:{{ pct }}%"></div>
+    </div>
+  </div>
+{%- endif -%}
+
+{%- assign pw = collections['new-arrivals'].products.first -%}
+{%- if pw == blank -%}{%- assign pw = collections.all.products.first -%}{%- endif -%}
+{%- if pw -%}
+  <div class="ajax-cart__pairwith">
+    {%- comment -%}TOKEN-GAP: Figma 49:308 sets the mobile eyebrow at 9px; smallest type token is text-eyebrow (10){%- endcomment -%}
+    <p class="text-[9px] md:text-eyebrow leading-3 font-medium uppercase tracking-label text-ink mb-[5px] md:mb-3">Pair with</p>
+    <div class="flex items-start gap-3 md:gap-4">
+      <a href="{{ pw.url }}" class="ajax-cart__pairwith-media shrink-0 bg-ground overflow-hidden">
+        {%- if pw.featured_image -%}<img src="{{ pw.featured_image | image_url: width: 160 }}" width="{{ pw.featured_image.width }}" height="{{ pw.featured_image.height }}" alt="" class="w-full h-full object-cover">{%- endif -%}
+      </a>
+      <div class="flex-1 min-w-0">
+        {%- if pw.vendor != blank -%}<p class="text-[9px] md:text-eyebrow leading-3 font-medium uppercase tracking-label text-ink truncate mb-1">{{ pw.vendor | escape }}</p>{%- endif -%}
+        <p class="text-label md:text-ui leading-4 text-ink truncate">{{ pw.title | escape }}</p>
+        <p class="text-label md:text-ui leading-4 text-ink">{% render 'price-formatted', price: pw.price %}</p>
+        <a href="{{ pw.url }}" class="inline-block mt-2 md:mt-4 text-meta md:text-label text-ink underline hover:text-muted transition-colors">+ Add</a>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

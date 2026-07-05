@@ -1,0 +1,22 @@
+{%- comment -%}
+  One filter value row — checkbox · optional colour swatch · label (Figma 69:78).
+  Label sits to the right of the checkbox (flex row, vertically centred).
+  @param {object} value - filter value drop
+  @param {boolean} [is_color_filter] - add the colour-name→hex fallback swatch
+  @param {boolean} [title_case] - render the label Title-Cased (display only).
+    Off for the Size group so XS/S/M/L/XL stay uppercase.
+{%- endcomment -%}
+<li>
+  <label class="flex h-8 items-center gap-2 text-ui cursor-pointer{% if value.count == 0 and value.active == false %} text-disabled{% endif %}">
+    <input type="checkbox" class="collection-check" name="{{ value.param_name | escape }}" value="{{ value.value | escape }}"{% if value.active %} checked{% endif %}>
+    {%- if value.swatch.color -%}
+      <span class="block size-3.5 shrink-0 border border-line" style="background:rgb({{ value.swatch.color.rgb }})" aria-hidden="true"></span>
+    {%- elsif value.swatch.image -%}
+      <span class="block size-3.5 shrink-0 border border-line bg-cover bg-center" style="background-image:url({{ value.swatch.image | image_url: width: 28 }})" aria-hidden="true"></span>
+    {%- elsif is_color_filter -%}
+      {%- capture sw_hex -%}{% render 'color-swatch-hex', label: value.label %}{%- endcapture -%}
+      {%- if sw_hex != blank -%}<span class="block size-3.5 shrink-0 border border-line" style="background:{{ sw_hex }}" aria-hidden="true"></span>{%- endif -%}
+    {%- endif -%}
+    <span class="truncate">{% if title_case %}{% render 'title-case', str: value.label %}{% else %}{{ value.label }}{% endif %}</span>
+  </label>
+</li>

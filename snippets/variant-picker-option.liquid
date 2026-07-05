@@ -1,112 +1,78 @@
 {% doc %}
-
-  Variant Picker Option
-  ------------------------------------------------------------------------------
-
-  @param {object} option - The option to display
-  @param {string} [selection_type] - The type of selection to display
-
-  @example
-    {% render 'variant-picker-option', option: option, selection_type: 'select' %}
+  Variant Picker Option — P&F (PDP redesign).
+  Colour: stacked label "Colour — {selected}" + square swatches below.
+  Size/other: hairline-top block, label only (size guide removed), 56×40 chips.
+  Fully sold-out product: struck sizes; colour row hidden.
+  @param {object} option - the option to display
+  @param {object} [product]
 {% enddoc %}
-
 {%- liquid
   assign option_name_handle = option.name | handle
   assign option_parent_id = 'vpo-' | append: option_name_handle | append: '-' | append: product.id
-  assign swatch_count = option.values | map: 'swatch' | compact | size
-  assign is_radio = false
-
-  if selection_type == 'radio'
-    assign is_radio = true
+  assign is_color = false
+  if option_name_handle contains 'color' or option_name_handle contains 'colour'
+    assign is_color = true
   endif
+  assign sold_out_layout = false
+  unless product.available
+    assign sold_out_layout = true
+  endunless
+  assign selected_value = ''
+  for v in option.values
+    if v.selected
+      assign selected_value = v.name
+    endif
+  endfor
 -%}
-
-{% capture option_values_content %}
-  {% if is_radio %}
-    <div class="flex flex-wrap gap-4">
-      {%- for value in option.values -%}
-        {%- liquid
-          assign input_id = option_parent_id | append: forloop.index0
-        -%}
-      
-        <div class="composable-input">
-          <input
-            type="radio"
-            id="{{ input_id }}"
-            name="{{ option.name | escape }}"
-            value="{{ value | escape }}"
-            aria-label="{{ value | escape }}"
-            {% if value.selected %}
-              checked
-            {% endif %}
-            {% if value.available != true %}
-              disabled
-              aria-disabled="true"
-            {% endif %}
-          >
-
-          <label for="{{ input_id }}">
-            {% if swatch_count > 0 and value.swatch %}
-              {% comment %} This probably needs a tool tip or something? {% endcomment %}
-              {% render 'swatch', option_value: value, swatch: value.swatch, variant_image: value.variant.featured_media, use_variant_image: false %}
-            {% else %}
-              {% comment %} This will need interactive styling similar to _swatches.css {% endcomment %}
-              <span class="inline-block py-2 px-4 border border-black rounded leading-none cursor-pointer">
-                {{- value -}}
-              </span>
-            {% endif %}
-          </label>
-        </div>
-      {%- endfor -%}
-    </div>
-  {% else %}
-    <div class="form-control">
-      <select
-        id="{{ option_parent_id }}"
-        name="{{ option.name | escape }}"
-      >
+{%- if is_color -%}
+  {%- unless sold_out_layout -%}
+    <div class="variant-option" data-component="variant-picker-option" data-name="{{ option.name }}">
+      <span class="block text-meta text-ink mb-2 lg:mb-2.5" id="{{ option_parent_id }}-label">Colour&nbsp;&mdash;&nbsp;<span class="text-ink" data-selected-color>{{ selected_value }}</span></span>
+      <fieldset class="flex flex-wrap items-center gap-1.5 lg:gap-2" aria-labelledby="{{ option_parent_id }}-label">
+        <legend class="sr-only">{{ option.name }}</legend>
         {%- for value in option.values -%}
-          <option
-            value="{{ value | escape }}"
-            {% if value.selected %}
-              selected="selected"
-            {% endif %}
-            {% if value.available != true %}
-              disabled
-            {% endif %}                  
-          >
-            {{ value }}
-          </option>
+          {%- assign input_id = option_parent_id | append: forloop.index0 -%}
+          <div class="vp-input">
+            <input type="radio" id="{{ input_id }}" name="{{ option.name | escape }}" value="{{ value | escape }}" class="sr-only"
+              {% if value.selected %}checked{% endif %}{% unless value.available %} disabled aria-disabled="true"{% endunless %}>
+            {%- if value.swatch -%}
+              <label for="{{ input_id }}" class="vp-swatch">
+                {% render 'swatch', option_value: value, swatch: value.swatch %}
+                <span class="sr-only">{{ value }}</span>
+              </label>
+            {%- else -%}
+              <label for="{{ input_id }}" class="vp-chip"><span>{{ value }}</span></label>
+            {%- endif -%}
+          </div>
         {%- endfor -%}
-      </select>
+      </fieldset>
     </div>
-  {% endif %}
-{% endcapture %}
-
-{% capture option_label_content %}
-  {{- option.name -}}:
-{% endcapture %}
-
-<div
-  data-component="variant-picker-option"
-  data-name="{{ option.name }}"
->
-  {% comment %} Radio options require a fieldset since they use a list of inputs, each with their own label {% endcomment %}
-  {% if is_radio %}
-    <fieldset>
-      <legend style="font-weight: bold">
-        {{ option_label_content }}
-      </legend>
-
-      {{ option_values_content }}
-    </fieldset>
-  {% else %}
-    <div>
-      <label for="{{ option_parent_id }}" style="font-weight: bold">
-        {{ option_label_content }}
-      </label>
-
-      {{ option_values_content }}
+  {%- endunless -%}
+{%- else -%}
+  <div class="variant-option" data-component="variant-picker-option" data-name="{{ option.name }}">
+    <div class="mb-3">
+      <span class="text-eyebrow font-medium uppercase tracking-label text-ink">{{ option.name }}</span>
     </div>
-  {% endif %}
-</div>
+    {%- if sold_out_layout -%}
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        {%- for value in option.values -%}
+          <span class="text-ui tracking-2 text-muted line-through">{{ value }}</span>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <fieldset class="vp-grid">
+        <legend class="sr-only">{{ option.name }}</legend>
+        {%- for value in option.values -%}
+          {%- assign input_id = option_parent_id | append: forloop.index0 -%}
+          <div class="vp-input">
+            <input type="radio" id="{{ input_id }}" name="{{ option.name | escape }}" value="{{ value | escape }}" class="sr-only"
+              {% if value.selected %}checked{% endif %}{% unless value.available %} disabled aria-disabled="true"{% endunless %}>
+            <label for="{{ input_id }}" class="vp-chip">
+              <span>{{ value }}</span>
+            </label>
+          </div>
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+  </div>
+{%- endif -%}

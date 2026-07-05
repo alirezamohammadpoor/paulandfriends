@@ -1,40 +1,91 @@
 /*
+  Shopify policy pages (/policies/*) — Shopify renders its own container:
 
-  Default Shopify policy styles - policy.css
+    .shopify-policy__container > .shopify-policy__title + .shopify-policy__body
 
-  .shopify-policy__container {
-    max-width: 560px;
-    max-width: 65ch;
-    margin: 0 auto;
-    padding-left: 20px;
-    padding-right: 20px
-  }
-
-  .shopify-policy__title {
-    text-align: center
-  }
-
+  No Figma node; typography aligned to the generic page / article vocabulary:
+  left rail, display title over a hairline, 620px ink reading measure.
+  (.shopify-policy__container already receives the layout paddings from
+  core/_layout.css.)
 */
-
-/* Add parent selector to override default policy styling */
 #view-container {
   .shopify-policy__container {
-    padding-left: var(--spacing-container);
-    padding-right: var(--spacing-container);
     max-width: none;
-  }
-  
-  .shopify-policy__title {
-    text-transform: capitalize;
+    margin: 0;
+    padding-left: calc(var(--spacing-container) / 2);
+    padding-right: calc(var(--spacing-container) / 2);
 
-    /* h1 {
-      
-    } */
+    @media (min-width: 48rem) {
+      padding-left: var(--spacing-container);
+      padding-right: var(--spacing-container);
+    }
   }
-  
+
+  .shopify-policy__title {
+    text-align: left;
+    max-width: 620px;
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+
+    @media (min-width: 48rem) {
+      padding-bottom: 2.5rem;
+      margin-bottom: 3.5rem;
+    }
+
+    h1 {
+      font-size: var(--text-display);
+      line-height: var(--text-display--line-height);
+      font-weight: 400;
+      color: var(--color-ink);
+    }
+  }
+
   .shopify-policy__body {
-    max-width: 45em;
-    margin-left: auto;
-    margin-right: auto;
+    max-width: 620px;
+    margin: 0;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-ink);
+
+    @media (min-width: 48rem) {
+      font-size: var(--text-md);
+      line-height: var(--text-md--line-height);
+    }
+
+    p,
+    ul,
+    ol {
+      margin-bottom: 1.5em;
+    }
+
+    ul,
+    ol {
+      padding-left: 2em;
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    a {
+      text-decoration: underline;
+    }
+
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 2.5rem 0 1rem;
+      font-size: var(--text-md);
+      line-height: var(--text-md--line-height);
+      font-weight: 500;
+      color: var(--color-ink);
+    }
   }
 }

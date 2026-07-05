@@ -1,6 +1,8 @@
 {% doc %}
   Product Detail Gallery Slide
   ====================================
+  Slide frame — Figma gallery field 359×580 mobile (40:211) / 815×1080 desktop (36:173),
+  image covers the placeholder ground.
 
   @param {image} image - The image to display - required
   @param {string} [loading] - The loading attribute value - optional, defaults to 'lazy'
@@ -16,25 +18,25 @@
     assign fetchpriority = fetchpriority | default: 'auto'
 
     capture main_image_widths
-      render 'image-widths', max_width: 1100
+      render 'image-widths', max_width: 1600
     endcapture
   -%}
-  
+
   <div
-    class="relative aspect-square embla__slide"
+    class="relative aspect-[4/5] bg-placeholder embla__slide"
     role="group"
     aria-roledescription="slide"
   >
     {{
       image
-      | image_url: width: 720
+      | image_url: width: 1200
       | image_tag:
         loading: loading,
         fetchpriority: fetchpriority,
         widths: main_image_widths,
-        sizes: '100vw',
+        sizes: '(max-width: 1024px) 100vw, 60vw',
         alt: image.alt,
-        class: 'h-full w-full object-contain lazy-image'
+        class: 'h-full w-full object-cover lazy-image'
     }}
-  </div>     
+  </div>
 {% endif %}

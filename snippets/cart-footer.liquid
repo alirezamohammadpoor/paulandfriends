@@ -1,41 +1,27 @@
 {% doc %}
-  
-  Cart Footer
-  ------------------------------------------------------------------------------
-
-  @param {string} [checkout_button_text] - The text for the checkout button
-  @param {string} [checkout_message] - The message to display in the footer
-
-  @example
-    {% render 'cart-footer',
-             checkout_button_text: 'Proceed To Checkout',
-             checkout_message: 'Taxes will be calculated at checkout'
-    %}
+  Cart Footer — subtotal row + taxes note + dark-anchor checkout (price in the
+  label) + "View bag" (desktop only). Figma 49:277–283 (D) / 49:314–319 (M).
+  @param {string} [checkout_button_text]
+  @param {string} [checkout_message]
 {% enddoc %}
-
-
-<div
-  class="ajax-cart__footer"
-  data-component="cart-footer"
->
-  <div class="ajax-cart__footer-row text-right">
-    <span style="padding-right: 20px;">Sub-Total</span>
-    <span class="ajax-cart__total-price" data-subtotal-price>
-      {% render 'price-formatted', price: cart.items_subtotal_price %}
-=    </span>
+<div class="ajax-cart__footer" data-component="cart-footer">
+  <div class="flex items-baseline justify-between">
+    <span class="text-label md:text-ui leading-tight text-ink">Subtotal</span>
+    <span class="text-ui md:text-body leading-tight text-ink" data-subtotal-price>{% render 'price-formatted', price: cart.items_subtotal_price %}</span>
   </div>
-  <div class="ajax-cart__footer-row">
-    <button type="submit" name="checkout" class="btn btn-block">
-      {{ checkout_button_text | default: 'Proceed To Checkout' }}
-    </button>
-  </div>
-  {% if checkout_message != blank %}
-    <div class="ajax-cart__footer-row" style="display: flex; justify-content: space-between;">
-      <div>
-      </div>
-      <div class="text-right">
-        {{ checkout_message }}
-      </div>
-    </div>
-  {% endif %}
+
+  {%- comment -%}TOKEN-GAP: Figma 49:317 sets the mobile taxes note at 10px; text-meta is 11. Comp copy drops "calculated" on mobile.{%- endcomment -%}
+  <p class="text-[10px] md:text-meta text-ink mt-2 md:mt-3.5">
+    {%- if checkout_message != blank -%}
+      {{ checkout_message }}
+    {%- else -%}
+      Taxes &amp; shipping<span class="hidden md:inline"> calculated</span> at checkout
+    {%- endif -%}
+  </p>
+
+  <button type="submit" name="checkout" class="ajax-cart__checkout mt-3 md:mt-[18px]"{% if cart.item_count == 0 %} disabled{% endif %}>
+    {{- checkout_button_text | default: 'Continue to checkout' }}&nbsp;&mdash;&nbsp;<span data-subtotal-price>{% render 'price-formatted', price: cart.items_subtotal_price %}</span>
+  </button>
+
+  <a href="{{ routes.cart_url }}" class="hidden md:block mt-2 text-center text-label text-ink underline hover:text-muted transition-colors">View bag</a>
 </div>

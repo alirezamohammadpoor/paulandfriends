@@ -1,14 +1,19 @@
+{%- comment -%}
+  Generic page — no dedicated Figma node; display title + rte body aligned
+  to the article typography (620px measure, 15/16px ink body).
+{%- endcomment -%}
 <div data-section-id="{{ section.id }}" data-section-type="page">
-  <div class="container">
-    {% render 'section-header',
-              title: page.title,
-              title_tag: 'h1'
-    %}
+  <div class="container pt-10 md:pt-12 pb-15 md:pb-25">
 
-    <div class="mx-auto" style="max-width: 560px">
-      <div class="rte">
-        {{ page.content }}
-      </div>
+    {%- comment -%} ── Document title — label-left, generous whitespace ── {%- endcomment -%}
+    <header class="max-w-[620px] pb-8 md:pb-10 mb-10 md:mb-14">
+      <h1 class="text-display">{{ page.title }}</h1>
+    </header>
+
+    {%- comment -%} ── Body — article reading measure ── {%- endcomment -%}
+    <div class="rte text-body-lg md:text-md text-ink max-w-[620px]">
+      {{ page.content }}
     </div>
+
   </div>
 </div>

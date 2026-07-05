@@ -1,25 +1,29 @@
-/* Use a class instead of the bare element to avoid clashing with 3rd party libs */
 .footer {
-  --grid-column-gap: 4vw;
-
-  @apply py-10;
-
-  /* These are the footer section headings */
-  h3 {
-    @apply mb-6 text-2xl uppercase;
-  }
+  @apply pb-0;
 }
 
-.footer-menu {
-  @apply mt-4 lg:mt-2;
+.footer-menu a[aria-current="page"] {
+  @apply underline;
+}
 
-  ul {
-    @apply flex flex-col flex-wrap gap-y-2;
-  }
+/* Oversized wordmark — spans the footer width, paired with microtype only */
+.footer-wordmark {
+  overflow: hidden;
+}
 
-  a {
-    &[aria-current="page"] {
-      @apply underline;
-    }
-  }  
+.footer-wordmark__text {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  /* 40px at 375 → ~176px at 1440; wider/bolder oversized wordmark */
+  font-size: clamp(2.5rem, 12vw, 11rem);
+}
+
+/* Footer newsletter — bare field: no resting border, no Subscribe button (Enter submits) */
+.footer .newsletter-form input {
+  border-bottom-color: transparent !important;
+}
+.footer .newsletter-form button[type="submit"] {
+  display: none;
 }

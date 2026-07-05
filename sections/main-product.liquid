@@ -1,21 +1,14 @@
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
-%}
+-%}
 
-<div data-section-id="{{ section.id }}" data-section-type="product">
-  <div class="lg:flex">
-    <div class="lg:flex-1">
-      {% render 'product-detail-gallery',
-                 product: product,
-                 current_variant: current_variant
-      %}
-    </div>
-
-    <div class="lg:flex-1">
-      {% render 'product-detail-form',
-                 product: product,
-                 current_variant: current_variant
-      %}
+<div data-section-id="{{ section.id }}" data-section-type="product" data-product-handle="{{ product.handle }}">
+  <div class="container pt-2 pb-7 lg:pb-12">
+    {%- comment -%} Gallery ~47% (Figma 624/1440, 4:5); info cluster centred in its column. {%- endcomment -%}
+    <div class="lg:grid lg:grid-cols-[624fr_640fr] lg:gap-x-16">
+      {%- comment -%} Gallery is full-bleed below lg: negative margin cancels the container's inline padding (8px → 16px at md), reset at lg where the grid takes over. {%- endcomment -%}
+      <div class="-mx-2 md:-mx-4 lg:mx-0">{% render 'product-detail-gallery', product: product, current_variant: current_variant %}</div>
+      <div><div class="lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_1rem)]">{% render 'product-detail-form', product: product, current_variant: current_variant %}</div></div>
     </div>
   </div>
 

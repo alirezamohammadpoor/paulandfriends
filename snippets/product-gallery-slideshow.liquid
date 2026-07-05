@@ -1,29 +1,33 @@
 {% doc %}
   Product Gallery Slideshow
   ====================================
+  Embla slideshow with overlaid NEW flag (top-left) and "1 / N" counter
+  (bottom-left) — Figma 36:173–176 / 40:211–214. No arrow buttons; swipe/drag.
 
   @param {string} slides - The slides to display - required
   @param {number} slides_count - The total number of slides - required
+  @param {boolean} [show_flag] - Show the NEW flag - optional
 
   @example
     {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count %}
 {% enddoc %}
 
 <div class="product-detail-gallery__slideshow">
-  <div class="embla">
-    <div class="embla__viewport">
+  <div class="embla relative">
+    <div class="embla__viewport bg-ground">
       <div class="embla__container">
         {{ slides }}
       </div>
     </div>
-    
-    <div class="text-center" data-pagination></div>
 
-    {% if slides_count > 1 %}
-      <div class="flex justify-between items-center">
-        <button class="btn" type="button" aria-label="Previous Image" data-previous>Back</button>
-        <button class="btn" type="button" aria-label="Next image" data-next>Forward</button>
-      </div>
-    {% endif %}
+    {%- if show_flag -%}
+      {%- comment -%} NEW flag — shared chip atom so PDP matches the PLP card exactly {%- endcomment -%}
+      <div class="absolute top-3 left-3 lg:top-4 lg:left-4 z-1 select-none">{% render 'chip', label: 'New', variant: 'black' %}</div>
+    {%- endif -%}
+
+    {%- if slides_count > 1 -%}
+      {%- comment -%}TOKEN-GAP: gallery counter is 9px mobile in Figma (40:214); 10px desktop = text-eyebrow.{%- endcomment -%}
+      <div class="absolute left-3 bottom-2 lg:left-4 lg:bottom-3 z-1 text-[9px] lg:text-eyebrow font-medium tracking-6 leading-none text-ink select-none lg:hidden" data-pagination>1 / {{ slides_count }}</div>
+    {%- endif -%}
   </div>
 </div>

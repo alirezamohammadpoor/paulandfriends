@@ -1,0 +1,19 @@
+{% doc %}
+  Gallery thumbnail — scrolls the Embla slideshow to its slide (data-dot index).
+  Active thumb gets an ink outline. Figma rail: 76×95 (4:5).
+  @param {image} image - required
+  @param {number} index - 0-based slide index
+{% enddoc %}
+{% if image != blank %}
+  {%- liquid
+    assign thumb_index = index | plus: 1
+    if image.alt != blank
+      assign thumb_label = image.alt | escape | append: ' (' | append: thumb_index | append: ')'
+    else
+      assign thumb_label = 'View image ' | append: thumb_index
+    endif
+  -%}
+  <button type="button" data-dot="{{ index }}" class="pdg-thumb"{% if index == 0 %} aria-current="true"{% endif %} aria-label="{{ thumb_label }}">
+    {{ image | image_url: width: 200 | image_tag: loading: 'lazy', sizes: '72px', alt: '', class: 'h-full w-full object-cover' }}
+  </button>
+{% endif %}

@@ -16,6 +16,8 @@ export default class ProductSection extends BaseSection {
   constructor(container: HTMLElement) {
     super(container)
 
+    this.trackRecentlyViewed()
+
     this.productDetailForm = new ProductDetailForm(this.qs(ProductDetailForm.SELECTOR), {
       onVariantChange: this.onVariantChange.bind(this)
     })
@@ -37,7 +39,7 @@ export default class ProductSection extends BaseSection {
         this.galleries.forEach(g => {
           if (g.isActive) {
             g.emblaApi?.reInit()
-            g.updatePagination()
+            g.updateCounter()
           }
         })
       })
@@ -58,6 +60,35 @@ export default class ProductSection extends BaseSection {
    */
   onVariantChange(e: VariantChangeEvent) {
     this.updateGalleries(e.selectedOptions)
+    this.updateSelectedColor(e.selectedOptions)
+  }
+
+  // Reflect the chosen colour in the "Colour — {name}" label (redesign).
+  updateSelectedColor(currentOptions: SelectedOption[]) {
+    const colorOption = currentOptions.find(opt => {
+      const n = opt.name?.toLowerCase() || ''
+      return n.includes('color') || n.includes('colour')
+    })
+    if (!colorOption?.value) return
+    const el = this.container.querySelector('[data-selected-color]')
+    if (el) el.textContent = colorOption.value
+  }
+
+  // Record this product in the recently-viewed list (localStorage).
+  trackRecentlyViewed() {
+    const handle = this.container.getAttribute('data-product-handle')
+    if (!handle) return
+    try {
+      const KEY = 'pf:recently-viewed'
+      const raw = localStorage.getItem(KEY)
+      let list: string[] = raw ? JSON.parse(raw) : []
+      if (!Array.isArray(list)) list = []
+      list = list.filter(h => h !== handle)
+      list.unshift(handle)
+      localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12)))
+    } catch {
+      // localStorage unavailable — skip silently.
+    }
   }
 
   updateGalleries(currentOptions: SelectedOption[]) {

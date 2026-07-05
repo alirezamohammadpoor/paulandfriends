@@ -1,179 +1,58 @@
-<footer
-  class="footer"
-  data-section-id="{{ section.id }}"
-  data-section-type="footer"
->
-  <div class="container">
-    <div class="grid lg:grid-cols-2 gap-y-8 lg:gap-y-20 gap-x-(--grid-column-gap)">
-      {% comment %} Newsletter {% endcomment %}
-      <div>
-        <h3>
-          {{ section.settings.newsletter_title | default: 'Newsletter Signup' }}
-        </h3>
+<footer class="footer bg-ground text-ink" data-section-id="{{ section.id }}" data-section-type="footer">
+  <div class="container pt-16 pb-10">
+    {%- comment -%} Minimal footer — store info + hours · bare newsletter (left) · link columns (right) · oversized wordmark. Figma 46:68 / 46:100 {%- endcomment -%}
+    <div class="md:flex md:items-start md:justify-between md:gap-x-16 lg:gap-x-24">
 
-        {% if section.settings.newsletter_message != blank %}
-          <div class="form-group">
-            {{ section.settings.newsletter_message }}
+      {%- comment -%} Left — store · hours · newsletter {%- endcomment -%}
+      <div class="md:w-96 lg:w-[28rem]">
+        <p class="text-meta uppercase tracking-label">Store</p>
+        <p class="text-ui mt-1.5">Nytorgsgatan 36</p>
+        <p class="text-ui">116 40 Stockholm</p>
+
+        <p class="text-meta uppercase tracking-label mt-6">Opening hours</p>
+        <dl class="mt-1.5 space-y-1 text-ui">
+          <div class="flex justify-between gap-4"><dt>Mon&ndash;Fri</dt><dd>11:00&ndash;18:00</dd></div>
+          <div class="flex justify-between gap-4"><dt>Sat</dt><dd>11:00&ndash;16:00</dd></div>
+          <div class="flex justify-between gap-4"><dt>Sun</dt><dd>Closed</dd></div>
+        </dl>
+
+        <div class="mt-8">
+          <p class="text-meta uppercase tracking-label">Become a friend</p>
+          <div class="mt-2">
+            {% render 'newsletter-form', id_prefix: section.id, success_message: section.settings.newsletter_success_message, input_placeholder: 'Enter your email', source: 'footer' %}
           </div>
-        {% endif %}
-
-        {% render 'newsletter-form',
-                  id_prefix: section.id,
-                  success_message: section.settings.newsletter_success_message,
-                  source: 'footer'
-        %}
-      </div>
-
-      {% comment %} Socials {% endcomment %}
-      <div>
-        <h3>
-          {{ section.settings.socials_title }}
-        </h3>
-        
-        {%- if section.settings.socials_menu != blank -%}
-          <div class="footer-menu">
-            <ul>
-              {%- for link in section.settings.socials_menu.links -%}
-                <li>
-                  <a href="{{ link.url }}">
-                    {{ link.title }}
-                  </a>
-                </li>
-              {%- endfor -%}              
-            </ul>
-          </div>
-        {%- endif -%}
-      </div>
-    
-      {% comment %} Menus {% endcomment %}       
-      <div class="lg:col-span-2">
-        <div
-          class="grid grid-cols-2 gap-y-10 gap-x-5 lg:grid-cols-(--menu-cols)"
-          style="--menu-cols: repeat({{ section.blocks.size }}, minmax(0, 1fr));"
-        >
-          {% for block in section.blocks %}
-            {% assign menu_title_id = 'menu-title-' | append: block.id %}
-
-            <div class="footer-menu" {{ block.shopify_attributes }}>
-              <div
-                id="{{ menu_title_id }}"
-                class="mb-4 xl:mb-2 font-bold"
-              >
-                {{ block.settings.title }}
-              </div>
-
-              {%- if block.settings.menu != blank -%}
-                <nav aria-labelledby="{{ menu_title_id }}">
-                  <ul>
-                    {%- for link in block.settings.menu.links -%}
-                      <li>
-                        <a
-                          href="{{ link.url }}"
-                          {% if link.current %}
-                            aria-current="page"
-                          {% endif %}
-                        >
-                          {{ link.title }}
-                        </a>
-                      </li>
-                    {%- endfor -%}              
-                  </ul>
-                </nav>
-              {%- endif -%}
-            </div>
-          {% endfor %}
         </div>
       </div>
-      
-      {% if section.settings.copyright_text != blank %}
-        {%- liquid
-          assign current_year = 'now' | date: '%Y' 
-          assign shop_name = shop.name
-        %}
 
-        <div class="lg:col-start-2 text-center lg:text-left">
-          {{ section.settings.copyright_text | replace: '$year', current_year | replace: '$shop', shop_name }}
-        </div>
-      {% endif %}
+      {%- comment -%} Right — link columns {%- endcomment -%}
+      <nav class="grid grid-cols-2 gap-x-16 lg:gap-x-24 text-ui mt-10 md:mt-0" aria-label="Footer">
+        <ul class="space-y-2.5">
+          <li><a href="/pages/shipping-and-postage" class="hover:text-muted transition-colors">Shipping &amp; Returns</a></li>
+          <li><a href="/pages/faqs" class="hover:text-muted transition-colors">Size Guide</a></li>
+          <li><a href="/pages/contact" class="hover:text-muted transition-colors">Contact</a></li>
+          <li><a href="/pages/about" class="hover:text-muted transition-colors">About</a></li>
+        </ul>
+        <ul class="space-y-2.5">
+          <li><a href="{{ shop.privacy_policy.url | default: '/pages/privacy-policy' }}" class="hover:text-muted transition-colors">Privacy Policy</a></li>
+          <li><a href="{{ shop.terms_of_service.url | default: '/pages/terms' }}" class="hover:text-muted transition-colors">Terms &amp; Conditions</a></li>
+          <li><a href="https://instagram.com" target="_blank" rel="noopener" class="hover:text-muted transition-colors">Instagram</a></li>
+        </ul>
+      </nav>
+
     </div>
+  </div>
+
+  {%- comment -%} Oversized wordmark — the one architectural type event (no copyright) {%- endcomment -%}
+  <div class="footer-wordmark mt-10 px-4" aria-hidden="true">
+    <span class="footer-wordmark__text font-medium uppercase tracking-[0.01em] leading-[0.82] text-ink">Paul &amp; Friends</span>
   </div>
 </footer>
 
 {% schema %}
 {
   "name": "Footer",
-  "max_blocks": 4,
   "settings": [
-    {
-      "type": "header",
-      "content": "Newsletter",
-      "info": "Klaviyo list ID must be set in the general theme settings."
-    },
-    {
-      "type": "text",
-      "id": "newsletter_title",
-      "label": "Title",
-      "default": "Newsletter Signup"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "newsletter_message",
-      "label": "Message"
-    },
-    {
-      "type": "textarea",
-      "id": "newsletter_success_message",
-      "label": "Success Message",
-      "info": "Displays when someone signs up successfully"
-    },
-    {
-      "type": "header",
-      "content": "Socials"
-    },
-    {
-      "type": "text",
-      "id": "socials_title",
-      "label": "Title",
-      "default": "Follow Us"
-    },
-    {
-      "type": "link_list",
-      "id": "socials_menu",
-      "label": "Menu"
-    },
-    {
-      "type": "header",
-      "content": "Menus",
-      "info": "Menus are controlled using blocks."
-    },
-    {
-      "type": "header",
-      "content": "Copyright"
-    },
-    {
-      "type": "textarea",
-      "id": "copyright_text",
-      "label": "Copyright Text",
-      "info": "Use $year to include the current year.  Use $shop to include the shop name."
-    }
-  ],
-  "blocks": [
-    {
-      "type": "menu",
-      "name": "Menu",
-      "settings": [
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Title"
-        },
-        {
-          "type": "link_list",
-          "id": "menu",
-          "label": "Menu"
-        }
-      ]
-    }
+    { "type": "textarea", "id": "newsletter_success_message", "label": "Newsletter success message" }
   ]
 }
 {% endschema %}
