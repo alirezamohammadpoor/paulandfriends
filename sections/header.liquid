@@ -1,13 +1,13 @@
 <header class="header" data-section-id="{{ section.id }}" data-section-type="header" role="banner" data-search-open="false">
   <div class="container h-full">
     {%- liquid
-      assign nav = linklists[section.settings.primary_menu]
+      assign nav = section.settings.primary_menu
       if nav == blank or nav.links.size == 0
         assign nav = linklists['main-menu']
       endif
-      assign featured_menu = linklists[section.settings.featured_menu]
-      assign editorials_menu = linklists[section.settings.editorials_menu]
-      assign popular_menu = linklists[section.settings.popular_menu]
+      assign featured_menu = section.settings.featured_menu
+      assign editorials_menu = section.settings.editorials_menu
+      assign popular_menu = section.settings.popular_menu
     -%}
     <div class="header-bar relative flex items-center justify-between h-full">
 
@@ -21,7 +21,7 @@
             {%- assign lh = link.title | handleize -%}
             {%- if link.links.size > 0 -%}
               <div class="group/nav flex items-center h-full">
-                <a href="{{ link.url }}" class="text-label uppercase tracking-label text-ink hover:underline{% if link.current or link.child_active %} text-ink{% endif %}">{{ link.title }}</a>
+                <a href="{{ link.url }}" class="text-label uppercase tracking-label text-ink hover:underline{% if link.current or link.child_active %} underline{% endif %}">{{ link.title }}</a>
 
                 {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
                 <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
@@ -111,7 +111,7 @@
                 </div>
               </div>
             {%- else -%}
-              <a href="{{ link.url }}" class="flex items-center h-full text-label uppercase tracking-label text-ink hover:underline{% if link.current %} text-ink{% endif %}">{{ link.title }}</a>
+              <a href="{{ link.url }}" class="flex items-center h-full text-label uppercase tracking-label text-ink hover:underline{% if link.current %} underline{% endif %}">{{ link.title }}</a>
             {%- endif -%}
           {%- endfor -%}
         </nav>

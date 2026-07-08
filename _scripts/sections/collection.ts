@@ -121,14 +121,14 @@ export default class CollectionSection extends ResultsSection {
     const fetchUrl = new URL(url, window.location.origin)
     fetchUrl.searchParams.set('section_id', this.id)
 
-    let dom: Document | undefined
-    try {
-      dom = await fetchDom(fetchUrl, signal)
-    } catch (err) {
-      if ((err as Error).name !== 'AbortError') window.location.href = url
+    // fetchDom swallows fetch/HTTP errors and resolves to undefined (it never throws), so the
+    // failure fallback lives here: navigate on a genuine failure, stay put on an abort (a newer
+    // filter superseded this one).
+    const dom = await fetchDom(fetchUrl, signal)
+    if (!dom) {
+      if (!signal.aborted) window.location.href = url
       return
     }
-    if (!dom) return
 
     const newSection = dom.getElementById(this.parentId) || dom.querySelector(`[data-section-id="${this.id}"]`)
     if (!newSection) { window.location.href = url; return }

@@ -34,7 +34,7 @@
             220×130 inset 16 at +30/−24 (51:267). Row anchors y 16/24/48/80 → 16/32/56/96. {%- endcomment -%}
         <div class="hotspot-card absolute left-[20px] -top-8 md:left-[30px] md:-top-6 w-[170px] md:w-[220px] bg-ground px-3 pt-4 pb-[18px] md:px-4 md:pb-[21px] opacity-0 invisible transition-opacity duration-200 group-hover/hs:opacity-100 group-hover/hs:visible group-focus-within/hs:opacity-100 group-focus-within/hs:visible">
           {%- comment -%} TOKEN-GAP: brand caps 8px/9px (68:39) — below text-eyebrow(10) {%- endcomment -%}
-          <p class="text-[8px] md:text-[9px] font-medium tracking-label uppercase text-ink">{{ prod.vendor | default: 'Paul &amp; Friends' | escape }}</p>
+          <p class="text-[8px] md:text-[9px] font-medium tracking-label uppercase text-ink">{{ prod.vendor | default: 'Paul & Friends' | escape }}</p>
           <p class="text-label md:text-body leading-[normal] text-ink md:mt-[5px]">{{ prod.title | escape }}</p>
           <p class="text-meta md:text-ui leading-[normal] text-ink mt-[9px] md:mt-[7px]">{% render 'price-formatted', price: prod.price %}</p>
           <a href="{{ prod.url }}" class="inline-block text-eyebrow md:text-meta leading-[normal] text-ink underline [text-underline-position:from-font] hover:underline mt-[19px] md:mt-6">View product&nbsp; →</a>

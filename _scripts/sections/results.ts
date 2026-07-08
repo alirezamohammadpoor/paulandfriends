@@ -27,12 +27,12 @@ export default class ResultsSection extends BaseSection {
       this.isFetching = true
 
       const fetchUrl = new URL(url, window.location.origin)
-            fetchUrl.searchParams.set('t', Date.now().toString()) // Add timestamp to prevent caching?
-            fetchUrl.searchParams.set('section_id', this.id)
+      fetchUrl.searchParams.set('t', Date.now().toString()) // cache-bust the Section Rendering fetch
+      fetchUrl.searchParams.set('section_id', this.id)
 
       const dom = await fetchDom(fetchUrl)
-      
-      return dom.getElementById(this.parentId)?.querySelector(ResultsDisplay.SELECTOR) as HTMLElement
+
+      return dom?.getElementById(this.parentId)?.querySelector(ResultsDisplay.SELECTOR) as HTMLElement
     }
     catch (e) {
       console.warn('something went wrong...', e)
@@ -47,18 +47,18 @@ export default class ResultsSection extends BaseSection {
 
     if (!entry.isIntersecting) return
 
+    // isFetching is owned solely by fetchResults (set/cleared in its own try/finally). We must NOT
+    // clear it here: a call that hit the in-flight guard never acquired the lock, and releasing a
+    // lock still held by the running fetch would let a duplicate page load in.
     try {
       const target = entry.target as HTMLAnchorElement
       const newResults = await this.fetchResults(target.href)
-      
+
       this.resultsDisplay.add(newResults)
     }
     catch (e) {
       console.warn('something went wrong...', e)
     }
-    finally {
-      this.isFetching = false
-    }        
   }
 
   onReplaceComplete(resultsDisplay: ResultsDisplay) {

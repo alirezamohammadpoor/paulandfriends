@@ -27,6 +27,7 @@ export default class ResultsDisplay extends BaseComponent {
   moreObserver: IntersectionObserver | null
   manualMore: boolean
   replacementTl: gsap.core.Timeline | null
+  moreRaf: number | null
 
   constructor(el: HTMLElement, options: ResultsDisplaySettings = {}) {
     super(el)
@@ -43,6 +44,7 @@ export default class ResultsDisplay extends BaseComponent {
     this.moreObserver = null
     this.manualMore = false
     this.replacementTl = null
+    this.moreRaf = null
 
     this.onMoreIntersection = this.onMoreIntersection.bind(this)
     this.onMoreClick = this.onMoreClick.bind(this)
@@ -71,9 +73,9 @@ export default class ResultsDisplay extends BaseComponent {
           threshold: 0.1
         })
 
-        // Prevent immediate triggering
-        requestAnimationFrame(() => {
-          this.moreObserver.observe(this.more)
+        // Prevent immediate triggering (teardown may null these before the frame runs → guard + cancel)
+        this.moreRaf = requestAnimationFrame(() => {
+          if (this.moreObserver && this.more) this.moreObserver.observe(this.more)
         })
       }
     }
@@ -93,6 +95,8 @@ export default class ResultsDisplay extends BaseComponent {
     this.moreObserver?.disconnect()
     this.moreObserver = null
 
+    if (this.moreRaf) { cancelAnimationFrame(this.moreRaf); this.moreRaf = null }
+
     this.a11yStatus?.el?.remove()
     this.a11yStatus?.destroy()
     this.a11yStatus = null
@@ -111,6 +115,9 @@ export default class ResultsDisplay extends BaseComponent {
   replace(dom: HTMLElement | undefined) {
     if (!this.validateDom(dom)) return
 
+    // Kill any in-flight replace so overlapping filter actions don't run two timelines at once
+    // (and the previous onComplete can't swap its now-stale DOM into the grid).
+    this.replacementTl?.kill()
     this.replacementTl = gsap.timeline({ paused: true })
 
     this.replacementTl.to(this.el, {
@@ -177,7 +184,7 @@ export default class ResultsDisplay extends BaseComponent {
   }
 
   onNoMoreResults() {
-    this.more.remove()
+    this.more?.remove()
     this.more = null
 
     this.moreObserver?.disconnect()

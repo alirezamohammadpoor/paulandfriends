@@ -30,8 +30,9 @@ button[disabled] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn:active,
-  [data-component="atc-button"]:active {
+  /* Match the base selectors' specificity so these overrides actually win (equal specificity, later source). */
+  .btn:not([disabled]):active,
+  [data-component="atc-button"]:not(.btn):not([disabled]):active {
     transform: none;
   }
 }
