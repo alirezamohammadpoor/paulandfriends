@@ -19,7 +19,7 @@
       {%- comment -%} ── Order detail ── {%- endcomment -%}
       <div class="lg:col-span-3 mt-6 lg:mt-0 min-w-0">
         {%- comment -%} Figma starts the back link 16px above the sidebar eyebrow on desktop {%- endcomment -%}
-        <a href="{{ routes.account_url }}" class="inline-block lg:-mt-4 text-ui text-muted underline underline-offset-4 hover:text-ink">&larr;&#160; Back to orders</a>
+        <a href="{{ routes.account_url }}" class="inline-block lg:-mt-4 text-ui text-muted underline underline-offset-4 hover:underline">&larr;&#160; Back to orders</a>
 
         <h1 class="text-section lg:text-title-lg mt-4 lg:mt-2">Order &#8470; {{ order.name | remove: '#' }}</h1>
         <p class="text-ui lg:text-body text-muted mt-1 lg:mt-4">
@@ -59,7 +59,7 @@
                   {% if item_vendor != blank %}
                     <p class="text-eyebrow font-medium uppercase tracking-label text-muted">{{ item_vendor | escape }}</p>
                   {% endif %}
-                  <a href="{{ line_item.product.url }}" class="block text-body-lg text-ink hover:text-muted transition-colors mt-1">{{ line_item.product.title | default: line_item.title | escape }}</a>
+                  <a href="{{ line_item.product.url }}" class="block text-body-lg text-ink hover:underline mt-1">{{ line_item.product.title | default: line_item.title | escape }}</a>
                   {% if line_item.variant.title != "Default Title" and line_item.variant.title != blank %}
                     <p class="text-ui text-muted mt-1">
                       {%- for option in line_item.options_with_values -%}
@@ -155,9 +155,9 @@
 
         {%- comment -%} ── Actions ── {%- endcomment -%}
         <div class="mt-6 lg:pt-6 flex flex-col items-start lg:flex-row lg:items-center lg:gap-x-26">
-          <a href="{% if tracking_url != blank %}{{ tracking_url }}{% else %}/pages/shipping-and-postage{% endif %}" class="text-ui text-ink underline underline-offset-4 hover:text-muted">Track parcel&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
-          <a href="/pages/shipping-and-postage" class="text-ui text-ink underline underline-offset-4 hover:text-muted">Return items&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
-          <a href="/pages/contact" class="hidden lg:inline-block text-ui text-ink underline underline-offset-4 hover:text-muted">Contact us&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+          <a href="{% if tracking_url != blank %}{{ tracking_url }}{% else %}/pages/shipping-and-postage{% endif %}" class="text-ui text-ink underline underline-offset-4 hover:underline">Track parcel&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+          <a href="/pages/shipping-and-postage" class="text-ui text-ink underline underline-offset-4 hover:underline">Return items&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+          <a href="/pages/contact" class="hidden lg:inline-block text-ui text-ink underline underline-offset-4 hover:underline">Contact us&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
     </div>

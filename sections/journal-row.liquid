@@ -5,7 +5,7 @@
   Mobile: header block on top, 2-col story grid, third slot wraps below.
 {%- endcomment -%}
 <div data-section-id="{{ section.id }}" data-section-type="journal-row" class="container py-16 md:py-20">
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-x-2 md:gap-x-4 gap-y-5">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-x-1 gap-y-5">
 
     {%- comment -%} ── Header column — Figma 44:69/44:70 (D), 44:89/44:90 (M) ── {%- endcomment -%}
     <div class="col-span-2 md:col-span-1 pb-[6px] md:pb-0">
@@ -34,7 +34,7 @@
               width="{{ block.settings.image.width }}"
               height="{{ block.settings.image.height }}"
               alt="{{ block.settings.image.alt | default: block.settings.title | escape }}"
-              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              class="w-full h-full object-cover"
               loading="lazy"
             >
           {%- endif -%}

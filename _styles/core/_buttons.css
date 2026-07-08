@@ -8,11 +8,32 @@ button[disabled] {
   @apply h-12 px-6 border border-ink;
   @apply bg-ink text-ground;
   @apply text-[12px] font-medium leading-none tracking-[0.04em];
-  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease;
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease, transform var(--dur-press) var(--ease-out-power4);
 }
 
 .btn:not([disabled]):hover {
   @apply bg-ink-soft border-ink-soft;
+}
+
+/* Press feedback — every dark-anchor button scales in a touch on press so the UI feels
+   like it's listening. :active covers pointer + touch; disabled controls never activate. */
+.btn:not([disabled]):active {
+  transform: scale(0.97);
+}
+
+/* The main PDP "Add to bag" submit is a bespoke anchor (not .btn) — match the press. */
+[data-component="atc-button"]:not(.btn) {
+  transition: background-color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out-power4);
+}
+[data-component="atc-button"]:not(.btn):not([disabled]):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active,
+  [data-component="atc-button"]:active {
+    transform: none;
+  }
 }
 
 .btn[disabled] {

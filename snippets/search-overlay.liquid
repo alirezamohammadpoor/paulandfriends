@@ -6,7 +6,7 @@
   @param {object} [popular_menu] - linklist for POPULAR searches
 {% enddoc %}
 <div id="header-search" class="header-search relative hidden lg:flex items-center" data-component="search-overlay">
-  <button type="button" class="header-search__toggle text-label uppercase tracking-label text-ink hover:text-muted transition-colors" data-search-toggle aria-controls="header-search-panel" aria-expanded="false">Search</button>
+  <button type="button" class="header-search__toggle text-label uppercase tracking-label text-ink hover:underline" data-search-toggle aria-controls="header-search-panel" aria-expanded="false">Search</button>
 
   <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form flex items-center gap-3" data-search-form>
     <label class="sr-only" for="header-search-input">Search</label>
@@ -38,13 +38,13 @@
           <div class="mt-3 space-y-0.5">
             {%- if popular_menu.links.size > 0 -%}
               {%- for link in popular_menu.links -%}
-                <a href="{{ link.url }}" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">{{ link.title }}</a>
+                <a href="{{ link.url }}" class="block text-body-lg text-ink hover:underline py-0.5">{{ link.title }}</a>
               {%- endfor -%}
             {%- else -%}
-              <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">New arrivals</a>
-              <a href="/collections/knitwear" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">Knitwear</a>
-              <a href="/collections/outerwear" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">Outerwear</a>
-              <a href="/collections/footwear" class="block text-body-lg text-ink hover:text-muted transition-colors py-0.5">Boots</a>
+              <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:underline py-0.5">New arrivals</a>
+              <a href="/collections/knitwear" class="block text-body-lg text-ink hover:underline py-0.5">Knitwear</a>
+              <a href="/collections/outerwear" class="block text-body-lg text-ink hover:underline py-0.5">Outerwear</a>
+              <a href="/collections/footwear" class="block text-body-lg text-ink hover:underline py-0.5">Boots</a>
             {%- endif -%}
           </div>
         </div>

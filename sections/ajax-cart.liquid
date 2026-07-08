@@ -30,7 +30,7 @@
       <div class="ajax-cart__empty-text">
         <p class="text-title text-ink">{{ section.settings.empty_text | default: 'Your bag is empty' }}</p>
         <p class="text-body-lg leading-tight text-ink mt-[7px]">{{ section.settings.empty_subtext | default: 'Nothing in it yet.' }}</p>
-        <a href="{{ empty_cta_collection.url | default: routes.all_products_collection_url }}" class="inline-block mt-[21px] text-body-lg leading-tight text-ink underline hover:text-muted transition-colors" data-ajax-cart-close>{{ section.settings.empty_cta_label | default: 'Browse new arrivals' }}</a>
+        <a href="{{ empty_cta_collection.url | default: routes.all_products_collection_url }}" class="inline-block mt-[21px] text-body-lg leading-tight text-ink underline hover:underline" data-ajax-cart-close>{{ section.settings.empty_cta_label | default: 'Browse new arrivals' }}</a>
       </div>
     </div>
   </div>

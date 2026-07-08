@@ -49,7 +49,7 @@
                   width="{{ b_image.width }}"
                   height="{{ b_image.height }}"
                   alt=""
-                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                  class="w-full h-full object-cover"
                   loading="lazy">
               {%- endif -%}
             </div>
@@ -61,7 +61,7 @@
               <p class="text-meta md:text-ui leading-[1.5] text-ink mt-2.5 md:mt-1 max-w-[166px] md:max-w-[326px]">{{ block.settings.bio | escape }}</p>
             {%- endif -%}
             {%- if block.settings.link_label != blank and b_url != blank -%}
-              <span class="inline-block text-meta md:text-label text-ink underline decoration-from-font [text-underline-position:from-font] mt-2 group-hover:text-muted transition-colors">{{ block.settings.link_label | escape }}</span>
+              <span class="inline-block text-meta md:text-label text-ink underline decoration-from-font [text-underline-position:from-font] mt-2 group-hover:underline">{{ block.settings.link_label | escape }}</span>
             {%- endif -%}
           </{{ slot_tag }}>
         {%- endfor -%}

@@ -17,7 +17,7 @@
 <div data-section-id="{{ section.id }}" data-section-type="full-bleed-hero">
   {%- comment -%} Full-bleed hero — image carries the layout; minimal caption + underlined link, flush lower-left (editorial taste: no headline, no button, no scrim). ~88svh leaves a peek of the next section. {%- endcomment -%}
   {% if section.settings.link != blank %}<a href="{{ section.settings.link }}" class="block group" aria-label="{{ link_label | escape }}">{% endif %}
-    <div class="relative h-[88svh] min-h-[540px] bg-ground {% if section.settings.dark %}text-ground{% else %}text-ink{% endif %}">
+    <div class="relative h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-ground {% if section.settings.label_color == 'ink' %}text-ink{% else %}text-ground{% endif %}">
       {%- comment -%} Media — eager, non-lazy (hero = LCP). Plain <img>/<video>, NOT graphic-cover: its lazy-image path needs a section-level LazyImageController this static (no-JS) section doesn't have, so it rendered invisible (opacity 0). {%- endcomment -%}
       {%- if section.settings.image != blank -%}
         <picture>
@@ -49,10 +49,10 @@
       {%- if has_caption -%}
         <div class="absolute inset-x-0 bottom-0 z-2 px-2 md:px-4 pb-4 md:pb-6">
           {%- if section.settings.caption != blank -%}
-            <p class="text-meta font-medium uppercase tracking-label">{{ section.settings.caption | escape }}</p>
+            <p class="{{ section.settings.caption_size | default: 'text-[12px]' }} font-medium uppercase tracking-label">{{ section.settings.caption | escape }}</p>
           {%- endif -%}
           {%- if section.settings.cta_title != blank -%}
-            <span class="inline-block mt-1 text-ui underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
+            <span class="inline-block mt-1 {{ section.settings.cta_size | default: 'text-[12px]' }} underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -73,7 +73,10 @@
     { "type": "text", "id": "cta_title", "label": "Link text", "info": "Underlined affordance, e.g. “Shop the collection”." },
     { "type": "url", "id": "link", "label": "Link", "info": "Where the hero goes when clicked." },
     { "type": "header", "content": "Design" },
-    { "type": "checkbox", "id": "dark", "label": "Dark image (use light text)", "default": true }
+    { "type": "select", "id": "label_color", "label": "Caption color", "default": "ground", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
+    { "type": "header", "content": "Type" },
+    { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-[12px]", "options": [ { "value": "text-[10px]", "label": "10px" }, { "value": "text-[12px]", "label": "12px" }, { "value": "text-[14px]", "label": "14px" }, { "value": "text-[16px]", "label": "16px" }, { "value": "text-[20px]", "label": "20px" }, { "value": "text-[24px]", "label": "24px" }, { "value": "text-[32px]", "label": "32px" } ] },
+    { "type": "select", "id": "cta_size", "label": "Link text size", "default": "text-[12px]", "options": [ { "value": "text-[10px]", "label": "10px" }, { "value": "text-[12px]", "label": "12px" }, { "value": "text-[14px]", "label": "14px" }, { "value": "text-[16px]", "label": "16px" }, { "value": "text-[20px]", "label": "20px" }, { "value": "text-[24px]", "label": "24px" }, { "value": "text-[32px]", "label": "32px" } ] }
   ],
   "presets": [ { "name": "Full-bleed hero" } ]
 }

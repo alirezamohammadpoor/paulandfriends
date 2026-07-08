@@ -38,3 +38,10 @@ header.header .container {
 .header-search__panel[aria-hidden="true"] {
   display: none;
 }
+
+/* Cart count — inline-block so the add-to-bag bump (WAAPI scale in headerCartControl) can
+   transform it (transforms don't apply to inline elements). */
+[data-component="header-cart-control"] [data-count] {
+  display: inline-block;
+  transform-origin: center;
+}

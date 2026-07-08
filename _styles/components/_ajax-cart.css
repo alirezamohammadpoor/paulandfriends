@@ -155,14 +155,24 @@
 .ajax-cart__checkout {
   @apply flex items-center justify-center w-full h-12 md:h-14 bg-ink text-ground border border-ink;
   @apply text-label md:text-ui font-medium leading-none tracking-[0.04em];
-  transition: background-color 250ms ease, border-color 250ms ease;
+  transition: background-color 250ms ease, border-color 250ms ease, transform var(--dur-press) var(--ease-out-power4);
 
   &:not([disabled]):hover {
     @apply bg-ink-soft border-ink-soft;
   }
 
+  &:not([disabled]):active {
+    transform: scale(0.97);
+  }
+
   &[disabled] {
     @apply opacity-40 pointer-events-none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ajax-cart__checkout:active {
+    transform: none;
   }
 }
 

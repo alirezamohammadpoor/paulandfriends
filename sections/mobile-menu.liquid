@@ -13,12 +13,12 @@
           <summary class="pdp-acc__sum flex items-center justify-between h-16 text-ui uppercase tracking-label font-medium cursor-pointer select-none">{{ link.title }}<span class="pdp-acc__mark text-body" aria-hidden="true"></span></summary>
           <div class="flex flex-col pb-5" role="group">
             {%- for sublink in link.links -%}
-              <a href="{{ sublink.url }}" class="pl-3.5 py-2 text-label text-ink hover:text-muted transition-colors"{% if sublink.current %} aria-current="page"{% endif %}>{{ sublink.title }}</a>
+              <a href="{{ sublink.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline"{% if sublink.current %} aria-current="page"{% endif %}>{{ sublink.title }}</a>
             {%- endfor -%}
           </div>
         </details>
       {%- else -%}
-        <a href="{{ link.url }}" class="flex items-center h-16 text-ui uppercase tracking-label font-medium hover:text-muted transition-colors"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+        <a href="{{ link.url }}" class="flex items-center h-16 text-ui uppercase tracking-label font-medium hover:underline"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
       {%- endif -%}
     {%- endfor -%}
   </nav>
@@ -29,7 +29,7 @@
       <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-3">Information</p>
       <ul class="flex flex-col">
         {%- for link in section.settings.secondary_menu.links -%}
-          <li><a href="{{ link.url }}" class="block py-1.5 text-body text-ink hover:text-muted transition-colors"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+          <li><a href="{{ link.url }}" class="block py-1.5 text-body text-ink hover:underline"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
         {%- endfor -%}
       </ul>
     </nav>

@@ -44,13 +44,13 @@
                     <div class="flex flex-col items-end shrink-0 text-right">
                       <p class="text-body-lg font-medium text-ink">{% render 'price-formatted', price: order.total_price %}</p>
                       <p class="hidden lg:block text-ui text-muted mt-2">{{ order.fulfillment_status_label }}</p>
-                      <a href="{{ order.customer_url }}" class="hidden lg:inline-block mt-auto text-ui text-ink underline underline-offset-4 hover:text-muted">View order&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+                      <a href="{{ order.customer_url }}" class="hidden lg:inline-block mt-auto text-ui text-ink underline underline-offset-4 hover:underline">View order&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
                     </div>
                   </div>
 
                   <div class="lg:hidden flex items-center justify-between mt-4">
                     <p class="text-ui text-muted">{{ order.fulfillment_status_label }}</p>
-                    <a href="{{ order.customer_url }}" class="text-ui text-ink underline underline-offset-4 hover:text-muted">View&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
+                    <a href="{{ order.customer_url }}" class="text-ui text-ink underline underline-offset-4 hover:underline">View&#160;&#160;<span aria-hidden="true">&rarr;</span></a>
                   </div>
                 </div>
               {% endfor %}
@@ -64,7 +64,7 @@
           {% else %}
             <div class="mt-3 lg:mt-6 pt-8">
               <p class="text-body text-muted">You haven't placed any orders yet.</p>
-              <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-4 text-body text-ink underline underline-offset-4 hover:text-muted">Start shopping</a>
+              <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-4 text-body text-ink underline underline-offset-4 hover:underline">Start shopping</a>
             </div>
           {% endif %}
         {% endpaginate %}

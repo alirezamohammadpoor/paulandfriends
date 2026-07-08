@@ -4,7 +4,7 @@
    Brand landing (295:993 / 295:1163) rows sit looser: 71px / 73px. */
 .product-grid,
 .results-display ul {
-  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 md:gap-x-4;
+  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-1;
 
   row-gap: 23px;
 
@@ -41,143 +41,156 @@
   z-index: 3;
 }
 
-/* Desktop filter scrim — dims the page while the expand-down panel is open
-   (mobile dims via the summary::before pseudo below). z-1: under the bar (z-2)
-   and panel (z-3), over the grid; clicking it closes the panel (collection.ts). */
-.collection-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-1);
-  background-color: var(--backdrop-color);
-  opacity: 0;
-  pointer-events: none;
-  transition: var(--transition-backdrop-out);
+/* Sort dropdown — origin-aware popover: scales in from the trigger (top-right), not centre.
+   Native <details> hides the panel with display:none, so a keyframe (not a transition) drives
+   the reveal on open. The filter panel (.collection-panel--filter) is scoped out — it slides. */
+.collection-sort[open] > .collection-panel {
+  transform-origin: top right;
+  animation: collection-pop-in var(--dur-pop) var(--ease-out-power4);
 }
-
-@media (min-width: 48rem) {
-  [data-section-type="collection"]:has(.collection-filter[open]) .collection-scrim {
-    opacity: var(--backdrop-opacity);
-    pointer-events: auto;
-    transition: var(--transition-backdrop-in);
+@keyframes collection-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-sort[open] > .collection-panel {
+    animation: none;
   }
 }
 
-/* ── Filter panel ─────────────────────────────────────────────────────────
-   Desktop (69:78): full-width expand-down sheet beneath the bar.
-   Mobile: left slide-in drawer, 320px, sticky footer (Filter button is bar-left). */
+/* ── Filter drawer ─────────────────────────────────────────────────────────
+   Left slide-in drawer at ALL breakpoints (the mobile pattern, reused on desktop):
+   collapsed accordion groups (multiple may be open), scrollable body, pinned footer,
+   dimmed backdrop. Replaces the old expand-all sheet that crowded the PLP. */
 .collection-panel--filter {
-  @apply bg-ground;
+  @apply bg-ground flex flex-col overflow-hidden;
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  right: auto;
+  z-index: 2;
+  height: 100dvh;
+  width: min(440px, 88vw);
+  /* Slide in AND out: kept rendered off-screen (translate) so the CLOSE animates too —
+     display:none would snap it. visibility (delayed by the out-duration) drops it from the
+     a11y tree once closed. Exit (450ms) faster than enter (600ms) — Emil. */
+  translate: -100% 0;
+  visibility: hidden;
+  transition: var(--transition-drawer-out), visibility 0s linear 450ms;
 
-  @media (min-width: 48rem) {
-    /* Full-bleed: extend past the .container's 16px gutter so the panel's
-       background reaches the screen edges like the bar above it. */
-    @apply absolute -left-4 -right-4 top-[calc(100%+1px)];
-  }
-
-  @media (max-width: 47.9975rem) {
-    position: fixed;
-    inset-block: 0;
-    left: 0;
-    right: auto;
-    z-index: 2;
-    height: 100dvh;
-
-    @apply w-80 max-w-[85vw] flex flex-col;
-
-    animation: collection-drawer-in 600ms cubic-bezier(0.34, 0.38, 0, 1);
+  &[data-open="true"] {
+    translate: 0;
+    visibility: visible;
+    transition: var(--transition-drawer-in), visibility 0s;
   }
 }
 
-/* Form fills the drawer so the footer can pin to its bottom edge */
+/* Reduced motion — snap, no slide. */
+@media (prefers-reduced-motion: reduce) {
+  .collection-panel--filter {
+    transition: none;
+  }
+}
+
+/* Form fills the drawer so the footer pins to the bottom edge */
 .collection-panel--filter form {
-  @media (max-width: 47.9975rem) {
-    @apply flex flex-col flex-1 min-h-0;
-  }
+  @apply flex flex-col flex-1 min-h-0;
 }
 
+/* Scrollable groups region */
 .collection-panel__body {
-  @media (min-width: 48rem) {
-    /* px-4 re-aligns the columns under Filter/Sort now the panel is full-bleed */
-    @apply pt-8 pb-8 px-4;
-  }
-
-  @media (max-width: 47.9975rem) {
-    @apply flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pt-6 pb-6;
-  }
+  @apply flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-6 pb-6;
 }
 
-/* Groups: equal columns in one row (desktop) — auto-fits N (4, or 5 when Size
-   splits into Clothing + Shoe size); stacked +24px (mobile) */
+/* Groups stack; each is a collapsible <details> (multiple may be open) */
 .collection-panel__groups {
+  > details + details {
+    @apply mt-6;
+  }
+}
+
+/* Filter-group accordion reveal — same motion as the PDP accordions (shared @keyframes
+   accordion-in in app.css). */
+.collection-panel__groups details[open] > summary ~ * {
+  animation: accordion-in var(--dur-accordion) var(--ease-out-power4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-panel__groups details[open] > summary ~ * {
+    animation: none;
+  }
+}
+
+/* Options in 2 columns per group (drawer is wide enough on desktop) */
+.collection-panel__groups ul {
   @media (min-width: 48rem) {
-    @apply grid grid-flow-col auto-cols-fr gap-x-2 gap-y-8;
-  }
-
-  @media (max-width: 47.9975rem) {
-    > details + details {
-      @apply mt-6;
-    }
+    @apply grid grid-cols-2 gap-x-4;
   }
 }
 
-/* Drawer chrome (mobile only) */
+/* Drawer header (FILTER · ×) */
 .collection-panel__head {
-  @apply hidden;
-
-  @media (max-width: 47.9975rem) {
-    @apply flex items-center shrink-0 h-14 px-2;
-  }
+  @apply flex items-center shrink-0 h-14 px-4;
 }
 
+/* Drawer footer (Show items · Clear) */
 .collection-panel__foot {
-  @apply hidden;
-
-  @media (max-width: 47.9975rem) {
-    @apply grid gap-2 shrink-0 p-2;
-  }
+  @apply grid gap-2 shrink-0 p-4;
 }
 
-/* The summary's × child becomes the drawer close control when open */
+/* The summary's × child becomes the drawer close control */
 .collection-filter__close {
   display: none;
 }
 
-@media (max-width: 47.9975rem) {
-  /* Lift the whole bar above the page header while the drawer is open */
-  .collection-filterbar:has(.collection-filter[open]) {
-    z-index: var(--z-drawer);
-  }
+/* Lift the bar above the page header while the drawer is open */
+.collection-filterbar:has(.collection-filter[open]) {
+  z-index: var(--z-drawer);
+}
 
-  body:has(.collection-filter[open]) {
-    @apply overflow-hidden;
-  }
+body:has(.collection-filter[open]) {
+  @apply overflow-hidden;
+}
 
-  /* Backdrop is the summary's pseudo — any tap on it toggles the details shut */
-  .collection-filter[open] > summary::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    background-color: var(--backdrop-color);
-    opacity: var(--backdrop-opacity);
-    animation: collection-backdrop-in 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8);
-  }
+/* Backdrop is the summary's pseudo — fades in AND out (always rendered, pointer-events guarded,
+   so the exit fade runs instead of snapping). Clicking it toggles the drawer shut. */
+.collection-filter > summary::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--backdrop-color);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 450ms var(--ease-out-power4), visibility 0s linear 450ms;
+}
+.collection-filter[open] > summary::before {
+  opacity: var(--backdrop-opacity);
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 450ms var(--ease-out-power4), visibility 0s;
+}
 
-  /* × sits over the left drawer's top-right corner */
-  .collection-filter[open] > summary .collection-filter__close {
-    display: flex;
-    position: fixed;
-    top: 7px;
-    left: calc(min(20rem, 85vw) - 2.5rem);
-    right: auto;
-    z-index: 3;
-    padding: 8px;
-  }
+/* × sits over the drawer's top-right corner */
+.collection-filter[open] > summary .collection-filter__close {
+  display: flex;
+  position: fixed;
+  top: 7px;
+  left: calc(min(440px, 88vw) - 2.5rem);
+  right: auto;
+  z-index: 3;
+  padding: 8px;
+}
 
-  /* Hide the in-bar open glyph swap while the drawer owns the viewport */
-  .collection-filter[open] > summary > .collection-filter__label {
-    visibility: hidden;
-  }
+/* Hide the in-bar open glyph swap while the drawer owns the viewport */
+.collection-filter[open] > summary > .collection-filter__label {
+  visibility: hidden;
 }
 
 @keyframes collection-drawer-in {

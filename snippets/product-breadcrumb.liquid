@@ -8,16 +8,16 @@
 <nav class="flex flex-wrap items-baseline gap-x-1.5 text-[9px] md:text-meta font-medium uppercase tracking-6 text-ink" aria-label="Breadcrumb">
   {%- assign brand_handle = product.vendor | handle -%}
   {%- assign brand_collection = collections[brand_handle] -%}
-  <a href="{{ routes.all_products_collection_url }}" class="hover:text-muted transition-colors">Menswear</a>
+  <a href="{{ routes.all_products_collection_url }}" class="hover:underline">Menswear</a>
   {%- if collection -%}
     <span aria-hidden="true">/</span>
-    <a href="{{ collection.url }}" class="hover:text-muted transition-colors">{{ collection.title }}</a>
+    <a href="{{ collection.url }}" class="hover:underline">{{ collection.title }}</a>
   {%- endif -%}
   {%- comment -%} Brand crumb → brand PLP. Skip when the collection context already IS the brand. {%- endcomment -%}
   {%- if product.vendor != blank and collection.handle != brand_handle -%}
     <span aria-hidden="true">/</span>
     {%- if brand_collection.id -%}
-      <a href="{{ brand_collection.url }}" class="hover:text-muted transition-colors">{{ product.vendor }}</a>
+      <a href="{{ brand_collection.url }}" class="hover:underline">{{ product.vendor }}</a>
     {%- else -%}
       <span>{{ product.vendor }}</span>
     {%- endif -%}

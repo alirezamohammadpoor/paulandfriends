@@ -23,5 +23,5 @@
     {{- checkout_button_text | default: 'Continue to checkout' }}&nbsp;&mdash;&nbsp;<span data-subtotal-price>{% render 'price-formatted', price: cart.items_subtotal_price %}</span>
   </button>
 
-  <a href="{{ routes.cart_url }}" class="hidden md:block mt-2 text-center text-label text-ink underline hover:text-muted transition-colors">View bag</a>
+  <a href="{{ routes.cart_url }}" class="hidden md:block mt-2 text-center text-label text-ink underline hover:underline">View bag</a>
 </div>

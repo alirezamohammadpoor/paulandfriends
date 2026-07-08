@@ -21,7 +21,7 @@
           <p class="text-label md:text-ui leading-[1.55] text-ink mt-0.5 md:mt-3 md:max-w-[440px]">{{ section.settings.body | escape }}</p>
         {%- endif -%}
         {%- if section.settings.cta_title != blank and section.settings.cta_url != blank -%}
-          <a href="{{ section.settings.cta_url }}" class="inline-block text-ui text-ink underline decoration-from-font [text-underline-position:from-font] mt-5 md:mt-6 hover:text-muted transition-colors">{{ section.settings.cta_title | escape }}</a>
+          <a href="{{ section.settings.cta_url }}" class="inline-block text-ui text-ink underline decoration-from-font [text-underline-position:from-font] mt-5 md:mt-6 hover:underline">{{ section.settings.cta_title | escape }}</a>
         {%- endif -%}
       </div>
       <div class="mt-[22px] md:mt-0 md:pt-4">

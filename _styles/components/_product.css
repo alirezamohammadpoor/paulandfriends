@@ -106,6 +106,16 @@
 .pdp-acc[open] .pdp-acc__mark::after {
   content: '−';
 }
+/* Reveal the opened content (fade + settle down). Shared @keyframes accordion-in lives in
+   app.css. Covers PDP accordions AND the mobile-menu nav — both use .pdp-acc. */
+.pdp-acc[open] > summary ~ * {
+  animation: accordion-in var(--dur-accordion) var(--ease-out-power4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdp-acc[open] > summary ~ * {
+    animation: none;
+  }
+}
 
 /* ATC failed state — error line replaces the stock note (Figma 364:82) */
 .product-detail-form:has([data-atc-error]:not([hidden])) [data-stock-note] {
@@ -151,7 +161,7 @@
   @apply text-ink border-ink;
 }
 .cross-sell__grid {
-  @apply grid grid-cols-2 lg:grid-cols-4 gap-x-2 md:gap-x-4;
+  @apply grid grid-cols-2 lg:grid-cols-4 gap-x-1;
 
   row-gap: 23px;
 }

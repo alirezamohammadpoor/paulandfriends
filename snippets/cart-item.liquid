@@ -55,7 +55,7 @@
                         input_name: 'updates[]', product_title: item.product.title -%}
           </div>
           {%- comment -%}TOKEN-GAP: Figma 49:295 sets mobile Remove at 10px; text-meta is 11{%- endcomment -%}
-          <button class="ajax-cart__item-remove text-[10px] md:text-meta text-muted underline hover:text-ink transition-colors" type="button" aria-label="Remove {{ item.product.title | escape }} from bag" data-remove>Remove</button>
+          <button class="ajax-cart__item-remove text-[10px] md:text-meta text-muted underline hover:underline" type="button" aria-label="Remove {{ item.product.title | escape }} from bag" data-remove>Remove</button>
         </div>
       </div>
     </div>

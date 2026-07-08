@@ -27,15 +27,15 @@
       {%- comment -%} Right — link columns {%- endcomment -%}
       <nav class="grid grid-cols-2 gap-x-16 lg:gap-x-24 text-ui mt-10 md:mt-0" aria-label="Footer">
         <ul class="space-y-2.5">
-          <li><a href="/pages/shipping-and-postage" class="hover:text-muted transition-colors">Shipping &amp; Returns</a></li>
-          <li><a href="/pages/faqs" class="hover:text-muted transition-colors">Size Guide</a></li>
-          <li><a href="/pages/contact" class="hover:text-muted transition-colors">Contact</a></li>
-          <li><a href="/pages/about" class="hover:text-muted transition-colors">About</a></li>
+          <li><a href="/pages/shipping-and-postage" class="hover:underline">Shipping &amp; Returns</a></li>
+          <li><a href="/pages/faqs" class="hover:underline">Size Guide</a></li>
+          <li><a href="/pages/contact" class="hover:underline">Contact</a></li>
+          <li><a href="/pages/about" class="hover:underline">About</a></li>
         </ul>
         <ul class="space-y-2.5">
-          <li><a href="{{ shop.privacy_policy.url | default: '/pages/privacy-policy' }}" class="hover:text-muted transition-colors">Privacy Policy</a></li>
-          <li><a href="{{ shop.terms_of_service.url | default: '/pages/terms' }}" class="hover:text-muted transition-colors">Terms &amp; Conditions</a></li>
-          <li><a href="https://instagram.com" target="_blank" rel="noopener" class="hover:text-muted transition-colors">Instagram</a></li>
+          <li><a href="{{ shop.privacy_policy.url | default: '/pages/privacy-policy' }}" class="hover:underline">Privacy Policy</a></li>
+          <li><a href="{{ shop.terms_of_service.url | default: '/pages/terms' }}" class="hover:underline">Terms &amp; Conditions</a></li>
+          <li><a href="https://instagram.com" target="_blank" rel="noopener" class="hover:underline">Instagram</a></li>
         </ul>
       </nav>
 

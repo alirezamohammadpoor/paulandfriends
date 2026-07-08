@@ -13,7 +13,7 @@
 
       {%- comment -%} Left — hamburger (mobile) · wordmark · nav (desktop, left-grouped — Figma 19:5) {%- endcomment -%}
       <div class="flex items-center gap-8 xl:gap-10">
-        <button class="header-burger lg:hidden text-label uppercase tracking-label text-ink hover:text-muted transition-colors" data-mobile-menu-toggle aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
+        <button class="header-burger lg:hidden text-label uppercase tracking-label text-ink hover:underline" data-mobile-menu-toggle aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
         {%- comment -%} Desktop wordmark moved to centre (mirrors mobile) — nav now sits hard-left {%- endcomment -%}
 
         <nav class="header-nav hidden lg:flex items-stretch gap-6 xl:gap-8 h-full" aria-label="Main">
@@ -21,7 +21,7 @@
             {%- assign lh = link.title | handleize -%}
             {%- if link.links.size > 0 -%}
               <div class="group/nav flex items-center h-full">
-                <a href="{{ link.url }}" class="text-label uppercase tracking-label text-ink hover:text-muted transition-colors{% if link.current or link.child_active %} text-ink{% endif %}">{{ link.title }}</a>
+                <a href="{{ link.url }}" class="text-label uppercase tracking-label text-ink hover:underline{% if link.current or link.child_active %} text-ink{% endif %}">{{ link.title }}</a>
 
                 {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
                 <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
@@ -99,19 +99,19 @@
                         </div>
                         {%- if dd_eyebrow != blank -%}<p class="text-meta uppercase tracking-label text-ink mt-3">{{ dd_eyebrow }}</p>{%- endif -%}
                         {%- if dd_cta_label != blank -%}
-                          <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors mt-1">{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
+                          <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1">{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
                         {%- endif -%}
                       </div>
                     </div>
 
                     {%- if lh == 'brands' -%}
-                      <a href="{{ routes.collections_url }}" class="inline-flex items-center gap-1.5 text-body text-ink hover:text-muted transition-colors mt-8">View all brands <span aria-hidden="true">&rarr;</span></a>
+                      <a href="{{ routes.collections_url }}" class="inline-flex items-center gap-1.5 text-body text-ink hover:underline mt-8">View all brands <span aria-hidden="true">&rarr;</span></a>
                     {%- endif -%}
                   </div>
                 </div>
               </div>
             {%- else -%}
-              <a href="{{ link.url }}" class="flex items-center h-full text-label uppercase tracking-label text-ink hover:text-muted transition-colors{% if link.current %} text-ink{% endif %}">{{ link.title }}</a>
+              <a href="{{ link.url }}" class="flex items-center h-full text-label uppercase tracking-label text-ink hover:underline{% if link.current %} text-ink{% endif %}">{{ link.title }}</a>
             {%- endif -%}
           {%- endfor -%}
         </nav>
@@ -123,10 +123,10 @@
       {%- comment -%} Right — utility (Figma 19:5: Search · (SE) SEK · Account · Cart) {%- endcomment -%}
       <div class="header-utility flex items-center gap-5">
         {% render 'search-overlay', popular_menu: popular_menu %}
-        <button type="button" class="lg:hidden text-label uppercase tracking-label text-ink hover:text-muted transition-colors" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">Search</button>
+        <button type="button" class="lg:hidden text-label uppercase tracking-label text-ink hover:underline" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">Search</button>
         <span class="hidden xl:inline text-label uppercase tracking-label text-ink">(SE) SEK</span>
-        <a href="{{ routes.account_url }}" class="hidden lg:inline text-label uppercase tracking-label text-ink hover:text-muted transition-colors">Account</a>
-        <button class="text-label uppercase tracking-label text-ink hover:text-muted transition-colors" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
+        <a href="{{ routes.account_url }}" class="hidden lg:inline text-label uppercase tracking-label text-ink hover:underline">Account</a>
+        <button class="text-label uppercase tracking-label text-ink hover:underline" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
           <span data-component="header-cart-control">Bag&nbsp;(<span data-count>{{ cart.item_count }}</span>)</span>
         </button>
       </div>

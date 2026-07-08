@@ -101,10 +101,20 @@
     --transition-backdrop-in: opacity 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8);
     --transition-backdrop-out: opacity 400ms cubic-bezier(0.42, 0, 0.51, 0.79);
 
+    /* Motion system (Emil Kowalski). The two easing curves the theme actually uses — enter/exit
+       → --ease-out-power4, on-screen morph → --ease-in-out-power3, hover → ease, never ease-in.
+       Full easing palette is kept commented below as a reference. */
+    --ease-out-power4: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-power3: cubic-bezier(0.77, 0, 0.175, 1);
+    --dur-press: 140ms;      /* button press feedback */
+    --dur-pop: 180ms;        /* popover / dropdown reveal */
+    --dur-accordion: 240ms;  /* accordion content reveal */
+    --dur-drawer: 420ms;     /* drawer band — see --transition-drawer-* for the tuned in/out */
+
     /* Set these as CSS variables so they can be adjusted via inline styling or modifier classes if necessary */
-    --lazy-image-transition-timing-function: cubic-bezier(0.42, 0.33, 0.21, 0.82);
+    --lazy-image-transition-timing-function: var(--ease-out-power4);
     --lazy-image-transition-duration: 0.32s;
-    --lazy-image-transition: opacity var(--lazy-image-transition-timing-function, ease-in) var(--lazy-image-transition-duration, 0.25s);    
+    --lazy-image-transition: opacity var(--lazy-image-transition-timing-function, cubic-bezier(0.23, 1, 0.32, 1)) var(--lazy-image-transition-duration, 0.25s);
 
     /* Figma scrim: rgba(17,17,17,0.32) on all overlay nodes */
     --backdrop-color: #111111;
@@ -268,6 +278,19 @@ img.lazy-image {
 
   &.is-loaded {
     opacity: 1;
+  }
+}
+
+/* Shared accordion reveal — revealed content fades in and settles down.
+   Consumed by .pdp-acc (PDP + mobile-menu) and the collection filter groups. */
+@keyframes accordion-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

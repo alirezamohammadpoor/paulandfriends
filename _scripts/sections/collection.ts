@@ -19,6 +19,8 @@ export default class CollectionSection extends ResultsSection {
   onFilterSubmit: (e: Event) => void
   onContainerClick: (e: MouseEvent) => void
   filterAbort: AbortController | null
+  filterToggleEl: HTMLDetailsElement | null | undefined
+  onFilterToggle: (() => void) | undefined
 
   constructor(container: HTMLElement) {
     super(container)
@@ -40,6 +42,21 @@ export default class CollectionSection extends ResultsSection {
     this.mdQuery.addEventListener('change', this.onMdChange)
     this.applyFilterGroupState()
 
+    // Filter panel — relocate out of the narrow left flex column so it renders as a full-width,
+    // in-flow accordion that pushes the grid down (Figma ref) instead of an absolute overlay.
+    // Native <details> hide no longer applies once moved, so we mirror open state to data-open.
+    this.filterToggleEl = filter
+    const filterPanel = this.qs('.collection-panel--filter') as HTMLElement | undefined
+    const barContainer = this.qs('.collection-filterbar .container') as HTMLElement | undefined
+    if (filter && filterPanel && barContainer) {
+      const chips = this.qs('[data-filter-chips]')
+      if (chips && chips.parentElement === barContainer) barContainer.insertBefore(filterPanel, chips)
+      else barContainer.appendChild(filterPanel)
+      this.onFilterToggle = () => filterPanel.setAttribute('data-open', filter.open ? 'true' : 'false')
+      filter.addEventListener('toggle', this.onFilterToggle)
+      this.onFilterToggle()
+    }
+
     // In-place filtering — Apply / Sort / chip-remove / Clear update the grid without a full reload.
     // (Sort + chip + clear links carry data-taxi-ignore so Taxi doesn't navigate; we AJAX instead,
     //  falling back to a native navigation if JS is unavailable.)
@@ -49,10 +66,9 @@ export default class CollectionSection extends ResultsSection {
     this.container.addEventListener('click', this.onContainerClick)
   }
 
-  // Expanded at/above md, collapsed below it.
+  // Drawer accordion — all groups start collapsed; the user expands (multiple allowed).
   applyFilterGroupState() {
-    const expanded = this.mdQuery.matches
-    this.filterGroups.forEach(d => { d.open = expanded })
+    this.filterGroups.forEach(d => { d.open = false })
   }
 
   handleFilterSubmit(e: Event) {
@@ -170,6 +186,7 @@ export default class CollectionSection extends ResultsSection {
 
   onUnload(e: ThemeEditorSectionUnloadEvent) {
     this.scrim?.removeEventListener('click', this.onScrimClick)
+    if (this.filterToggleEl && this.onFilterToggle) this.filterToggleEl.removeEventListener('toggle', this.onFilterToggle)
     this.mdQuery?.removeEventListener('change', this.onMdChange)
     this.container.removeEventListener('submit', this.onFilterSubmit)
     this.container.removeEventListener('click', this.onContainerClick)

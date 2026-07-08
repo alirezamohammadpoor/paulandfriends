@@ -42,7 +42,7 @@
         {%- if pw.vendor != blank -%}<p class="text-[9px] md:text-eyebrow leading-3 font-medium uppercase tracking-label text-ink truncate mb-1">{{ pw.vendor | escape }}</p>{%- endif -%}
         <p class="text-label md:text-ui leading-4 text-ink truncate">{{ pw.title | escape }}</p>
         <p class="text-label md:text-ui leading-4 text-ink">{% render 'price-formatted', price: pw.price %}</p>
-        <a href="{{ pw.url }}" class="inline-block mt-2 md:mt-4 text-meta md:text-label text-ink underline hover:text-muted transition-colors">+ Add</a>
+        <a href="{{ pw.url }}" class="inline-block mt-2 md:mt-4 text-meta md:text-label text-ink underline hover:underline">+ Add</a>
       </div>
     </div>
   </div>

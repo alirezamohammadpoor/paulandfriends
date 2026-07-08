@@ -37,7 +37,7 @@
                 <p class="text-meta font-medium uppercase tracking-6 text-muted">Password</p>
                 <p class="text-body-lg text-ink mt-2">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</p>
               </div>
-              <a href="{{ routes.account_login_url }}#recover" class="text-label text-muted underline underline-offset-4 hover:text-ink shrink-0">Edit</a>
+              <a href="{{ routes.account_login_url }}#recover" class="text-label text-muted underline underline-offset-4 hover:underline shrink-0">Edit</a>
             </div>
 
             {%- comment -%} Default address {%- endcomment -%}
@@ -53,9 +53,9 @@
                 {% endif %}
               </div>
               {% if default != blank %}
-                <a href="#" class="text-label text-muted underline underline-offset-4 hover:text-ink shrink-0" data-toggle-form data-id="{{ default.id }}">Edit</a>
+                <a href="#" class="text-label text-muted underline underline-offset-4 hover:underline shrink-0" data-toggle-form data-id="{{ default.id }}">Edit</a>
               {% else %}
-                <a href="#" class="text-label text-muted underline underline-offset-4 hover:text-ink shrink-0" data-toggle-new>Add</a>
+                <a href="#" class="text-label text-muted underline underline-offset-4 hover:underline shrink-0" data-toggle-new>Add</a>
               {% endif %}
             </div>
 
@@ -152,7 +152,7 @@
 
                 <div class="mt-8 flex items-center gap-6">
                   {% render 'button', label: 'Save', variant: 'primary', type: 'submit' %}
-                  <a href="#" data-toggle-form data-id="{{ address.id }}" class="text-ui text-ink underline underline-offset-4 hover:text-muted">Cancel</a>
+                  <a href="#" data-toggle-form data-id="{{ address.id }}" class="text-ui text-ink underline underline-offset-4 hover:underline">Cancel</a>
                   <a href="#" data-delete-address data-id="{{ address.id }}" class="text-ui text-signal underline underline-offset-4 hover:opacity-70">Delete</a>
                 </div>
               {% endform %}
@@ -232,7 +232,7 @@
 
               <div class="mt-8 flex items-center gap-6">
                 {% render 'button', label: 'Add address', variant: 'primary', type: 'submit' %}
-                <a href="#" data-toggle-new class="text-ui text-ink underline underline-offset-4 hover:text-muted">Cancel</a>
+                <a href="#" data-toggle-new class="text-ui text-ink underline underline-offset-4 hover:underline">Cancel</a>
               </div>
             {% endform %}
           </div>

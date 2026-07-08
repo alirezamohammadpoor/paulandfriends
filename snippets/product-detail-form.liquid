@@ -33,7 +33,7 @@
           {%- assign brand_handle = product.vendor | handle -%}
           {%- assign brand_collection = collections[brand_handle] -%}
           {%- if brand_collection.id -%}
-            <a href="{{ brand_collection.url }}" class="inline-block text-meta font-medium uppercase tracking-label text-ink hover:text-muted transition-colors">{{ product.vendor }}</a>
+            <a href="{{ brand_collection.url }}" class="inline-block text-meta font-medium uppercase tracking-label text-ink hover:underline">{{ product.vendor }}</a>
           {%- else -%}
             <p class="text-meta font-medium uppercase tracking-label text-ink">{{ product.vendor }}</p>
           {%- endif -%}
@@ -126,7 +126,7 @@
               <span class="block text-eyebrow lg:text-meta font-medium uppercase tracking-label text-ink">Help</span>
               <span class="pdp-acc__mark text-md lg:text-icon text-ink" aria-hidden="true"></span>
             </summary>
-            <div class="text-ui leading-[1.55] text-ink pb-6">Complimentary giftwrapping at checkout, and collection from the Stockholm flagship. Questions on fit, sizing or care &mdash; <a href="/pages/contact" class="underline hover:text-muted transition-colors">contact customer care</a>.</div>
+            <div class="text-ui leading-[1.55] text-ink pb-6">Complimentary giftwrapping at checkout, and collection from the Stockholm flagship. Questions on fit, sizing or care &mdash; <a href="/pages/contact" class="underline hover:underline">contact customer care</a>.</div>
           </details>
         </div>
 

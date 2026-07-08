@@ -73,7 +73,7 @@
                       <div class="h-8">
                         <p class="text-[9px] tracking-10 uppercase text-ink">{{ block.settings.shop_title | default: 'SHOP THIS LOOK' | escape }}</p>
                       </div>
-                      <div class="grid grid-cols-2 gap-4 max-w-[368px]">
+                      <div class="grid grid-cols-2 gap-x-1 gap-y-4 max-w-[368px]">
                         {%- if block.settings.shop_product_1 != blank -%}{% render 'product-card', product: block.settings.shop_product_1 %}{%- endif -%}
                         {%- if block.settings.shop_product_2 != blank -%}{% render 'product-card', product: block.settings.shop_product_2 %}{%- endif -%}
                       </div>
@@ -95,7 +95,7 @@
               <p class="text-meta md:text-label font-medium tracking-label uppercase text-ink">{{ block.settings.title | escape }}</p>
             </div>
           {%- endif -%}
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-x-2 gap-y-4 md:gap-x-4 md:gap-y-10">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-x-1 gap-y-4 md:gap-y-10">
             {%- if block.settings.collection != blank -%}
               {%- for p in block.settings.collection.products limit: grid_limit -%}{% render 'product-card', product: p %}{%- endfor -%}
             {%- endif -%}

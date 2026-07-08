@@ -37,7 +37,7 @@
           <p class="text-[8px] md:text-[9px] font-medium tracking-label uppercase text-ink">{{ prod.vendor | default: 'Paul &amp; Friends' | escape }}</p>
           <p class="text-label md:text-body leading-[normal] text-ink md:mt-[5px]">{{ prod.title | escape }}</p>
           <p class="text-meta md:text-ui leading-[normal] text-ink mt-[9px] md:mt-[7px]">{% render 'price-formatted', price: prod.price %}</p>
-          <a href="{{ prod.url }}" class="inline-block text-eyebrow md:text-meta leading-[normal] text-ink underline [text-underline-position:from-font] hover:text-muted transition-colors mt-[19px] md:mt-6">View product&nbsp; →</a>
+          <a href="{{ prod.url }}" class="inline-block text-eyebrow md:text-meta leading-[normal] text-ink underline [text-underline-position:from-font] hover:underline mt-[19px] md:mt-6">View product&nbsp; →</a>
         </div>
       </div>
     {%- endif -%}
