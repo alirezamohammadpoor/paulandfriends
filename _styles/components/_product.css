@@ -122,18 +122,6 @@
   display: none;
 }
 
-/* Size guide modal — bounded sheet 640×720, 40px padding (Figma 34:162) */
-.size-guide {
-  @apply bg-transparent p-0 w-[92vw] max-w-[640px];
-  border: 0;
-}
-.size-guide::backdrop {
-  background: rgb(0 0 0 / 0.3);
-}
-.size-guide__inner {
-  @apply bg-ground p-6 md:p-10 md:min-h-[718px];
-}
-
 /* PDP details dash-list — 12/1.7 ink incl. the dash (Figma 36:215) */
 .pdp-dashlist {
   @apply text-label leading-[1.7] text-ink;

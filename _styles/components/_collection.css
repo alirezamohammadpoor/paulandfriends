@@ -193,24 +193,6 @@ body:has(.collection-filter[open]) {
   visibility: hidden;
 }
 
-@keyframes collection-drawer-in {
-  from {
-    translate: -100% 0;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-
-@keyframes collection-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: var(--backdrop-opacity);
-  }
-}
-
 /* ── Filter checkbox (69:78 / 70:86) ──────────────────────────────────────
    14px square, hairline outline; checked = solid ink fill, no glyph. */
 .collection-check {

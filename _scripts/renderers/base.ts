@@ -5,16 +5,13 @@ import SectionManager from '@/core/sectionManager'
 
 import ScrollSection from '@/components/scrollSection'
 import FeaturedProducts from '@/sections/featuredProducts'
-import Addresses from '@/sections/addresses'
 import Article from '@/sections/article'
 import Blog from '@/sections/blog'
 import Collection from '@/sections/collection'
 import Product from '@/sections/product'
 import ProductRelated from '@/sections/productRelated'
-import Login from '@/sections/login'
 import Search from '@/sections/search'
 import Wishlist from '@/sections/wishlist'
-import PageHero from '@/sections/pageHero'
 
 const redirect = (url: string) => {
   setTimeout(() => {
@@ -43,16 +40,13 @@ export default class BaseRenderer extends Renderer {
 
     [
       FeaturedProducts,
-      Addresses,
       Article,
       Blog,
       Collection,
       Product,
       ProductRelated,
-      Login,
       Search,
-      Wishlist,
-      PageHero
+      Wishlist
     ].forEach(section => {
       this.sectionManager.register(section)
     })

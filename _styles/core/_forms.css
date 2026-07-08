@@ -62,25 +62,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   &:last-child { @apply pr-3 pl-0; }
 }
 
-/* Checkbox + radio */
-.form-check { display: block; min-height: 1.5rem; padding-left: 2.2em; label { margin-bottom: 0; } & + & { margin-top: 0.5rem; } }
-.form-check-input {
-  width: 18px; height: 18px; margin-top: 0.15em; vertical-align: top;
-  @apply bg-ground border border-line;
-  background-repeat: no-repeat; background-position: center; background-size: contain;
-  appearance: none; -webkit-appearance: none;
-
-  &[type="radio"] { border-radius: 50%; }
-
-  &:checked { @apply bg-ink border-ink; }
-  &:checked[type="checkbox"] {
-    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12.584" height="10.259" viewBox="0 0 12.584 10.259"><path d="M37.724,283.022l-5.808,5.808L29.587,286.5l-1.516,1.514,2.327,2.328,0,0,1.514,1.517,7.33-7.327Z" transform="translate(-27.364 -282.314)" fill="%23FFFFFF"/></svg>');
-    background-size: 62%;
-  }
-  &:checked[type="radio"] { box-shadow: inset 0 0 0 3px var(--color-ground); }
-}
-.form-check .form-check-input { float: left; margin-left: -2.3em; }
-
 /* Quantity adjuster */
 .quantity-adjuster {
   @apply inline-flex items-stretch justify-between border border-line h-10;
@@ -94,11 +75,4 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   }
 
   input[type="number"] { @apply flex-1 min-w-8 text-center appearance-none font-sans text-body; }
-}
-
-.composable-input {
-  position: relative;
-  label { position: relative; width: 100%; }
-  input[type="radio"], input[type="checkbox"] { @apply sr-only; }
-  &:focus-visible { @apply outline-none; }
 }

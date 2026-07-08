@@ -101,15 +101,13 @@
     --transition-backdrop-in: opacity 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8);
     --transition-backdrop-out: opacity 400ms cubic-bezier(0.42, 0, 0.51, 0.79);
 
-    /* Motion system (Emil Kowalski). The two easing curves the theme actually uses — enter/exit
-       → --ease-out-power4, on-screen morph → --ease-in-out-power3, hover → ease, never ease-in.
+    /* Motion system (Emil Kowalski). The easing curve the theme actually uses — enter/exit
+       → --ease-out-power4, hover → ease, never ease-in.
        Full easing palette is kept commented below as a reference. */
     --ease-out-power4: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out-power3: cubic-bezier(0.77, 0, 0.175, 1);
     --dur-press: 140ms;      /* button press feedback */
     --dur-pop: 180ms;        /* popover / dropdown reveal */
     --dur-accordion: 240ms;  /* accordion content reveal */
-    --dur-drawer: 420ms;     /* drawer band — see --transition-drawer-* for the tuned in/out */
 
     /* Set these as CSS variables so they can be adjusted via inline styling or modifier classes if necessary */
     --lazy-image-transition-timing-function: var(--ease-out-power4);
@@ -308,15 +306,6 @@ img.lazy-image {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Account Templates */
-
-.account-main {
-  @apply flex flex-col lg:flex-row gap-4 mx-auto max-w-[1150px];
-}
-
-.account-form-wrapper {
-  @apply max-w-[700px] mx-auto;
-}
 
 
 @import './core/_pills.css';
