@@ -1,8 +1,14 @@
 <div data-section-id="{{ section.id }}" data-section-type="split-hero">
-  {%- comment -%} Figma 121:84 (desktop) / 121:91 (mobile) — 50/50 diptych, hard 2px centre seam on desktop, stacked flush on mobile. Panels 719×820 D / 375×480 M, ratio-locked. {%- endcomment -%}
+  {%- comment -%}
+    Figma 121:84 (desktop) / 121:91 (mobile) — 50/50 diptych, panels flush (no seam).
+    Each panel carries the same height as the full-bleed hero: 100svh less the header and
+    the announcement bar. So the pair fills one viewport on desktop, and each stacked panel
+    fills one on mobile. Height drives; the image object-covers rather than locking a ratio.
+    svh, not dvh — dvh reflows when the mobile URL bar collapses (dvh is for fixed overlays).
+  {%- endcomment -%}
   <div class="grid grid-cols-1 md:grid-cols-2">
     {%- for block in section.blocks -%}
-      <a href="{{ block.settings.url | default: '#' }}" class="relative block aspect-[25/32] md:aspect-[719/820] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
+      <a href="{{ block.settings.url | default: '#' }}" class="relative block h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
         {%- if block.settings.image -%}
           <img
             src="{{ block.settings.image | image_url: width: 1600 }}"
