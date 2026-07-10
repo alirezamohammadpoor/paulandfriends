@@ -1,50 +1,89 @@
 <footer class="footer bg-ground text-ink" data-section-id="{{ section.id }}" data-section-type="footer">
-  <div class="container pt-16 pb-10">
-    {%- comment -%} Minimal footer — store info + hours · bare newsletter (left) · link columns (right) · oversized wordmark. Figma 46:68 / 46:100 {%- endcomment -%}
-    <div class="md:flex md:items-start md:justify-between md:gap-x-16 lg:gap-x-24">
+  <div class="container pt-18 pb-10">
+    {%- comment -%}
+      Footer — Figma footer/desktop 46:68 · footer/mobile 46:100.
+      Blocks sit on the page column grid (`grid-page`): 6 cols mobile / 12 from md.
+      Newsletter → store + hours → socials · information · legal → copyright.
+    {%- endcomment -%}
 
-      {%- comment -%} Left — store · hours · newsletter {%- endcomment -%}
-      <div class="md:w-96 lg:w-[28rem]">
+    {%- comment -%} Newsletter — cols 1–6 mobile / 1–4 desktop {%- endcomment -%}
+    <div class="grid-page">
+      <div class="col-span-6 md:col-span-4">
+        <p class="text-meta uppercase tracking-label">Become a friend</p>
+        <p class="text-ui text-muted mt-3">The seasonal dispatch &mdash; new arrivals, editorials, private sales.</p>
+        <div class="mt-6">
+          {% render 'newsletter-form',
+            id_prefix: section.id,
+            success_message: section.settings.newsletter_success_message,
+            input_placeholder: 'Enter your email',
+            submit_text: '→',
+            source: 'footer'
+          %}
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Store (cols 1–3 / 1–4) · Opening hours (cols 4–6 / 9–12) {%- endcomment -%}
+    <div class="grid-page mt-20">
+      <div class="col-span-3 md:col-span-4">
         <p class="text-meta uppercase tracking-label">Store</p>
-        <p class="text-ui mt-1.5">Nytorgsgatan 36</p>
-        <p class="text-ui">116 40 Stockholm</p>
-
-        <p class="text-meta uppercase tracking-label mt-6">Opening hours</p>
-        <dl class="mt-1.5 space-y-1 text-ui">
-          <div class="flex justify-between gap-4"><dt>Mon&ndash;Fri</dt><dd>11:00&ndash;18:00</dd></div>
-          <div class="flex justify-between gap-4"><dt>Sat</dt><dd>11:00&ndash;16:00</dd></div>
-          <div class="flex justify-between gap-4"><dt>Sun</dt><dd>Closed</dd></div>
-        </dl>
-
-        <div class="mt-8">
-          <p class="text-meta uppercase tracking-label">Become a friend</p>
-          <div class="mt-2">
-            {% render 'newsletter-form', id_prefix: section.id, success_message: section.settings.newsletter_success_message, input_placeholder: 'Enter your email', source: 'footer' %}
-          </div>
+        <div class="mt-3 space-y-2 text-ui">
+          <p>Nytorgsgatan 36</p>
+          <p>116 40 Stockholm</p>
         </div>
       </div>
 
-      {%- comment -%} Right — link columns {%- endcomment -%}
-      <nav class="grid grid-cols-2 gap-x-16 lg:gap-x-24 text-ui mt-10 md:mt-0" aria-label="Footer">
-        <ul class="space-y-2.5">
-          <li><a href="/pages/shipping-and-postage" class="hover:underline">Shipping &amp; Returns</a></li>
-          <li><a href="/pages/faqs" class="hover:underline">Size Guide</a></li>
-          <li><a href="/pages/contact" class="hover:underline">Contact</a></li>
-          <li><a href="/pages/about" class="hover:underline">About</a></li>
-        </ul>
-        <ul class="space-y-2.5">
-          <li><a href="{{ shop.privacy_policy.url | default: '/pages/privacy-policy' }}" class="hover:underline">Privacy Policy</a></li>
-          <li><a href="{{ shop.terms_of_service.url | default: '/pages/terms' }}" class="hover:underline">Terms &amp; Conditions</a></li>
+      <div class="col-span-3 md:col-start-9 md:col-span-4">
+        <p class="text-meta uppercase tracking-label">Opening hours</p>
+        {%- comment -%} Day sits in the block's first column; time fills the rest — mirrors the Figma offset. {%- endcomment -%}
+        <dl class="mt-3 space-y-2 text-ui">
+          <div class="grid grid-cols-3 md:grid-cols-4 gap-x-2 md:gap-x-4">
+            <dt>Mon&ndash;Fri</dt><dd class="col-span-2 md:col-span-3">11:00&ndash;18:00</dd>
+          </div>
+          <div class="grid grid-cols-3 md:grid-cols-4 gap-x-2 md:gap-x-4">
+            <dt>Sat</dt><dd class="col-span-2 md:col-span-3">11:00&ndash;16:00</dd>
+          </div>
+          <div class="grid grid-cols-3 md:grid-cols-4 gap-x-2 md:gap-x-4">
+            <dt>Sun</dt><dd class="col-span-2 md:col-span-3">Closed</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    {%- comment -%}
+      Socials is a full-width row on mobile but the third column on desktop —
+      DOM order is mobile order; `md:order-*` reflows it into Information · Legal · Socials.
+    {%- endcomment -%}
+    <div class="grid-page mt-20 gap-y-10 md:gap-y-0 text-ui">
+      <nav class="col-span-6 md:col-span-3 md:order-3" aria-label="Social">
+        <p class="text-meta uppercase tracking-label">Socials</p>
+        <ul class="mt-3 space-y-2">
           <li><a href="https://instagram.com" target="_blank" rel="noopener" class="hover:underline">Instagram</a></li>
+          <li><a href="https://tiktok.com" target="_blank" rel="noopener" class="hover:underline">TikTok</a></li>
         </ul>
       </nav>
 
-    </div>
-  </div>
+      <nav class="col-span-3 md:order-1" aria-label="Information">
+        <p class="text-meta uppercase tracking-label">Information</p>
+        <ul class="mt-3 space-y-2">
+          <li><a href="/pages/about" class="hover:underline">About</a></li>
+          <li><a href="/pages/contact" class="hover:underline">Contact</a></li>
+          <li><a href="/pages/faqs" class="hover:underline">Size Guide</a></li>
+          <li><a href="/pages/shipping-and-postage" class="hover:underline">Shipping &amp; Returns</a></li>
+        </ul>
+      </nav>
 
-  {%- comment -%} Oversized wordmark — the one architectural type event (no copyright) {%- endcomment -%}
-  <div class="footer-wordmark mt-10 px-4" aria-hidden="true">
-    <span class="footer-wordmark__text font-medium uppercase tracking-[0.01em] leading-[0.82] text-ink">Paul &amp; Friends</span>
+      <nav class="col-span-3 md:order-2" aria-label="Legal">
+        <p class="text-meta uppercase tracking-label">Legal</p>
+        <ul class="mt-3 space-y-2">
+          <li><a href="{{ shop.privacy_policy.url | default: '/pages/privacy-policy' }}" class="hover:underline">Privacy Policy</a></li>
+          <li><a href="{{ shop.terms_of_service.url | default: '/pages/terms' }}" class="hover:underline">Terms &amp; Conditions</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    {%- comment -%} Brand name is hardcoded — shop.name is the store handle ("paulandfriends"), as in the header. {%- endcomment -%}
+    <p class="mt-12 text-label text-muted">&copy; {{ 'now' | date: '%Y' }} Paul &amp; Friends. All rights reserved.</p>
   </div>
 </footer>
 

@@ -46,8 +46,6 @@
   --text-display: 2rem;                /* 32 */
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.01em;
-  --text-wordmark-lg: 2.25rem;         /* 36 — mobile footer wordmark */
-  --text-wordmark-lg--line-height: 1;
   --text-hero: 2.5rem;                 /* 40 — hero titles (Regular 40) */
   --text-hero--line-height: 1.1;
   --text-hero--letter-spacing: -0.02em;
@@ -73,6 +71,14 @@
   --spacing-container: 1rem;
   --aspect-product: 0.8;        /* 4:5 product card */
 
+  /* Layout grid (Figma, canonical): 6 cols · 8px gutter · 8px margin (mobile)
+     → 12 cols · 16px gutter · 16px margin (md+). Margins live in `container`;
+     columns + gutters in `grid-page`. Columns are LAW — blocks start/end on a
+     column line. Vertical rhythm is the 8/4px spacing scale, NOT baseline-snapping.
+     Documented exception: the product grid uses a 4px gutter (gap-x-1) by design. */
+  --grid-gutter: 0.5rem;        /* 8px  — mobile column gutter */
+  --grid-gutter-md: 1rem;       /* 16px — md+ column gutter */
+
   --z-1: 1;
   --z-2: 2;
   --z-header: 100;
@@ -91,6 +97,20 @@
 
   @media (min-width: 48rem) {
     padding-inline: var(--spacing-container);
+  }
+}
+
+/* The page column grid. Pair with `container` (which supplies the margins) and
+   place children with col-span-* / col-start-*. Only column-gap is set — vertical
+   spacing stays on the 8/4px scale, so rows are never forced onto a baseline. */
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter-md);
   }
 }
 

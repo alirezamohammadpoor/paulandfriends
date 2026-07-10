@@ -1,29 +1,16 @@
-.footer {
-  @apply pb-0;
+/* Footer newsletter — bare field with a visible ink rule and an arrow submit
+   (Figma footer/desktop 46:68 · footer/mobile 46:100). The shared snippet ships a
+   grey resting rule and a text "Subscribe"; the footer overrides both. */
+/* Must sit in `utilities`: the snippet's resting rule is `!border-line`, and for
+   !important declarations the cascade inverts layer order — an unlayered
+   !important would LOSE to Tailwind's layered one. Same layer, higher specificity. */
+@layer utilities {
+  .footer .newsletter-form input {
+    border-bottom-color: var(--color-ink) !important;
+  }
 }
 
-.footer-menu a[aria-current="page"] {
-  @apply underline;
-}
-
-/* Oversized wordmark — spans the footer width, paired with microtype only */
-.footer-wordmark {
-  overflow: hidden;
-}
-
-.footer-wordmark__text {
-  display: block;
-  width: 100%;
-  text-align: center;
-  white-space: nowrap;
-  /* 40px at 375 → ~176px at 1440; wider/bolder oversized wordmark */
-  font-size: clamp(2.5rem, 12vw, 11rem);
-}
-
-/* Footer newsletter — bare field: no resting border, no Subscribe button (Enter submits) */
-.footer .newsletter-form input {
-  border-bottom-color: transparent !important;
-}
 .footer .newsletter-form button[type="submit"] {
-  display: none;
+  text-decoration: none;
+  font-size: var(--text-md);
 }
