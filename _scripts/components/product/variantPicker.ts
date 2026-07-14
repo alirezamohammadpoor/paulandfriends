@@ -75,14 +75,19 @@ export default class VariantPicker extends BaseComponent {
     this.settings.onVariantChange?.(e)
   }
 
-  onVariantPickerOptionChange() {   
+  // Current selection across all options → the matching variant (undefined until every option
+  // is set). Exposed so the form can read the initial state on load, not just on change.
+  getCurrentSelection(): VariantChangeEvent {
     const selectedOptions = this.pickerOptions.map(pO => pO.selectedOption).filter(Boolean)
 
-    // Find the variant that matches the selected options
     const variant = this.product.variants.find(variant => {
       return variant.options.every((value, index) => value === selectedOptions[index]?.value)
     })
 
-    this.onVariantChange({ variant, selectedOptions })
+    return { variant, selectedOptions }
+  }
+
+  onVariantPickerOptionChange() {
+    this.onVariantChange(this.getCurrentSelection())
   }
 }

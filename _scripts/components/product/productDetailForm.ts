@@ -98,6 +98,13 @@ export default class ProductDetailForm extends BaseComponent {
       onVariantChange: this.onVariantChange.bind(this)
     })
 
+    // No size is pre-selected in the redesign, and the form fires no change event on load —
+    // so reflect the pending selection on the button + master select now. Price is left as the
+    // server-rendered value (unchanged across sizes) rather than blanked.
+    const initial = this.variantPicker.getCurrentSelection()
+    this.masterSelect.value = initial.variant?.id.toString() || ''
+    this.atcButton.update(initial.variant, initial.selectedOptions.length === this.product.options_with_values.length)
+
     const infoModalEl = this.qs(selectors.infoModal) as HTMLElement | null
     this.infoModal = infoModalEl ? new ProductInfoModal(infoModalEl) : null
 
@@ -160,17 +167,19 @@ export default class ProductDetailForm extends BaseComponent {
   }
 
   onVariantChange(e: VariantChangeEvent) {
-    const { variant } = e
+    const { variant, selectedOptions } = e
+    const complete = selectedOptions.length === this.product.options_with_values.length
 
     this.masterSelect.value = variant?.id.toString() || ''
 
     this.updateHistoryState(variant)
-    this.atcButton.update(variant)
-    this.price.update(variant)
+    this.atcButton.update(variant, complete)
+    // Keep the last real price when the selection is incomplete rather than blanking it.
+    if (variant) this.price.update(variant)
 
     if (variant) {
       this.a11yStatus.text = `Variant changed to ${variant.title}`
-    }    
+    }
 
     this.settings.onVariantChange?.(e)
   }

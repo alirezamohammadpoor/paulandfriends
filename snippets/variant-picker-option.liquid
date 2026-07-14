@@ -65,8 +65,11 @@
         {%- for value in option.values -%}
           {%- assign input_id = option_parent_id | append: forloop.index0 -%}
           <div class="vp-input">
+            {%- comment -%} No size pre-selected on load (redesign) — the shopper must choose one, and
+                ATC reads "Select size" until they do. The single default-variant option stays checked
+                so option-less products still add straight away. {%- endcomment -%}
             <input type="radio" id="{{ input_id }}" name="{{ option.name | escape }}" value="{{ value | escape }}" class="sr-only"
-              {% if value.selected %}checked{% endif %}{% unless value.available %} disabled aria-disabled="true"{% endunless %}>
+              {% if product.has_only_default_variant and value.selected %}checked{% endif %}{% unless value.available %} disabled aria-disabled="true"{% endunless %}>
             <label for="{{ input_id }}" class="vp-chip">
               <span>{{ value }}</span>
             </label>

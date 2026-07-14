@@ -1,6 +1,7 @@
 import type { LiteVariant } from '@/types/shopify'
 import BaseComponent from '@/components/base'
 import { getAppString } from '@/core/utils/string'
+import { prefersReducedMotion } from '@/core/utils/a11y'
 
 const selectors = {
   label: '[data-label]',
@@ -16,12 +17,14 @@ export default class ATCButton extends BaseComponent {
   label: HTMLElement
   errorEl: HTMLElement | null
   successTimeoutId: ReturnType<typeof setTimeout> | null
+  morphTimeoutId: ReturnType<typeof setTimeout> | null
 
   constructor(el: HTMLButtonElement) {
     super(el)
 
     this.tempText = null
     this.successTimeoutId = null
+    this.morphTimeoutId = null
 
     this.label = this.qs(selectors.label) as HTMLElement
     this.errorEl = this.el.closest('form')?.querySelector(selectors.atcError) ?? null
@@ -33,6 +36,7 @@ export default class ATCButton extends BaseComponent {
 
   destroy() {
     window.clearTimeout(this.successTimeoutId)
+    window.clearTimeout(this.morphTimeoutId)
 
     super.destroy()
   }
@@ -43,44 +47,59 @@ export default class ATCButton extends BaseComponent {
    *
    * @param variant - LiteVariant object
    */
-  update(variant: LiteVariant) {
+  update(variant: LiteVariant, complete = true) {
     let isDisabled = true
-    let labelText = getAppString('unavailable', 'Unavailable')
+    let labelText: string
 
     if (variant) {
-      if (variant.available) {
-        isDisabled = false
-        labelText = 'Add to bag'
-      }
-      else {
-        isDisabled = true
-        labelText = 'Sold out — choose another size'
-      }
+      isDisabled = !variant.available
+      labelText = variant.available ? 'Add to bag' : 'Sold out — choose another size'
+    }
+    else if (!complete) {
+      // Selection incomplete (e.g. size not chosen yet) — hold ATC behind an explicit choice.
+      labelText = 'Select size'
+    }
+    else {
+      // Every option chosen but no such variant exists.
+      labelText = getAppString('unavailable', 'Unavailable')
     }
 
-    // Update the button state
     this.el.disabled = isDisabled
     this.label.textContent = labelText
   }
 
+  // Morph the label to `text` — blur-fade out, swap, fade back in (Emil: mask the swap with blur).
+  // Instant under reduced motion.
+  setLabel(text: string) {
+    if (prefersReducedMotion()) {
+      this.label.textContent = text
+      return
+    }
+    window.clearTimeout(this.morphTimeoutId)
+    this.el.setAttribute('data-morphing', 'true')
+    this.morphTimeoutId = setTimeout(() => {
+      this.label.textContent = text
+      this.el.setAttribute('data-morphing', 'false')
+    }, 140) // matches the blur-fade-out duration in _product.css
+  }
+
   onAddStart() {
     this.errorEl?.setAttribute('hidden', '')
-    this.tempText = this.label.innerText // Save a copy of the original text
-    this.label.innerText = getAppString('adding', 'Adding...') // Run the "adding" animation
+    this.tempText = this.label.textContent // save the original label
+    this.setLabel(getAppString('adding', 'Adding...'))
   }
 
   onAddSuccess() {
-    this.label.innerText = getAppString('added', 'Added!')
+    this.setLabel(getAppString('added', 'Added!'))
 
     this.successTimeoutId = setTimeout(() => {
-      // Reset the button text
-      this.label.innerText = this.tempText
+      this.setLabel(this.tempText)
       this.tempText = null
     }, 1000)
   }
 
-  onAddFail() {
-    this.label.innerText = this.tempText
+  onAddFail(_error?: Error) {
+    this.setLabel(this.tempText)
     this.errorEl?.removeAttribute('hidden') // Figma 364:56 - error line replaces the stock note
   }
 }

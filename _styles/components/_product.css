@@ -106,15 +106,56 @@
 .pdp-acc[open] .pdp-acc__mark::after {
   content: '−';
 }
-/* Reveal the opened content (fade + settle down). Shared @keyframes accordion-in lives in
-   app.css. Covers PDP accordions AND the mobile-menu nav — both use .pdp-acc. */
-.pdp-acc[open] > summary ~ * {
-  animation: accordion-in var(--dur-accordion) var(--ease-out-power4);
+/* Open + close animate the content — height and fade — via ::details-content. interpolate-size
+   (scoped to .pdp-acc, inherited by the pseudo) lets block-size:auto transition; content-visibility
+   with allow-discrete keeps the content present through the close so it can animate out. Browsers
+   without ::details-content simply snap — graceful. An accordion is the one place Emil sanctions
+   animating size. Covers the PDP accordions AND the mobile-menu nav — both use .pdp-acc. */
+.pdp-acc {
+  interpolate-size: allow-keywords;
+}
+.pdp-acc::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    block-size var(--dur-accordion) var(--ease-out-power4),
+    opacity var(--dur-accordion) var(--ease-out-power4),
+    content-visibility var(--dur-accordion) allow-discrete;
+}
+.pdp-acc[open]::details-content {
+  block-size: auto;
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pdp-acc[open] > summary ~ * {
-    animation: none;
+  .pdp-acc::details-content {
+    transition: none;
   }
+}
+
+/* ATC disabled = solid grey "Select size" until a size is chosen (not a faded ink). The button's
+   transition-colors animates the grey → ink swap the moment a size resolves.
+   In @layer utilities so it beats the `bg-ink`/`border-ink` utilities on the button — component
+   CSS sits in an earlier layer and would otherwise lose regardless of specificity. */
+@layer utilities {
+  .atc-button:disabled {
+    background-color: var(--color-disabled);
+    border-color: var(--color-disabled);
+    color: var(--color-ground);
+    cursor: not-allowed;
+  }
+}
+
+/* Add-to-bag feedback — the label morphs between states (Add to bag → Adding… → Added!) with a
+   quick blur-fade instead of a hard text swap (Emil: mask a crossfade with blur). atcButton.ts
+   toggles data-morphing around the text change. */
+.atc-button [data-label] {
+  display: inline-block;
+  transition: opacity 140ms ease, filter 140ms ease;
+}
+.atc-button[data-morphing="true"] [data-label] {
+  opacity: 0;
+  filter: blur(3px);
 }
 
 /* ATC failed state — error line replaces the stock note (Figma 364:82) */
