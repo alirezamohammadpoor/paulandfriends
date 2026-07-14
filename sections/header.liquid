@@ -1,4 +1,4 @@
-<header class="header" data-section-id="{{ section.id }}" data-section-type="header" role="banner" data-search-open="false">
+<header class="header" data-section-id="{{ section.id }}" data-section-type="header" role="banner" data-search-open="false" data-scrolled="false">
   <div class="container h-full">
     {%- liquid
       assign nav = section.settings.primary_menu
@@ -13,7 +13,7 @@
 
       {%- comment -%} Left — hamburger (mobile) · wordmark · nav (desktop, left-grouped — Figma 19:5) {%- endcomment -%}
       <div class="flex items-center gap-8 xl:gap-10">
-        <button class="header-burger lg:hidden text-label uppercase tracking-label text-ink hover:underline" data-mobile-menu-toggle aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
+        <button class="header-burger lg:hidden text-ink" data-mobile-menu-toggle aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">{% render 'icon-menu' %}</button>
         {%- comment -%} Desktop wordmark moved to centre (mirrors mobile) — nav now sits hard-left {%- endcomment -%}
 
         <nav class="header-nav hidden lg:flex items-stretch gap-6 xl:gap-8 h-full" aria-label="Main">
@@ -118,16 +118,27 @@
       </div>
 
       {%- comment -%} Wordmark — centred on all breakpoints (Figma 19:5) {%- endcomment -%}
-      <a href="{{ routes.root_url }}" class="absolute left-1/2 -translate-x-1/2 text-wordmark uppercase tracking-wordmark font-medium text-ink" title="{{ shop.name }}">Paul &amp; Friends</a>
+      {%- comment -%} Both marks stack in a single grid cell, so the scroll collapse never reflows
+          the centred wordmark. They fade in sequence, not together — see _header.css.
+          Brand name is hardcoded: shop.name is the store handle ("paulandfriends"). {%- endcomment -%}
+      <a href="{{ routes.root_url }}" class="header-wordmark absolute left-1/2 -translate-x-1/2 text-wordmark uppercase tracking-wordmark font-medium text-ink" title="Paul &amp; Friends">
+        <span class="header-wordmark__full">Paul &amp; Friends</span>
+        <span class="header-wordmark__short" aria-hidden="true">P&amp;F</span>
+      </a>
 
       {%- comment -%} Right — utility (Figma 19:5: Search · (SE) SEK · Account · Cart) {%- endcomment -%}
       <div class="header-utility flex items-center gap-5">
         {% render 'search-overlay', popular_menu: popular_menu %}
-        <button type="button" class="lg:hidden text-label uppercase tracking-label text-ink hover:underline" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">Search</button>
+        <button type="button" class="lg:hidden text-ink" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">{% render 'icon-search' %}</button>
         <span class="hidden xl:inline text-label uppercase tracking-label text-ink">(SE) SEK</span>
         <a href="{{ routes.account_url }}" class="hidden lg:inline text-label uppercase tracking-label text-ink hover:underline">Account</a>
-        <button class="text-label uppercase tracking-label text-ink hover:underline" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
-          <span data-component="header-cart-control">Bag&nbsp;(<span data-count>{{ cart.item_count }}</span>)</span>
+        {%- comment -%} Icon + bare count on mobile, "Bag (N)" from lg. A single [data-count] serves
+            both — headerCartControl queries one node and animates it on cart update. {%- endcomment -%}
+        <button class="text-label uppercase tracking-label text-ink lg:hover:underline" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
+          <span data-component="header-cart-control" class="inline-flex items-center">
+            <span class="lg:hidden mr-1">{% render 'icon-bag' %}</span>
+            <span class="hidden lg:inline">Bag&nbsp;(</span><span data-count>{{ cart.item_count }}</span><span class="hidden lg:inline">)</span>
+          </span>
         </button>
       </div>
     </div>
@@ -141,8 +152,22 @@
     var header = document.querySelector('header.header');
     if (!header) return;
     var raf;
+
+    // Wordmark collapses to the P&F monogram once scrolled. Hysteresis (collapse past 64,
+    // expand back under 32) stops it flickering when the scroll rests on a single threshold.
+    // This lives alongside the --header-bottom sync so the header keeps ONE scroll listener,
+    // and so the collapsed state is correct before the JS bundle hydrates (no flash on reload).
+    var COLLAPSE = 64, EXPAND = 32, collapsed = false;
+
     function sync() {
       document.documentElement.style.setProperty('--header-bottom', Math.max(0, header.getBoundingClientRect().bottom) + 'px');
+
+      var y = window.scrollY;
+      var next = collapsed ? y > EXPAND : y > COLLAPSE;
+      if (next !== collapsed) {
+        collapsed = next;
+        header.setAttribute('data-scrolled', next ? 'true' : 'false');
+      }
     }
     function onScroll() { if (raf) return; raf = requestAnimationFrame(function () { raf = null; sync(); }); }
     sync();

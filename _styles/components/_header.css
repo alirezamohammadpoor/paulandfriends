@@ -45,3 +45,59 @@ header.header .container {
   display: inline-block;
   transform-origin: center;
 }
+
+/* ── Wordmark ─────────────────────────────────────────────────────────────
+   "Paul & Friends" collapses to the "P&F" monogram once the page scrolls
+   (header[data-scrolled]). Both marks share one grid cell, so the swap never
+   reflows the centred wordmark and nothing below it shifts.
+
+   The two marks are different widths, so a plain crossfade shows them overlap
+   as garbled type ("PAUL & P&F IENDS"). Emil's fix for an imperfect crossfade:
+   mask it with blur. Each mark fades AND blurs — the hidden one sits at 4px
+   blur, and the pair meet mid-transition already softened, so the eye reads one
+   mark dissolving into the other rather than two strings colliding.
+
+   A brand flourish seen occasionally (not a high-frequency control), so it runs
+   slow and elegant — 360ms, `ease` (not the punchy ease-out) — the Sonner note:
+   slightly slower + `ease` reads as considered. Transitions, so scrolling back
+   up mid-collapse retargets smoothly instead of restarting. */
+.header-wordmark {
+  display: grid;
+  place-items: center;
+}
+
+.header-wordmark > span {
+  grid-area: 1 / 1;
+  transition: opacity 360ms ease, filter 360ms ease;
+  will-change: opacity, filter;
+}
+
+.header-wordmark__full {
+  opacity: 1;
+  filter: blur(0);
+}
+
+.header-wordmark__short {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.header[data-scrolled="true"] .header-wordmark__full {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.header[data-scrolled="true"] .header-wordmark__short {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* Reduced motion — keep the opacity crossfade (it aids comprehension) but drop
+   the blur, and snap quickly rather than lingering. */
+@media (prefers-reduced-motion: reduce) {
+  .header-wordmark > span {
+    transition: opacity 120ms ease;
+    filter: none !important;
+    will-change: auto;
+  }
+}
