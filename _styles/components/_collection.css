@@ -148,8 +148,12 @@
   display: none;
 }
 
-/* Lift the bar above the page header while the drawer is open */
-.collection-filterbar:has(.collection-filter[open]) {
+/* Lift the bar's stacking context above the header for the whole drawer lifecycle — open AND
+   the ~450ms slide-out. The drawer + backdrop are position:fixed but stack inside this bar
+   (it's `relative z-2`), so releasing the lift the instant [open] clears drops the still-
+   animating close behind the header — that's the leak. JS (collection.ts) holds
+   data-drawer-active true through the close, then clears it once the animation finishes. */
+.collection-filterbar[data-drawer-active="true"] {
   z-index: var(--z-drawer);
 }
 

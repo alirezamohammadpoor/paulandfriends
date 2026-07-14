@@ -21,6 +21,8 @@ export default class CollectionSection extends ResultsSection {
   filterAbort: AbortController | null
   filterToggleEl: HTMLDetailsElement | null | undefined
   onFilterToggle: (() => void) | undefined
+  filterbarEl: HTMLElement | null | undefined
+  filterCloseTimer: number
 
   constructor(container: HTMLElement) {
     super(container)
@@ -46,13 +48,27 @@ export default class CollectionSection extends ResultsSection {
     // in-flow accordion that pushes the grid down (Figma ref) instead of an absolute overlay.
     // Native <details> hide no longer applies once moved, so we mirror open state to data-open.
     this.filterToggleEl = filter
+    this.filterbarEl = this.qs('.collection-filterbar') as HTMLElement | undefined
+    this.filterCloseTimer = 0
     const filterPanel = this.qs('.collection-panel--filter') as HTMLElement | undefined
     const barContainer = this.qs('.collection-filterbar .container') as HTMLElement | undefined
     if (filter && filterPanel && barContainer) {
       const chips = this.qs('[data-filter-chips]')
       if (chips && chips.parentElement === barContainer) barContainer.insertBefore(filterPanel, chips)
       else barContainer.appendChild(filterPanel)
-      this.onFilterToggle = () => filterPanel.setAttribute('data-open', filter.open ? 'true' : 'false')
+      this.onFilterToggle = () => {
+        const open = filter.open
+        filterPanel.setAttribute('data-open', open ? 'true' : 'false')
+        // Hold the bar's stacking lift above the header for the WHOLE drawer lifecycle. The drawer
+        // + backdrop are position:fixed but stack inside the bar (`relative z-2`), so releasing the
+        // lift the instant [open] clears would drop the still-animating 450ms close behind the
+        // header — the leak. Set it on open; on close keep it until the slide-out finishes.
+        if (this.filterbarEl) {
+          window.clearTimeout(this.filterCloseTimer)
+          if (open) this.filterbarEl.setAttribute('data-drawer-active', 'true')
+          else this.filterCloseTimer = window.setTimeout(() => this.filterbarEl?.setAttribute('data-drawer-active', 'false'), 460)
+        }
+      }
       filter.addEventListener('toggle', this.onFilterToggle)
       this.onFilterToggle()
     }
@@ -191,6 +207,7 @@ export default class CollectionSection extends ResultsSection {
     this.container.removeEventListener('submit', this.onFilterSubmit)
     this.container.removeEventListener('click', this.onContainerClick)
     this.filterAbort?.abort()
+    window.clearTimeout(this.filterCloseTimer)
     this.filterCount?.destroy()
     super.onUnload(e)
   }
