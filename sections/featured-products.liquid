@@ -18,7 +18,10 @@
       </div>
     {%- endif -%}
 
-    <div class="grid grid-cols-2 gap-x-1 gap-y-4 md:grid-cols-4">
+    {%- comment -%} md:gap-y-10 reserves room for the product-card hover sizes-panel (absolute,
+        ~30px below the card) so it doesn't spill onto the row beneath — matches the lookbook grid.
+        Mobile keeps gap-y-4: the panel is hidden below md. {%- endcomment -%}
+    <div class="grid grid-cols-2 gap-x-1 gap-y-4 md:grid-cols-4 md:gap-y-10">
       {%- for product in product_source limit: count -%}
         {% render 'product-card', product: product %}
       {%- else -%}
