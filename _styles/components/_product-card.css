@@ -15,8 +15,11 @@
   }
 }
 
-/* Secondary image revealed on hover/focus */
+/* Secondary image revealed on hover/focus. Its own background matches the card
+   frame so transparent-PNG packshots fall back to the grey placeholder instead of
+   letting the primary image show through the cut-out. */
 .product-card__img--secondary {
+  background-color: var(--color-placeholder);
   opacity: 0;
   transition: opacity 0.4s ease-out;
 
