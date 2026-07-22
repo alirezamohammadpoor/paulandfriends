@@ -16,19 +16,24 @@ export default class ProductCard extends BaseComponent {
   #onReveal: () => void
 
   constructor(el: HTMLElement) {
-    super(el)
+    // The second image is deferred (data-src) and hidden until .is-ready. Preload it as the
+    // card scrolls near the viewport (rootMargin) so the hover crossfade is instant — never
+    // on touch devices (the matchMedia gate below), so mobile doesn't pay the bandwidth for
+    // a hover it can't perform. pointerenter/focusin stay as immediate fallbacks in case the
+    // cursor beats the observer.
+    super(el, { watchIntersection: true, intersectionOptions: { rootMargin: '200px' } })
 
     this.#secondaryImg = this.qs(selectors.secondary) as HTMLImageElement | null
     this.#onReveal = this.#loadSecondary.bind(this)
 
     if (this.#secondaryImg) {
-      // The second image is deferred (data-src) and hidden until .is-ready, so the CSS opacity
-      // crossfade has nothing to show until it loads. Load it the first time a desktop user
-      // points at (or keyboard-focuses) the card — never on the initial grid render, and never
-      // on touch, so mobile doesn't pay the bandwidth for a hover it can't perform.
       this.el.addEventListener('pointerenter', this.#onReveal)
       this.el.addEventListener('focusin', this.#onReveal)
     }
+  }
+
+  onIntersection(entries: IntersectionObserverEntry[]) {
+    if (entries.some(e => e.isIntersecting)) this.#loadSecondary()
   }
 
   #loadSecondary() {
