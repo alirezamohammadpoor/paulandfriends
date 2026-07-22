@@ -15,6 +15,13 @@ export default class ProductInfoModal extends BaseComponent {
   constructor(el: HTMLElement) {
     super(el)
 
+    // Hoist out of the Taxi view: during page transitions the view animates opacity,
+    // which creates a stacking context that traps this fixed drawer BELOW the sticky
+    // header (z-200 inside the view loses to the header's root-level z-100). On <body>
+    // no ancestor context can capture it. destroy() removes the node again — the Taxi
+    // teardown only removes the old view, which no longer contains us.
+    document.body.appendChild(this.el)
+
     this.backdrop = this.qs('[data-modal-backdrop]')
     this.panel = this.qs('[data-modal-panel]')
     this.tabs = this.qsa('[data-info-tab]') as HTMLElement[]
@@ -30,6 +37,9 @@ export default class ProductInfoModal extends BaseComponent {
   destroy() {
     this.el.removeEventListener('click', this.#onClickBound)
     document.removeEventListener('keydown', this.#onKeydownBound)
+    // We were hoisted to <body> in the constructor — the Taxi view teardown won't
+    // remove us, so we must leave the DOM ourselves or drawers pile up per navigation.
+    this.el.remove()
     super.destroy()
   }
 
@@ -74,7 +84,7 @@ export default class ProductInfoModal extends BaseComponent {
       t.setAttribute('aria-selected', isActive ? 'true' : 'false')
       t.setAttribute('tabindex', isActive ? '0' : '-1')
       t.classList.toggle('font-medium', isActive)
-      t.classList.toggle('text-fg', isActive)
+      t.classList.toggle('text-ink', isActive)
       t.classList.toggle('font-normal', !isActive)
       t.classList.toggle('text-muted', !isActive)
     }

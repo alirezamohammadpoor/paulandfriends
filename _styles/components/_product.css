@@ -28,7 +28,7 @@
 
 /* Gallery thumbnail rail — desktop only, vertical sticky rail left of the stacked images; mobile uses the 1/N counter */
 .pdg-thumbs {
-  @apply hidden lg:flex lg:flex-col lg:gap-2 lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_1rem)] lg:self-start lg:shrink-0;
+  @apply hidden lg:flex lg:flex-col lg:gap-2 lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_0.5rem)] lg:self-start lg:shrink-0;
 }
 .pdg-thumb {
   @apply block aspect-[4/5] bg-placeholder cursor-pointer overflow-hidden p-0 border-0;
@@ -48,13 +48,13 @@
 /* Variant chips (size / non-swatch options) — Figma 68:4 / 67:8.
    Borderless: selection is shown by an ink underline, not a fill/border. */
 .vp-chip {
-  /* h-8 chip, 11 Medium label; dimensions unchanged */
-  @apply inline-flex items-center justify-center min-w-8 h-8 px-2.5 text-meta font-medium tracking-4 leading-none text-ink cursor-pointer transition-colors;
+  /* Uniform width + left-aligned label so wrapped rows form columns — hug-width chips
+     drift out of register once half sizes ("40½") widen some chips. min-w (not w) keeps
+     rare long values ("One size") intact; flush-left comes free, no negative-margin hack. */
+  @apply inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label leading-none text-ink cursor-pointer transition-colors;
 }
-/* Size chips: hug + wrap. Negative left margin cancels the first chip's px so the row
-   sits flush-left under the SIZE label (chips are borderless, so the offset is invisible). */
 .vp-grid {
-  @apply flex flex-wrap gap-2 -ml-2.5;
+  @apply flex flex-wrap gap-2;
 }
 .vp-input input:not(:disabled):not(:checked) + .vp-chip:hover {
   @apply underline decoration-1 underline-offset-4 decoration-line;
@@ -90,7 +90,8 @@
   @apply border-line;
 }
 
-/* PDP accordions — Figma 68:27 */
+/* Accordion primitives (.pdp-acc) — now used ONLY by the mobile-menu nav; the PDP's
+   accordions were replaced by info links + the product-info drawer (Figma 710:843). */
 .pdp-acc summary {
   list-style: none;
 }
@@ -110,7 +111,7 @@
    (scoped to .pdp-acc, inherited by the pseudo) lets block-size:auto transition; content-visibility
    with allow-discrete keeps the content present through the close so it can animate out. Browsers
    without ::details-content simply snap — graceful. An accordion is the one place Emil sanctions
-   animating size. Covers the PDP accordions AND the mobile-menu nav — both use .pdp-acc. */
+   animating size. */
 .pdp-acc {
   interpolate-size: allow-keywords;
 }
@@ -184,7 +185,7 @@
   @apply flex items-baseline gap-5 lg:gap-6;
 }
 .cross-sell__tab {
-  @apply bg-transparent text-meta lg:text-label font-medium uppercase tracking-label text-ink pb-1 border-0 border-b border-transparent cursor-pointer transition-colors;
+  @apply bg-transparent text-meta lg:text-label font-medium text-ink pb-1 border-0 border-b border-transparent cursor-pointer transition-colors;
 }
 .cross-sell__tab.is-active {
   @apply text-ink border-ink;

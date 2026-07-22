@@ -27,7 +27,7 @@
 
     {%- if slides_count > 1 -%}
       {%- comment -%}TOKEN-GAP: gallery counter is 9px mobile in Figma (40:214); 10px desktop = text-eyebrow.{%- endcomment -%}
-      <div class="absolute left-3 bottom-2 lg:left-4 lg:bottom-3 z-1 text-[9px] lg:text-eyebrow font-medium tracking-6 leading-none text-ink select-none lg:hidden" data-pagination>1 / {{ slides_count }}</div>
+      <div class="absolute left-3 bottom-2 lg:left-4 lg:bottom-3 z-1 text-[9px] lg:text-eyebrow font-medium leading-none text-ink select-none lg:hidden" data-pagination>1 / {{ slides_count }}</div>
     {%- endif -%}
   </div>
 </div>

@@ -1,0 +1,68 @@
+{% doc %}
+  Product info drawer — PDP minimal redesign (Figma 710:940, topic list per the
+  Literary Sport reference). Flat right drawer: 440px, hairline left edge, NO scrim.
+  ALL topics stack at the top as a vertical tab list — active in ink, rest muted —
+  so the shopper can move between subjects without closing; × closes. ProductInfoModal
+  drives the switching (data-info-tab / data-info-panel share ids with the rail's
+  data-info-trigger links).
+  @param {string} detail_items - <li> rows for the Product information dash-list
+  @param {object} care - materials & care metafield (optional)
+{% enddoc %}
+{%- liquid
+  assign default_tab = 'delivery'
+  if detail_items != blank
+    assign default_tab = 'information'
+  endif
+-%}
+<div
+  data-component="product-info-modal"
+  class="fixed inset-0 z-[var(--z-drawer)] pointer-events-none"
+  aria-hidden="true"
+  role="dialog"
+  aria-label="Product information"
+>
+  {%- comment -%} Invisible click-catcher — closes on outside click without dimming the page {%- endcomment -%}
+  <div data-modal-backdrop class="absolute inset-0 opacity-0"></div>
+
+  <div data-modal-panel class="absolute right-0 top-0 h-full w-full max-w-[440px] bg-ground border-l border-line translate-x-full transition-transform duration-300 ease-[var(--ease-out-power4)] motion-reduce:transition-none overflow-y-auto">
+    <div class="p-6">
+
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-2" role="tablist" aria-orientation="vertical" aria-label="Product information topics">
+          {%- if detail_items != blank -%}
+            <button type="button" role="tab" data-info-tab="information" aria-selected="{% if default_tab == 'information' %}true{% else %}false{% endif %}" tabindex="{% if default_tab == 'information' %}0{% else %}-1{% endif %}" class="block text-left text-ui transition-colors hover:text-ink {% if default_tab == 'information' %}font-medium text-ink{% else %}font-normal text-muted{% endif %}">Product information</button>
+          {%- endif -%}
+          {%- if care != blank -%}
+            <button type="button" role="tab" data-info-tab="details" aria-selected="false" tabindex="-1" class="block text-left text-ui transition-colors hover:text-ink font-normal text-muted">Details</button>
+          {%- endif -%}
+          <button type="button" role="tab" data-info-tab="delivery" aria-selected="{% if default_tab == 'delivery' %}true{% else %}false{% endif %}" tabindex="{% if default_tab == 'delivery' %}0{% else %}-1{% endif %}" class="block text-left text-ui transition-colors hover:text-ink {% if default_tab == 'delivery' %}font-medium text-ink{% else %}font-normal text-muted{% endif %}">Delivery &amp; returns</button>
+          <button type="button" role="tab" data-info-tab="help" aria-selected="false" tabindex="-1" class="block text-left text-ui transition-colors hover:text-ink font-normal text-muted">Need help?</button>
+        </div>
+        <button type="button" data-modal-close class="text-icon leading-none text-ink hover:text-muted transition-colors" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="mt-10">
+        {%- if detail_items != blank -%}
+          <div data-info-panel="information"{% unless default_tab == 'information' %} class="hidden"{% endunless %}>
+            <ul class="pdp-dashlist">{{ detail_items }}</ul>
+          </div>
+        {%- endif -%}
+
+        {%- if care != blank -%}
+          <div data-info-panel="details" class="hidden">
+            <div class="text-ui leading-[1.7] text-ink">{{ care }}</div>
+          </div>
+        {%- endif -%}
+
+        <div data-info-panel="delivery"{% unless default_tab == 'delivery' %} class="hidden"{% endunless %}>
+          <div class="text-ui leading-[1.7] text-ink">Complimentary tracked delivery within the EU, 1&ndash;2 days &middot; free over &euro;150. 14-day returns on every order.</div>
+        </div>
+
+        <div data-info-panel="help" class="hidden">
+          <div class="text-ui leading-[1.7] text-ink">Complimentary giftwrapping at checkout, and collection from the Stockholm flagship. Questions on fit, sizing or care &mdash; <a href="/pages/contact" class="underline hover:underline">contact customer care</a>.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

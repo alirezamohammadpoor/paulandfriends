@@ -51,12 +51,12 @@
 {%- else -%}
   <div class="variant-option" data-component="variant-picker-option" data-name="{{ option.name }}">
     <div class="mb-3">
-      <span class="text-eyebrow font-medium uppercase tracking-label text-ink">{{ option.name }}</span>
+      <span class="text-eyebrow font-medium text-ink">{{ option.name }}</span>
     </div>
     {%- if sold_out_layout -%}
       <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
         {%- for value in option.values -%}
-          <span class="text-ui tracking-2 text-muted line-through">{{ value }}</span>
+          <span class="text-ui tracking-label text-muted line-through">{{ value }}</span>
         {%- endfor -%}
       </div>
     {%- else -%}

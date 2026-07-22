@@ -5,7 +5,7 @@
   @param {object} product - required
 {% enddoc %}
 {%- comment -%}TOKEN-GAP: mobile breadcrumb is 9px in Figma (40:210) — below the type scale, matches product-card vendor scale.{%- endcomment -%}
-<nav class="flex flex-wrap items-baseline gap-x-1.5 text-[9px] md:text-meta font-medium uppercase tracking-6 text-ink" aria-label="Breadcrumb">
+<nav class="flex flex-wrap items-baseline gap-x-1.5 text-[9px] md:text-meta font-medium text-ink" aria-label="Breadcrumb">
   {%- assign brand_handle = product.vendor | handle -%}
   {%- assign brand_collection = collections[brand_handle] -%}
   <a href="{{ routes.all_products_collection_url }}" class="hover:underline">Menswear</a>
