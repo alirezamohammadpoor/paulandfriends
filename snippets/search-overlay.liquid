@@ -1,55 +1,79 @@
 {% doc %}
-  Predictive search — desktop only. The "Search" toggle expands an inline field in the header;
-  the results panel drops directly below it at the SAME width (var --search-w), so field and
-  dropdown line up. The centred wordmark fades while search is open to make room. Mobile uses
-  the plain Search link to the results page.
-  @param {object} [popular_menu] - linklist for POPULAR searches
-{% enddoc %}
-<div id="header-search" class="header-search relative hidden lg:flex items-center" data-component="search-overlay">
-  <button type="button" class="header-search__toggle text-label uppercase tracking-label text-ink hover:underline" data-search-toggle aria-controls="header-search-panel" aria-expanded="false">Search</button>
+  Predictive search — desktop only. The "Search" toggle (right utility) opens an input over the
+  LEFT side of the header, covering the nav links (they fade out); the panel drops full-bleed
+  below the header on the page grid — rail (cols 1–2) + product cards (cols 3–12).
+  Figma 611:488 (idle) / 621:505 (typed results). Mobile uses the search drawer.
 
-  <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form flex items-center gap-3" data-search-form>
+  Idle: RECENT searches (+ Clear) in the rail — POPULAR links as the no-history fallback —
+  and RECENTLY VIEWED as real PLP product cards (fetched via product-card-ajax).
+  Typed: SUGGESTIONS + BRANDS & CATEGORIES in the rail, PRODUCTS grid + "View all N results".
+  @param {object} [popular_menu] - linklist for the POPULAR fallback
+{% enddoc %}
+<div id="header-search" class="header-search hidden lg:block" data-component="search-overlay">
+  <button type="button" class="header-search__toggle text-label text-ink hover:underline" data-search-toggle aria-controls="header-search-panel" aria-expanded="false">Search</button>
+
+  {%- comment -%} Input — absolute over the header's left half (containing block = .header-bar).
+      Ends 5rem before centre so it never touches the centred wordmark. {%- endcomment -%}
+  <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form absolute inset-y-0 left-0 right-[calc(50%_+_5rem)] z-2 flex items-center gap-3 bg-ground" data-search-form>
+    <span class="shrink-0 text-ink" aria-hidden="true">{% render 'icon-search' %}</span>
     <label class="sr-only" for="header-search-input">Search</label>
     <input
       id="header-search-input"
       type="search"
       name="q"
-      placeholder="Search"
+      placeholder="Search products, brands…"
       autocomplete="off"
       autocorrect="off"
       spellcheck="false"
-      class="header-search__input flex-1 min-w-0 bg-transparent border-0 text-label text-ink placeholder:text-muted focus:outline-none appearance-none"
+      class="flex-1 min-w-0 bg-transparent border-0 text-ui text-ink placeholder:text-muted focus:outline-none appearance-none"
       data-search-input
     >
     <input type="hidden" name="type" value="product">
-    <button type="button" class="header-search__close shrink-0 text-icon leading-none text-muted hover:text-ink transition-colors" data-search-close aria-label="Close search">&times;</button>
+    <button type="button" class="shrink-0 text-icon leading-none text-ink hover:text-muted transition-colors" data-search-close aria-label="Close search">&times;</button>
   </form>
 
-  {%- comment -%} Panel — drops directly below the field, same width (--search-w), right-aligned to the × {%- endcomment -%}
-  <div id="header-search-panel" class="header-search__panel absolute right-0 top-[calc(100%_+_11px)] max-w-[calc(100vw_-_2rem)] z-2 bg-ground" data-search-panel aria-hidden="true">
-    <div class="px-5 py-6">
-      <div data-search-idle>
-        <div data-search-recent-wrap hidden>
-          <p class="text-meta uppercase tracking-label text-ink">Recent</p>
-          <div class="mt-3 space-y-0.5" data-search-recent></div>
-        </div>
-        <div data-search-popular-wrap class="[&:not(:first-child)]:mt-7">
-          <p class="text-meta uppercase tracking-label text-ink">Popular</p>
-          <div class="mt-3 space-y-0.5">
-            {%- if popular_menu.links.size > 0 -%}
-              {%- for link in popular_menu.links -%}
-                <a href="{{ link.url }}" class="block text-body-lg text-ink hover:underline py-0.5">{{ link.title }}</a>
-              {%- endfor -%}
-            {%- else -%}
-              <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:underline py-0.5">New arrivals</a>
-              <a href="/collections/knitwear" class="block text-body-lg text-ink hover:underline py-0.5">Knitwear</a>
-              <a href="/collections/outerwear" class="block text-body-lg text-ink hover:underline py-0.5">Outerwear</a>
-              <a href="/collections/footwear" class="block text-body-lg text-ink hover:underline py-0.5">Boots</a>
-            {%- endif -%}
+  {%- comment -%} Panel — full-bleed below the header, content on the 12-col page grid. {%- endcomment -%}
+  <div id="header-search-panel" class="header-search__panel fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-2 bg-ground border-b border-line" data-search-panel aria-hidden="true">
+    <div class="container">
+      <div class="grid-page py-8">
+
+        {%- comment -%} Rail — cols 1–2 {%- endcomment -%}
+        <div class="col-span-2">
+          <div data-search-rail-idle>
+            <div data-search-recent-wrap hidden>
+              <p class="text-meta text-muted">Recent</p>
+              <div class="mt-3 space-y-2" data-search-recent></div>
+              <button type="button" class="block text-meta text-muted hover:text-ink transition-colors mt-4" data-search-clear>Clear</button>
+            </div>
+            <div data-search-popular-wrap hidden>
+              <p class="text-meta text-muted">Popular</p>
+              <div class="mt-3 space-y-2">
+                {%- if popular_menu.links.size > 0 -%}
+                  {%- for link in popular_menu.links -%}
+                    <a href="{{ link.url }}" class="block text-body-lg text-ink hover:text-muted transition-colors">{{ link.title }}</a>
+                  {%- endfor -%}
+                {%- else -%}
+                  <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:text-muted transition-colors">New arrivals</a>
+                  <a href="/collections/knitwear" class="block text-body-lg text-ink hover:text-muted transition-colors">Knitwear</a>
+                  <a href="/collections/outerwear" class="block text-body-lg text-ink hover:text-muted transition-colors">Outerwear</a>
+                  <a href="/collections/footwear" class="block text-body-lg text-ink hover:text-muted transition-colors">Boots</a>
+                {%- endif -%}
+              </div>
+            </div>
           </div>
+          <div data-search-rail-results hidden></div>
         </div>
+
+        {%- comment -%} Main — cols 3–12 {%- endcomment -%}
+        <div class="col-span-10">
+          <div data-search-viewed hidden>
+            <p class="text-meta text-muted">Recently viewed</p>
+            <div class="grid grid-cols-5 gap-x-4 mt-4" data-search-viewed-grid></div>
+          </div>
+          <div data-search-main-results hidden></div>
+        </div>
+
       </div>
-      <div data-search-results hidden></div>
     </div>
   </div>
 </div>

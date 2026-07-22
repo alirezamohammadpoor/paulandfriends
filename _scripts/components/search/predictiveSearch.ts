@@ -29,6 +29,11 @@ export type SuggestCollection = {
   url: string
 }
 
+export type SuggestQuery = {
+  text: string
+  url: string
+}
+
 export function debounce<T extends (...args: never[]) => void>(fn: T, wait: number) {
   let t: ReturnType<typeof setTimeout>
   return (...args: Parameters<T>) => {
@@ -47,22 +52,23 @@ function money(price: string) {
   return `${n.toLocaleString('sv-SE', { maximumFractionDigits: 0 })}&nbsp;kr`
 }
 
-export async function fetchPredictive(q: string, signal: AbortSignal): Promise<{ products: SuggestProduct[]; collections: SuggestCollection[] }> {
+export async function fetchPredictive(q: string, signal: AbortSignal): Promise<{ products: SuggestProduct[]; collections: SuggestCollection[]; queries: SuggestQuery[] }> {
   const base = window.app?.routes?.predictive_search_url || '/search/suggest'
   const params = new URLSearchParams({
     q,
-    'resources[type]': 'product,collection',
+    'resources[type]': 'query,product,collection',
     'resources[limit]': '10',
     'resources[options][unavailable_products]': 'last'
   })
 
   const res = await fetch(`${base}.json?${params}`, { signal })
-  if (!res.ok) return { products: [], collections: [] }
+  if (!res.ok) return { products: [], collections: [], queries: [] }
 
   const data = await res.json()
   return {
     products: data?.resources?.results?.products || [],
-    collections: data?.resources?.results?.collections || []
+    collections: data?.resources?.results?.collections || [],
+    queries: data?.resources?.results?.queries || []
   }
 }
 
@@ -77,12 +83,12 @@ export async function fetchTotal(q: string, signal: AbortSignal): Promise<number
 type RenderOpts = { limit?: number; columns?: number; brandsFirst?: boolean }
 
 function sectionLabel(text: string, withSeparator: boolean): string {
-  return `<p class="text-meta uppercase tracking-label text-muted${withSeparator ? ' mt-7 pt-6 border-t border-line' : ''}">${text}</p>`
+  return `<p class="text-meta text-muted${withSeparator ? ' mt-7 pt-6 border-t border-line' : ''}">${text}</p>`
 }
 
 function productsHeader(q: string, withSeparator: boolean): string {
   return `<div class="flex items-baseline justify-between gap-4${withSeparator ? ' mt-7 pt-6 border-t border-line' : ''}">
-    <p class="text-meta uppercase tracking-label text-muted">Products</p>
+    <p class="text-meta text-muted">Products</p>
     <a href="/search?q=${encodeURIComponent(q)}&type=product" class="shrink-0 text-meta text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-search-view-all>View all products</a>
   </div>`
 }
@@ -99,7 +105,7 @@ function productsBlock(q: string, products: SuggestProduct[], limit: number, col
         <a href="${esc(p.url)}" class="group/r block">
           <span class="block aspect-[4/5] bg-placeholder overflow-hidden">${img ? `<img src="${esc(img)}&width=400" alt="" class="w-full h-full object-cover" loading="lazy">` : ''}</span>
           <span class="block mt-2">
-            ${p.vendor ? `<span class="block text-eyebrow uppercase tracking-10 text-ink-soft truncate">${esc(p.vendor)}</span>` : ''}
+            ${p.vendor ? `<span class="block text-eyebrow uppercase tracking-label text-ink-soft truncate">${esc(p.vendor)}</span>` : ''}
             <span class="block text-label text-ink group-hover/r:text-muted transition-colors truncate">${esc(p.title)}</span>
             <span class="block text-label text-ink mt-0.5">${money(p.price)}</span>
           </span>
@@ -116,7 +122,7 @@ function productsBlock(q: string, products: SuggestProduct[], limit: number, col
         <a href="${esc(p.url)}" class="flex items-start gap-4 group/r">
           <span class="block w-10 h-12 bg-placeholder overflow-hidden shrink-0">${img ? `<img src="${esc(img)}&width=120" alt="" class="w-full h-full object-cover" loading="lazy">` : ''}</span>
           <span class="block min-w-0">
-            ${p.vendor ? `<span class="block text-eyebrow uppercase tracking-10 text-ink-soft truncate">${esc(p.vendor)}</span>` : ''}
+            ${p.vendor ? `<span class="block text-eyebrow uppercase tracking-label text-ink-soft truncate">${esc(p.vendor)}</span>` : ''}
             <span class="block text-body-lg text-ink group-hover/r:text-muted transition-colors truncate">${esc(p.title)}</span>
             <span class="block text-ui text-ink mt-0.5">${money(p.price)}</span>
           </span>
@@ -155,6 +161,63 @@ export function renderResultsHTML(q: string, products: SuggestProduct[], collect
   }
 
   return rows.join('')
+}
+
+// ── Desktop overlay renderers (Figma 621:505) — rail = SUGGESTIONS + BRANDS & CATEGORIES,
+// main = PRODUCTS as PLP-style cards + "View all N results". The mobile drawer keeps
+// renderResultsHTML above; these are overlay-only. ──
+
+export function renderRailResultsHTML(queries: SuggestQuery[], collections: SuggestCollection[]): string {
+  const out: string[] = []
+
+  if (queries.length) {
+    out.push('<div><p class="text-meta text-muted">Suggestions</p><div class="mt-3 space-y-2">')
+    for (const s of queries.slice(0, 4)) {
+      out.push(`<a href="${esc(s.url)}" class="block text-body-lg text-ink hover:text-muted transition-colors">${esc(s.text)}</a>`)
+    }
+    out.push('</div></div>')
+  }
+
+  if (collections.length) {
+    out.push(`<div${queries.length ? ' class="mt-6"' : ''}><p class="text-meta text-muted">Brands &amp; categories</p><div class="mt-3 space-y-2">`)
+    for (const c of collections.slice(0, 4)) {
+      out.push(`<a href="${esc(c.url)}" class="block text-body-lg text-ink hover:text-muted transition-colors">${esc(c.title)}</a>`)
+    }
+    out.push('</div></div>')
+  }
+
+  return out.join('')
+}
+
+// Card caption classes copied verbatim from snippets/product-card.liquid (desktop values —
+// the overlay is lg-only). If the PLP card changes, change these with it.
+export function renderMainResultsHTML(q: string, products: SuggestProduct[]): string {
+  if (!products.length) {
+    return `<p class="text-body-lg text-muted">Nothing found for &ldquo;${esc(q)}&rdquo;.</p>`
+  }
+
+  const out: string[] = []
+  out.push(`<div class="flex items-baseline justify-between gap-4">
+    <p class="text-meta text-muted">Products</p>
+    <a href="/search?q=${encodeURIComponent(q)}&type=product" class="shrink-0 text-meta text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-search-view-all>View all results</a>
+  </div>`)
+
+  out.push('<div class="grid grid-cols-5 gap-x-4 mt-4">')
+  for (const p of products.slice(0, 5)) {
+    const img = p.featured_image?.url
+    out.push(`
+      <a href="${esc(p.url)}" class="block group/r">
+        <span class="block aspect-product bg-placeholder overflow-hidden">${img ? `<img src="${esc(img)}&width=400" alt="" class="w-full h-full object-cover" loading="lazy">` : ''}</span>
+        <span class="block pt-[15px]">
+          ${p.vendor ? `<span class="block text-[9px] uppercase tracking-label text-ink truncate">${esc(p.vendor)}</span>` : ''}
+          <span class="block text-ui text-ink leading-snug mt-[5px] truncate group-hover/r:underline">${esc(p.title)}</span>
+          <span class="block text-label text-ink leading-none mt-2">${money(p.price)}</span>
+        </span>
+      </a>`)
+  }
+  out.push('</div>')
+
+  return out.join('')
 }
 
 export function getRecent(): string[] {
