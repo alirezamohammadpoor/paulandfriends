@@ -32,9 +32,16 @@
       {{ 'accessibility.skip_to_content' | t }}
     </a>
 
+    {%- comment -%} The password splash is chrome-free (Figma 712:767). layout/password.liquid
+        should handle this, but guard here too in case the platform routes the password
+        template through the default layout. {%- endcomment -%}
+    {%- assign is_password = false -%}
+    {%- if request.page_type == 'password' or template.name == 'password' -%}{%- assign is_password = true -%}{%- endif -%}
+    {% unless is_password %}
     {% section 'announcement-bar' %}
     {% section 'header' %}
     {% section 'mobile-menu' %}
+    {% endunless %}
 
     <div class="flex flex-col">
       <main id="view-container" class="min-h-[100lvh]" role="main" data-taxi>
@@ -43,11 +50,13 @@
         </div>
       </main>
 
-      {% section 'footer' %}
+      {% unless is_password %}{% section 'footer' %}{% endunless %}
     </div>
 
+    {% unless is_password %}
     {% section 'ajax-cart' %}
     {% section 'search-drawer' %}
+    {% endunless %}
 
     <ul hidden>
       <li id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</li>
