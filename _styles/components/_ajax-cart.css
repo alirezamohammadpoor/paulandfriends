@@ -121,21 +121,9 @@
   padding: 16px var(--ajax-cart-padding-h) 22px;
 }
 
-.ajax-cart__pairwith {
-  padding: 16px var(--ajax-cart-padding-h) 28px;
-}
-
-.ajax-cart__pairwith-media {
-  @apply w-14 h-19 md:w-18 md:h-24;
-}
-
 @media (min-width: 48rem) {
   .ajax-cart__shipping {
     padding: 24px var(--ajax-cart-padding-h) 30px;
-  }
-
-  .ajax-cart__pairwith {
-    padding: 24px var(--ajax-cart-padding-h) 32px;
   }
 }
 
@@ -154,7 +142,7 @@
 /* Checkout dark anchor — 48px / 56px tall per node */
 .ajax-cart__checkout {
   @apply flex items-center justify-center w-full h-12 md:h-14 bg-ink text-ground border border-ink;
-  @apply text-label md:text-ui font-medium leading-none tracking-[0.04em];
+  @apply text-label md:text-ui font-medium leading-none uppercase tracking-label;
   transition: background-color 250ms ease, border-color 250ms ease, transform var(--dur-press) var(--ease-out-power4);
 
   &:not([disabled]):hover {

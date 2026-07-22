@@ -1,6 +1,6 @@
 {% doc %}
   Cart Footer — subtotal row + taxes note + dark-anchor checkout (price in the
-  label) + "View bag" (desktop only). Figma 49:277–283 (D) / 49:314–319 (M).
+  label). Figma 49:277–283 (D) / 49:314–319 (M); View bag removed by request.
   @param {string} [checkout_button_text]
   @param {string} [checkout_message]
 {% enddoc %}
@@ -22,6 +22,4 @@
   <button type="submit" name="checkout" class="ajax-cart__checkout mt-3 md:mt-[18px]"{% if cart.item_count == 0 %} disabled{% endif %}>
     {{- checkout_button_text | default: 'Continue to checkout' }}&nbsp;&mdash;&nbsp;<span data-subtotal-price>{% render 'price-formatted', price: cart.items_subtotal_price %}</span>
   </button>
-
-  <a href="{{ routes.cart_url }}" class="hidden md:block mt-2 text-center text-label text-ink underline hover:underline">View bag</a>
 </div>
