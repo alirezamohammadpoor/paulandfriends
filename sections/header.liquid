@@ -21,7 +21,7 @@
             {%- assign lh = link.title | handleize -%}
             {%- if link.links.size > 0 -%}
               <div class="group/nav flex items-center h-full">
-                <a href="{{ link.url }}" class="text-label uppercase tracking-label text-ink hover:underline{% if link.current or link.child_active %} underline{% endif %}">{{ link.title }}</a>
+                <a href="{{ link.url }}" class="text-label text-ink hover:underline{% if link.current or link.child_active %} underline{% endif %}">{{ link.title }}</a>
 
                 {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
                 <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
@@ -111,7 +111,7 @@
                 </div>
               </div>
             {%- else -%}
-              <a href="{{ link.url }}" class="flex items-center h-full text-label uppercase tracking-label text-ink hover:underline{% if link.current %} underline{% endif %}">{{ link.title }}</a>
+              <a href="{{ link.url }}" class="flex items-center h-full text-label text-ink hover:underline{% if link.current %} underline{% endif %}">{{ link.title }}</a>
             {%- endif -%}
           {%- endfor -%}
         </nav>
