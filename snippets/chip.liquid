@@ -3,4 +3,4 @@
   White ground, no border, ink-soft Medium caps. 14px tall mobile, 18px desktop.
   Params: label (default 'NEW')
 {%- endcomment -%}
-<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-[8px] h-4 px-1 md:text-[9px] md:h-[18px] md:px-1 pt-[2px] font-medium uppercase tracking-label leading-none">{{ label | default: 'NEW' }}</span>
+<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-[8px] h-4 px-1 md:text-[9px] md:h-[18px] md:px-1 pt-[2px] font-medium leading-none">{{ label | default: 'New' }}</span>

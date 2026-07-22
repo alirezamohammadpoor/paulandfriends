@@ -13,16 +13,15 @@
   {%- if is_brand -%}
     {%- comment -%} Brand landing — name + description only (SSENSE-style), no hero. Figma 295:993 {%- endcomment -%}
     <div class="container pt-8 md:pt-14 pb-4 md:pb-8">
-      <h1 class="text-title md:text-heading font-medium uppercase tracking-6">{{ collection.title }}</h1>
+      <h1 class="text-title md:text-heading font-medium">{{ collection.title }}</h1>
       {%- if collection.description != blank -%}
         <div class="rte text-label leading-relaxed text-ink mt-4 md:mt-5 max-w-[760px]">{{ collection.description }}</div>
       {%- endif -%}
     </div>
   {%- else -%}
-    {%- comment -%} Main PLP — Figma 13:2 (D) / 17:2 (M) {%- endcomment -%}
+    {%- comment -%} Main PLP — Figma 13:2 (D) / 17:2 (M); Menswear eyebrow removed by request {%- endcomment -%}
     <div class="container pt-8 md:pt-14 pb-4.5 md:pb-15">
-      <p class="text-eyebrow uppercase tracking-eyebrow text-ink">Menswear</p>
-      <h1 class="text-section md:text-display mt-1">{{ collection.title }}</h1>
+      <h1 class="text-section md:text-display">{{ collection.title }}</h1>
       <p class="text-meta text-ink mt-3 md:hidden"><span data-filter-count>{{ collection.products_count }}</span> products</p>
     </div>
   {%- endif -%}
@@ -42,7 +41,7 @@
             {%- comment -%} Panel — desktop expand-down sheet (69:78) / mobile right drawer (70:86) {%- endcomment -%}
             <div class="collection-panel collection-panel--filter">
               <div class="collection-panel__head">
-                <p class="text-meta font-medium uppercase tracking-label text-ink">Filter</p>
+                <p class="text-meta font-medium text-ink">Filter</p>
               </div>
               <form data-filter-form>
                 {%- if collection.sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ collection.sort_by }}">{%- endif -%}
@@ -67,7 +66,7 @@
                         {%- if clothing_n > 0 -%}
                           <details class="group/fg min-w-0">
                             <summary class="flex items-baseline justify-between">
-                              <span class="text-eyebrow font-medium uppercase tracking-label text-ink">{{ filter.label }}{%- if clothing_active > 0 -%}&nbsp;({{ clothing_active }}){%- endif -%}</span>
+                              <span class="text-eyebrow font-medium text-ink">{{ filter.label }}{%- if clothing_active > 0 -%}&nbsp;({{ clothing_active }}){%- endif -%}</span>
                               <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
                             </summary>
                             <ul class="mt-3">
@@ -82,7 +81,7 @@
                         {%- if shoe_n > 0 -%}
                           <details class="group/fg min-w-0">
                             <summary class="flex items-baseline justify-between">
-                              <span class="text-eyebrow font-medium uppercase tracking-label text-ink">Shoe size{%- if shoe_active > 0 -%}&nbsp;({{ shoe_active }}){%- endif -%}</span>
+                              <span class="text-eyebrow font-medium text-ink">Shoe size{%- if shoe_active > 0 -%}&nbsp;({{ shoe_active }}){%- endif -%}</span>
                               <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
                             </summary>
                             <ul class="mt-3">
@@ -97,7 +96,7 @@
                       {%- else -%}
                         <details class="group/fg min-w-0">
                           <summary class="flex items-baseline justify-between">
-                            <span class="text-eyebrow font-medium uppercase tracking-label text-ink">{{ filter.label }}{%- if filter.active_values.size > 0 -%}&nbsp;({{ filter.active_values.size }}){%- endif -%}</span>
+                            <span class="text-eyebrow font-medium text-ink">{{ filter.label }}{%- if filter.active_values.size > 0 -%}&nbsp;({{ filter.active_values.size }}){%- endif -%}</span>
                             <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
                           </summary>
                           {%- if filter.type == 'price_range' -%}

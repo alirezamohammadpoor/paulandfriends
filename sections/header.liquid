@@ -26,7 +26,7 @@
                 {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
                 <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
                   <div class="container pt-6 pb-8">
-                    <p class="text-meta uppercase tracking-label text-ink">{{ link.title }}</p>
+                    <p class="text-meta text-ink">{{ link.title }}</p>
 
                     <div class="grid grid-cols-4 gap-4 mt-8">
                       {%- if lh == 'brands' -%}
@@ -45,7 +45,7 @@
                             FEATURED / EDITORIALS fall back to defaults so all four columns stay flush when the
                             merchant hasn't wired the optional link lists. {%- endcomment -%}
                         <div>
-                          <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Featured</p>
+                          <p class="text-eyebrow text-ink mb-4">Featured</p>
                           {%- if featured_menu.links.size > 0 -%}
                             {%- for child in featured_menu.links -%}
                               <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
@@ -59,13 +59,13 @@
                           {%- endif -%}
                         </div>
                         <div>
-                          <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Categories</p>
+                          <p class="text-eyebrow text-ink mb-4">Categories</p>
                           {%- for child in link.links -%}
                             <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
                           {%- endfor -%}
                         </div>
                         <div>
-                          <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Editorials</p>
+                          <p class="text-eyebrow text-ink mb-4">Editorials</p>
                           {%- if editorials_menu.links.size > 0 -%}
                             {%- for child in editorials_menu.links -%}
                               <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
@@ -97,7 +97,7 @@
                         <div class="aspect-[340/390] bg-ground overflow-hidden">
                           {%- if dd_image -%}<img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
                         </div>
-                        {%- if dd_eyebrow != blank -%}<p class="text-meta uppercase tracking-label text-ink mt-3">{{ dd_eyebrow }}</p>{%- endif -%}
+                        {%- if dd_eyebrow != blank -%}<p class="text-meta text-ink mt-3">{{ dd_eyebrow }}</p>{%- endif -%}
                         {%- if dd_cta_label != blank -%}
                           <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1">{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
                         {%- endif -%}
@@ -130,11 +130,11 @@
       <div class="header-utility flex items-center gap-5">
         {% render 'search-overlay', popular_menu: popular_menu %}
         <button type="button" class="lg:hidden text-ink" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">{% render 'icon-search' %}</button>
-        <span class="hidden xl:inline text-label uppercase tracking-label text-ink">(SE) SEK</span>
-        <a href="{{ routes.account_url }}" class="hidden lg:inline text-label uppercase tracking-label text-ink hover:underline">Account</a>
+        <span class="hidden xl:inline text-label text-ink">(SE) SEK</span>
+        <a href="{{ routes.account_url }}" class="hidden lg:inline text-label text-ink hover:underline">Account</a>
         {%- comment -%} Icon + bare count on mobile, "Bag (N)" from lg. A single [data-count] serves
             both — headerCartControl queries one node and animates it on cart update. {%- endcomment -%}
-        <button class="text-label uppercase tracking-label text-ink lg:hover:underline" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
+        <button class="text-label text-ink lg:hover:underline" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
           <span data-component="header-cart-control" class="inline-flex items-center">
             <span class="lg:hidden mr-1">{% render 'icon-bag' %}</span>
             <span class="hidden lg:inline">Bag&nbsp;(</span><span data-count>{{ cart.item_count }}</span><span class="hidden lg:inline">)</span>

@@ -19,7 +19,7 @@
   {%- assign suggestions = collections.all.products -%}
   {%- if suggestions.size > 0 -%}
     <div class="container pt-16 md:pt-22 pb-14 md:pb-16">
-      <p class="text-meta font-medium uppercase tracking-label text-ink">You might like</p>
+      <p class="text-meta font-medium text-ink">You might like</p>
       <ul class="product-grid mt-8">
         {%- for product in suggestions limit: 8 -%}
           {%- comment -%} Eager-load all 8 (low-traffic page) so every suggestion shows reliably. {%- endcomment -%}

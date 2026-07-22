@@ -22,7 +22,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .form-group {
   & + & { @apply mt-4; }
 
-  label { @apply font-medium text-ink mb-1 text-label uppercase tracking-label; }
+  label { @apply font-medium text-ink mb-1 text-label; }
 
   .form-group__helper,
   .form-group__error { @apply block mt-1 text-meta; }

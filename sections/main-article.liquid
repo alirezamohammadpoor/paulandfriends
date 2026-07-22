@@ -10,7 +10,7 @@
 
     {%- comment -%} ── Masthead — Figma 294:1004-1006 (D) / 294:1096-1098 (M) ── {%- endcomment -%}
     <header>
-      <p class="text-meta font-medium uppercase tracking-6 text-ink">
+      <p class="text-meta font-medium text-ink">
         {%- if blog.title != blank -%}{{ blog.title | escape }}{%- else -%}Journal{%- endif -%}
         {%- if article.tags.size > 0 %} &middot; {{ article.tags.first | escape }}
         {%- elsif article.published_at %} &middot; {{ article.published_at | date: '%b %Y' }}
@@ -76,7 +76,7 @@
     -%}
     {%- if story_products.size > 0 -%}
       <aside class="mt-14">
-        <h2 class="text-meta font-medium uppercase tracking-label text-ink">{{ section.settings.story_heading | default: 'Shop the story' | escape }}</h2>
+        <h2 class="text-meta font-medium text-ink">{{ section.settings.story_heading | default: 'Shop the story' | escape }}</h2>
         <div class="mt-0.5 md:mt-2.5"></div>
         {%- comment -%}
           Desktop: three 24.148%-wide tracks (340/1408) spread with 9.375% gaps

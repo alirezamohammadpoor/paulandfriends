@@ -154,7 +154,7 @@ export default class WishlistSection extends BaseSection {
     // Chip — mirrors snippets/chip.liquid inside the card's media frame
     const chipHtml = (isOnSale || isNew)
       ? `<div class="absolute left-2 top-2 md:left-3 md:top-4 z-1">
-          <span class="pf-chip inline-flex items-center bg-ground text-ink-soft text-[7px] h-3.5 px-[5px] md:text-[9px] md:h-[18px] md:px-[7px] pt-[2px] font-medium uppercase tracking-label leading-none">${isOnSale ? 'SALE' : 'NEW'}</span>
+          <span class="pf-chip inline-flex items-center bg-ground text-ink-soft text-[7px] h-3.5 px-[5px] md:text-[9px] md:h-[18px] md:px-[7px] pt-[2px] font-medium leading-none">${isOnSale ? 'Sale' : 'New'}</span>
         </div>`
       : ''
 
@@ -185,10 +185,10 @@ export default class WishlistSection extends BaseSection {
         const variant = matches.find(v => v.available)
 
         if (!variant) {
-          return `<button type="button" class="block w-[30px] text-left text-label tracking-2 text-disabled" disabled aria-disabled="true">${this.esc(value)}</button>`
+          return `<button type="button" class="block w-[30px] text-left text-label tracking-label text-disabled" disabled aria-disabled="true">${this.esc(value)}</button>`
         }
 
-        return `<button type="button" class="block w-[30px] text-left text-label tracking-2 text-ink py-1 -my-1 hover:underline underline-offset-4 decoration-1 aria-pressed:underline" data-wishlist-size data-variant-id="${variant.id}" aria-pressed="false">${this.esc(value)}</button>`
+        return `<button type="button" class="block w-[30px] text-left text-label tracking-label text-ink py-1 -my-1 hover:underline underline-offset-4 decoration-1 aria-pressed:underline" data-wishlist-size data-variant-id="${variant.id}" aria-pressed="false">${this.esc(value)}</button>`
       })
 
       sizesHtml = `<div class="flex mt-2 md:mt-5" role="group" aria-label="Select a size">${chips.join('')}</div>`
@@ -200,7 +200,7 @@ export default class WishlistSection extends BaseSection {
         <input type="hidden" name="id" value="${defaultVariant ? defaultVariant.id : ''}">
         <input type="hidden" name="quantity" value="1">
         ${sizesHtml}
-        <button type="submit" class="inline-flex items-center justify-center w-full h-9 md:h-10 mt-2 border border-ink bg-transparent text-ink text-label font-medium tracking-4 leading-none select-none transition-colors duration-200 hover:bg-ink hover:text-ground disabled:opacity-40 disabled:pointer-events-none" data-wishlist-submit${defaultVariant && defaultVariant.available ? '' : ' disabled'}>
+        <button type="submit" class="inline-flex items-center justify-center w-full h-9 md:h-10 mt-2 border border-ink bg-transparent text-ink text-label font-medium leading-none select-none transition-colors duration-200 hover:bg-ink hover:text-ground disabled:opacity-40 disabled:pointer-events-none" data-wishlist-submit${defaultVariant && defaultVariant.available ? '' : ' disabled'}>
           <span data-label>Add to bag</span>
         </button>
       </form>`
@@ -214,7 +214,7 @@ export default class WishlistSection extends BaseSection {
             ${imageHtml}
           </a>
           <a href="${product.url}" class="block pt-[13px] md:pt-[15px]" title="${this.esc(product.title)}">
-            ${product.vendor ? `<p class="text-[8px] md:text-[9px] uppercase tracking-10 text-ink-soft truncate">${this.esc(product.vendor)}</p>` : ''}
+            ${product.vendor ? `<p class="text-[8px] md:text-[9px] uppercase tracking-label text-ink-soft truncate">${this.esc(product.vendor)}</p>` : ''}
             <p class="text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px]">${this.esc(product.title)}</p>
             <p class="text-[10px] md:text-label text-ink leading-none mt-[9px] md:mt-2">${priceHtml}</p>
           </a>

@@ -2,7 +2,7 @@
 {%- if section.settings.text != blank -%}
   <div class="announcement-bar bg-ink text-ground" data-section-id="{{ section.id }}" data-section-type="announcement-bar" data-announcement hidden>
     <div class="container relative">
-      <p class="flex items-center justify-center h-8 text-meta uppercase tracking-label text-center">
+      <p class="flex items-center justify-center h-8 text-meta text-center">
         {%- if section.settings.url != blank -%}
           <a href="{{ section.settings.url }}" class="hover:text-line transition-colors">{{ section.settings.text }}</a>
         {%- else -%}

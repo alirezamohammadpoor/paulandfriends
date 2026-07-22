@@ -38,7 +38,7 @@
     <div class="sticky top-0 z-1 bg-ground container relative flex items-center h-14 shrink-0 {% if header_html %}gap-3 border-b border-line{% else %}justify-center{% endif %}">
       {%- if header_html -%}
         <div class="flex-1 min-w-0">{{ header_html }}</div>
-        <button data-close class="shrink-0 {% if close_label %}text-label uppercase tracking-label{% else %}text-icon{% endif %} leading-none text-ink hover:text-muted transition-colors" aria-label="Close">{%- if close_label -%}{{ close_label }}{%- else -%}&times;{%- endif -%}</button>
+        <button data-close class="shrink-0 {% if close_label %}text-label{% else %}text-icon{% endif %} leading-none text-ink hover:text-muted transition-colors" aria-label="Close">{%- if close_label -%}{{ close_label }}{%- else -%}&times;{%- endif -%}</button>
       {%- else -%}
         <div class="text-wordmark uppercase tracking-wordmark font-medium text-ink">{{ display_title }}</div>
         <button data-close class="absolute right-4 text-icon leading-none text-ink hover:text-muted transition-colors" aria-label="Close">&times;</button>

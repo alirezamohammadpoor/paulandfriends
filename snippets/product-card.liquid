@@ -46,7 +46,7 @@
     <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-placeholder overflow-hidden" title="{{ product.title }}" tabindex="-1">
       {%- if is_on_sale or is_new -%}
         <div class="absolute left-2 top-2 md:left-2.5 md:top-2.5 z-1">
-          {%- if is_on_sale -%}{% render 'chip', label: 'SALE', variant: 'black' %}{%- else -%}{% render 'chip', label: 'NEW', variant: 'black' %}{%- endif -%}
+          {%- if is_on_sale -%}{% render 'chip', label: 'Sale', variant: 'black' %}{%- else -%}{% render 'chip', label: 'New', variant: 'black' %}{%- endif -%}
         </div>
       {%- endif -%}
 
@@ -67,7 +67,7 @@
     {%- comment -%} Caption — Figma 19:51 (desktop) / 19:65 (mobile) exact metrics {%- endcomment -%}
     <a href="{{ product_url }}" class="block pt-[13px] md:pt-[15px]" title="{{ product.title }}">
       {%- if show_brand and product.vendor != blank -%}
-        <p class="text-[8px] md:text-[9px] uppercase tracking-10 text-ink truncate">{{ product.vendor }}</p>
+        <p class="text-[8px] md:text-[9px] uppercase tracking-label text-ink truncate">{{ product.vendor }}</p>
       {%- endif -%}
       <p class="text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px]">{{ product.title }}</p>
       <div class="flex items-center justify-between gap-2 mt-[9px] md:mt-2">

@@ -26,7 +26,7 @@
   {%- comment -%} INFORMATION — small caps header + plain ink links {%- endcomment -%}
   {%- if section.settings.secondary_menu != blank and section.settings.secondary_menu.links.size > 0 -%}
     <nav aria-label="Mobile secondary navigation" class="mt-8">
-      <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-3">Information</p>
+      <p class="text-eyebrow text-ink mb-3">Information</p>
       <ul class="flex flex-col">
         {%- for link in section.settings.secondary_menu.links -%}
           <li><a href="{{ link.url }}" class="block py-1.5 text-body text-ink hover:underline"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
@@ -37,7 +37,7 @@
 
   {%- comment -%} CONNECT — caps header + outlined social squares {%- endcomment -%}
   <div class="mt-10 pb-10">
-    <p class="text-eyebrow uppercase tracking-eyebrow text-ink mb-4">Connect</p>
+    <p class="text-eyebrow text-ink mb-4">Connect</p>
     <div class="flex items-center gap-3.5">
       {%- assign socials = 'Instagram|https://instagram.com,Facebook|https://facebook.com,Pinterest|https://pinterest.com,TikTok|https://tiktok.com,YouTube|https://youtube.com,X|https://x.com' | split: ',' -%}
       {%- for s in socials -%}

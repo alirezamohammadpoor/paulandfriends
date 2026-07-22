@@ -58,7 +58,7 @@
                   <div>
                     {%- if block.settings.notes_title != blank -%}
                       <div class="h-6 md:h-8">
-                        <p class="text-eyebrow md:text-meta font-medium tracking-label uppercase text-ink">{{ block.settings.notes_title | escape }}</p>
+                        <p class="text-eyebrow md:text-meta font-medium text-ink">{{ block.settings.notes_title | escape }}</p>
                       </div>
                     {%- endif -%}
                     {%- if block.settings.notes_body != blank -%}
@@ -71,7 +71,7 @@
                     <div class="hidden md:block">
                       {%- comment -%} TOKEN-GAP: 9px caps (334:45) — below text-eyebrow(10); warm #6b665c → text-muted {%- endcomment -%}
                       <div class="h-8">
-                        <p class="text-[9px] tracking-10 uppercase text-ink">{{ block.settings.shop_title | default: 'SHOP THIS LOOK' | escape }}</p>
+                        <p class="text-[9px] text-ink">{{ block.settings.shop_title | default: 'Shop this look' | escape }}</p>
                       </div>
                       <div class="grid grid-cols-2 gap-x-1 gap-y-4 max-w-[368px]">
                         {%- if block.settings.shop_product_1 != blank -%}{% render 'product-card', product: block.settings.shop_product_1 %}{%- endif -%}

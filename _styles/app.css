@@ -57,13 +57,8 @@
   /* Tracking — positive on caps labels; negative on large sentence-case display */
   --tracking-tighter: -0.04em;  /* one-off display ≥ 54px (apply at call-site) */
   --tracking-tight: -0.02em;    /* one-off display 32–48px (apply at call-site) */
-  --tracking-2: 0.02em;
-  --tracking-4: 0.04em;
-  --tracking-6: 0.06em;
-  --tracking-label: 0.08em;     /* system labels: BAG, SEARCH, MENU, FILTER */
-  --tracking-10: 0.1em;
+  --tracking-label: 0.06em;     /* caps privilege: nav links, ATC/checkout, brand lines, editorial eyebrows */
   --tracking-wordmark: 0.14em;  /* PAUL & FRIENDS */
-  --tracking-eyebrow: 0.1em;    /* category eyebrow: MENSWEAR (tightened from 0.16) */
 
   /* Font — ABC Helveesti (Dinamo); @font-face in snippets/head-font-face.liquid. Diatype (non-rounded) is the target once trial files land. */
   --font-sans: 'ABC Helveesti', ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif;

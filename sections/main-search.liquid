@@ -5,7 +5,7 @@
   {%- comment -%} ── Header + field — borderless editorial field (matches the search drawer).
       The query lives in the field; SearchSection wires AJAX re-search via data-component="search-inline". ── {%- endcomment -%}
   <div class="container pt-10 md:pt-14 pb-6">
-    <p class="text-eyebrow uppercase tracking-eyebrow text-ink">Search</p>
+    <p class="text-eyebrow text-ink">Search</p>
     <form data-component="search-inline" action="{{ routes.search_url }}" method="get" role="search" class="relative mt-3 max-w-2xl">
       <label for="search-page-input" class="sr-only">Search</label>
       <input

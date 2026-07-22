@@ -3,7 +3,7 @@
 
   {%- comment -%} ── Header — styled per Main PLP (Figma 13:2 / 17:2; no dedicated node) ── {%- endcomment -%}
   <div class="container pt-8 md:pt-14 pb-4.5 md:pb-15">
-    <p class="text-eyebrow uppercase tracking-eyebrow text-ink">Menswear</p>
+    <p class="text-eyebrow text-ink">Menswear</p>
     <div class="flex items-baseline gap-3 mt-1">
       <h1 class="text-section md:text-display">Collections</h1>
       <span class="text-meta text-ink">{{ collections.size }} {% if collections.size == 1 %}collection{% else %}collections{% endif %}</span>
@@ -26,7 +26,7 @@
                   {%- endif -%}
                 </div>
                 <div class="flex items-baseline justify-between gap-3">
-                  <p class="text-label uppercase tracking-label text-ink">{{ collection.title }}</p>
+                  <p class="text-label text-ink">{{ collection.title }}</p>
                   <span class="text-meta text-ink whitespace-nowrap">{{ collection.products_count }}</span>
                 </div>
               </a>
