@@ -20,6 +20,19 @@
     assign origin = product.metafields.custom.country_of_origin
     assign model = product.metafields.custom.model
     assign care = product.metafields.custom.materials_care
+
+    comment
+      Size-guide category from product type (generic body tables; accessories get none).
+    endcomment
+    assign ptype = product.type | upcase
+    assign size_guide = ''
+    if ptype == 'SHIRTS' or ptype == 'KNITWEAR' or ptype == 'T-SHIRTS' or ptype == 'SWEATSHIRTS' or ptype == 'SUITING' or ptype contains 'OUTERWEAR' or ptype == 'JACKETS'
+      assign size_guide = 'tops'
+    elsif ptype == 'TROUSERS' or ptype == 'DENIM' or ptype == 'SHORTS'
+      assign size_guide = 'bottoms'
+    elsif ptype == 'FOOTWEAR'
+      assign size_guide = 'footwear'
+    endif
   -%}
 
   <div class="product-detail-form lg:w-full lg:max-w-[440px]" data-component="product-detail-form">
@@ -116,6 +129,9 @@
           {%- if care != blank -%}
             <button type="button" class="block text-left text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-info-trigger="details">Details</button>
           {%- endif -%}
+          {%- if size_guide != blank -%}
+            <button type="button" class="block text-left text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-info-trigger="size-guide">Size guide</button>
+          {%- endif -%}
           <button type="button" class="block text-left text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-info-trigger="delivery">Delivery &amp; returns</button>
           <button type="button" class="block text-left text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-info-trigger="help">Need help?</button>
         </div>
@@ -124,6 +140,6 @@
       </div>
     {% endform %}
 
-    {% render 'product-info-modal', detail_items: detail_items, care: care %}
+    {% render 'product-info-modal', detail_items: detail_items, care: care, size_guide: size_guide %}
   </div>
 {% endunless %}
