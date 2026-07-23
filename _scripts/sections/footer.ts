@@ -1,45 +1,46 @@
 import { setAriaCurrent } from '@/core/utils/a11y'
 import type { TaxiNavigateInEvent } from '@/types/taxi'
 import { ThemeEditorSectionUnloadEvent } from '@/types/shopify'
-import AJAXKlaviyoForm from '@/core/ajaxKlaviyoForm'
 
 import BaseSection from '@/sections/base'
 
 import NewsletterForm from '@/components/newsletterForm'
-
-const selectors = {
-  // 
-}
 
 export default class FooterSection extends BaseSection {
   static TYPE = 'footer'
 
   newsletterFormEl: HTMLElement
   newsletterForm: NewsletterForm | null
-  ajaxForm: AJAXKlaviyoForm | null
+
+  #onNewsletterSubmit: ((e: SubmitEvent) => void) | null = null
 
   constructor(container: HTMLElement) {
     super(container)
 
     this.newsletterFormEl = this.qs(NewsletterForm.SELECTOR)
     this.newsletterForm = null
-    this.ajaxForm = null
 
     if (this.newsletterFormEl) {
       this.newsletterForm = new NewsletterForm(this.newsletterFormEl)
 
-      this.ajaxForm = new AJAXKlaviyoForm(this.newsletterFormEl, {
-        onSubmitStart: () => this.newsletterForm.onSubmitStart(),
-        onSubmitFail: errors => this.newsletterForm.onSubmitFail(errors),
-        onSubscribeSuccess: () => this.newsletterForm.onSubscribeSuccess(),
-        onSubscribeFail: () => this.newsletterForm.onSubscribeFail()
-      })
+      // Cosmetic subscribe (speculative store): validate + success morph, no network,
+      // nothing stored. The success copy promises nothing beyond the moment.
+      const form = this.newsletterForm.form
+      this.#onNewsletterSubmit = (e: SubmitEvent) => {
+        e.preventDefault()
+        if (!form.checkValidity()) {
+          form.reportValidity()
+          return
+        }
+        this.newsletterForm.onSubscribeSuccess()
+      }
+      form.addEventListener('submit', this.#onNewsletterSubmit)
     }
   }
 
   onUnload(e: ThemeEditorSectionUnloadEvent) {
+    if (this.#onNewsletterSubmit) this.newsletterForm?.form.removeEventListener('submit', this.#onNewsletterSubmit)
     this.newsletterForm?.destroy()
-    this.ajaxForm?.destroy()
 
     super.onUnload(e)
   }
@@ -49,5 +50,5 @@ export default class FooterSection extends BaseSection {
     const links = this.container.querySelectorAll<HTMLAnchorElement>('a')
 
     links.forEach(link => setAriaCurrent(link, currentPath))
-  }  
+  }
 }
