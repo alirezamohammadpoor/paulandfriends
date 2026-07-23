@@ -11,7 +11,6 @@ import Collection from '@/sections/collection'
 import Product from '@/sections/product'
 import ProductRelated from '@/sections/productRelated'
 import Search from '@/sections/search'
-import Wishlist from '@/sections/wishlist'
 
 const redirect = (url: string) => {
   setTimeout(() => {
@@ -45,8 +44,7 @@ export default class BaseRenderer extends Renderer {
       Collection,
       Product,
       ProductRelated,
-      Search,
-      Wishlist
+      Search
     ].forEach(section => {
       this.sectionManager.register(section)
     })

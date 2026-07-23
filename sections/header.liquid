@@ -131,7 +131,7 @@
         {% render 'search-overlay', popular_menu: popular_menu %}
         <button type="button" class="lg:hidden text-ink" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">{% render 'icon-search' %}</button>
         <span class="hidden xl:inline text-label text-ink">(SE) SEK</span>
-        <a href="{{ routes.account_url }}" class="hidden lg:inline text-label text-ink hover:underline">Account</a>
+        <a href="{{ routes.account_login_url }}" class="hidden lg:inline text-label text-ink hover:underline">Account</a>
         {%- comment -%} Icon + bare count on mobile, "Bag (N)" from lg. A single [data-count] serves
             both — headerCartControl queries one node and animates it on cart update. {%- endcomment -%}
         <button class="text-label text-ink lg:hover:underline" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
