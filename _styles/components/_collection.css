@@ -76,7 +76,12 @@
   right: auto;
   z-index: 2;
   height: 100dvh;
-  width: min(440px, 88vw);
+  /* Full-width below md — matches the menu/cart/search mobile drawers; 440px drawer from md up */
+  width: 100vw;
+
+  @media (min-width: 48rem) {
+    width: 440px;
+  }
   /* Slide in AND out: kept rendered off-screen (translate) so the CLOSE animates too —
      display:none would snap it. visibility (delayed by the out-duration) drops it from the
      a11y tree once closed. Exit (450ms) faster than enter (600ms) — Emil. */
