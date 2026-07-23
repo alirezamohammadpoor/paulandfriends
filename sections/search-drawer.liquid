@@ -44,6 +44,11 @@
           {%- endif -%}
         </div>
       </div>
+      {%- comment -%} Recently viewed — real PLP cards, filled by SearchDrawer on open {%- endcomment -%}
+      <div data-search-viewed class="mt-7" hidden>
+        <p class="text-meta text-ink">Recently viewed</p>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-5 mt-4" data-search-viewed-grid></div>
+      </div>
     </div>
     <div data-search-results hidden></div>
   </div>

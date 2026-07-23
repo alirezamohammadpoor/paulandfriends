@@ -1,6 +1,5 @@
 import BaseComponent from '@/components/base'
 import { toAriaBoolean } from '@/core/utils/a11y'
-import { fetchDom } from '@/core/utils/dom'
 import ProductCard from '@/components/product/productCard'
 import {
   SEARCH_SELECTORS,
@@ -13,10 +12,11 @@ import {
   renderMainResultsHTML,
   getRecent,
   renderRecentHTML,
-  rememberSearch
+  rememberSearch,
+  getViewedHandles,
+  fetchProductCardsHTML
 } from '@/components/search/predictiveSearch'
 
-const RV_KEY = 'pf:recently-viewed'
 const RV_LIMIT = 5
 
 const selectors = {
@@ -196,10 +196,7 @@ export default class SearchOverlay extends BaseComponent {
   // so the card markup/styling is the single server-rendered source of truth.
   // Cached per handle-set; refetched only when the list changes.
   async renderViewed() {
-    let handles: string[] = []
-    try { handles = JSON.parse(localStorage.getItem(RV_KEY) || '[]') } catch { handles = [] }
-    if (!Array.isArray(handles)) handles = []
-    handles = handles.filter(Boolean).slice(0, RV_LIMIT)
+    const handles = getViewedHandles(RV_LIMIT)
 
     const key = handles.join(',')
     if (!handles.length) {
@@ -221,20 +218,10 @@ export default class SearchOverlay extends BaseComponent {
     const signal = this.viewedAbort.signal
 
     try {
-      const cards = await Promise.all(
-        handles.map(async handle => {
-          try {
-            const dom = await fetchDom(`/products/${handle}?section_id=product-card-ajax`, signal)
-            const card = dom?.querySelector(ProductCard.SELECTOR) as HTMLElement | null
-            return card ? card.outerHTML : ''
-          } catch {
-            return ''
-          }
-        })
-      )
+      const cards = await fetchProductCardsHTML(handles, signal)
       if (signal.aborted) return
       this.destroyViewedCards()
-      this.viewedGrid.innerHTML = cards.filter(Boolean).join('')
+      this.viewedGrid.innerHTML = cards.join('')
       this.viewedCards = (Array.from(this.viewedGrid.querySelectorAll(ProductCard.SELECTOR)) as HTMLElement[]).map(el => new ProductCard(el))
       if (this.railResults.hidden) this.viewed.hidden = this.viewedGrid.children.length === 0
     } catch (e) {

@@ -9,7 +9,9 @@ import {
   renderResultsHTML,
   getRecent,
   renderRecentHTML,
-  rememberSearch
+  rememberSearch,
+  getViewedHandles,
+  fetchProductCardsHTML
 } from '@/components/search/predictiveSearch'
 
 // Mobile search drawer (right-origin, like the cart). Reuses the shared predictive engine.
@@ -23,10 +25,13 @@ export default class SearchDrawer extends Drawer {
   results: HTMLElement | null
   recentWrap: HTMLElement | null
   recent: HTMLElement | null
+  viewed: HTMLElement | null
+  viewedGrid: HTMLElement | null
 
   private abort: AbortController | null = null
   private onInput: () => void
   private onResultClick: (e: MouseEvent) => void
+  private viewedKey = ''
 
   constructor(el: HTMLElement) {
     super(el, { maxBreakpoint: BREAKPOINTS.md })
@@ -37,6 +42,8 @@ export default class SearchDrawer extends Drawer {
     this.results = this.qs(SEARCH_SELECTORS.results) as HTMLElement | null
     this.recentWrap = this.qs(SEARCH_SELECTORS.recentWrap) as HTMLElement | null
     this.recent = this.qs(SEARCH_SELECTORS.recent) as HTMLElement | null
+    this.viewed = this.qs('[data-search-viewed]') as HTMLElement | null
+    this.viewedGrid = this.qs('[data-search-viewed-grid]') as HTMLElement | null
 
     this.form?.addEventListener('submit', () => rememberSearch(this.input?.value || ''))
 
@@ -53,8 +60,33 @@ export default class SearchDrawer extends Drawer {
   open() {
     super.open()
     this.renderRecent()
+    this.renderViewed()
     this.showIdle()
     this.input?.focus()
+  }
+
+  // Recently viewed — real PLP cards via product-card-ajax (shared engine helper);
+  // cached per handle-set so reopening the drawer doesn't refetch.
+  async renderViewed() {
+    if (!this.viewed || !this.viewedGrid) return
+    const handles = getViewedHandles(4)
+    if (!handles.length) {
+      this.viewed.hidden = true
+      return
+    }
+    const key = handles.join(',')
+    if (key === this.viewedKey) {
+      this.viewed.hidden = this.viewedGrid.children.length === 0
+      return
+    }
+    this.viewedKey = key
+    try {
+      const cards = await fetchProductCardsHTML(handles)
+      this.viewedGrid.innerHTML = cards.join('')
+      this.viewed.hidden = cards.length === 0
+    } catch {
+      this.viewed.hidden = true
+    }
   }
 
   close() {

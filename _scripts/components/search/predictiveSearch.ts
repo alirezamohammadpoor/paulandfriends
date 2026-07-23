@@ -1,7 +1,10 @@
 // Shared predictive-search engine — predictive fetch + result/recent rendering.
 // Used by the desktop header overlay (SearchOverlay) and the mobile search drawer (SearchDrawer).
 
+import { fetchDom } from '@/core/utils/dom'
+
 export const RECENT_KEY = 'pf:recent-searches'
+export const RV_KEY = 'pf:recently-viewed'
 export const RECENT_MAX = 3
 export const MIN_QUERY = 2
 
@@ -218,6 +221,31 @@ export function renderMainResultsHTML(q: string, products: SuggestProduct[]): st
   out.push('</div>')
 
   return out.join('')
+}
+
+// ── Recently-viewed cards (pf:recently-viewed handles → real PLP cards via the
+// product-card-ajax section). Shared by the overlay and the mobile drawer. ──
+
+export function getViewedHandles(limit: number): string[] {
+  let handles: string[] = []
+  try { handles = JSON.parse(localStorage.getItem(RV_KEY) || '[]') } catch { handles = [] }
+  if (!Array.isArray(handles)) handles = []
+  return handles.filter(Boolean).slice(0, limit)
+}
+
+export async function fetchProductCardsHTML(handles: string[], signal?: AbortSignal): Promise<string[]> {
+  const cards = await Promise.all(
+    handles.map(async handle => {
+      try {
+        const dom = await fetchDom(`/products/${handle}?section_id=product-card-ajax`, signal)
+        const card = dom?.querySelector('[data-component="product-card"]') as HTMLElement | null
+        return card ? card.outerHTML : ''
+      } catch {
+        return ''
+      }
+    })
+  )
+  return cards.filter(Boolean)
 }
 
 export function getRecent(): string[] {
