@@ -16,7 +16,7 @@
       {%- capture here_hex -%}{% render 'color-swatch-hex', label: here %}{%- endcapture -%}
       <span class="inline-flex border-b border-ink pb-1.5" data-color-swatch data-color="{{ here | escape }}" title="{{ here | escape }}" aria-label="{{ here | escape }}" aria-current="true">
         <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ here_hex | default: '#EAEAEA' }}"></span>
-        <span class="sr-only"> ({{ 'general.accessibility.selected' | t: default: 'selected' }})</span>
+        <span class="sr-only"> (selected)</span>
       </span>
       {%- for sib in sibs -%}
         {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}

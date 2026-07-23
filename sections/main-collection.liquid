@@ -198,8 +198,11 @@
         {%- assign show_card_brand = true -%}{%- if is_brand -%}{%- assign show_card_brand = false -%}{%- endif -%}
         <ul class="product-grid{% if is_brand %} product-grid--brand{% endif %}">
           {%- for product in collection.products -%}
-            {%- assign loading = 'lazy' -%}{%- if forloop.index <= 8 -%}{%- assign loading = 'eager' -%}{%- endif -%}
-            <li>{% render 'product-card', product: product, show_brand: show_card_brand, loading: loading %}</li>
+            {%- assign loading = 'lazy' -%}{%- assign fp = 'auto' -%}
+            {%- if forloop.index <= 8 -%}{%- assign loading = 'eager' -%}{%- endif -%}
+            {%- comment -%} First row = the PLP's LCP candidates — fetch at high priority {%- endcomment -%}
+            {%- if forloop.index <= 2 -%}{%- assign fp = 'high' -%}{%- endif -%}
+            <li>{% render 'product-card', product: product, show_brand: show_card_brand, loading: loading, fetchpriority: fp %}</li>
           {%- endfor -%}
         </ul>
         <div class="flex flex-col items-center mt-10 pt-4 md:pt-6">

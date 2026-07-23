@@ -15,11 +15,13 @@
     {% render 'head-meta-tags' %}
     {% render 'head-font-face' %}
     
-    {{ 'app.bundle.css' | asset_url | stylesheet_tag }}
+    {%- comment -%} preload: true → Shopify emits a Link header (103 Early Hints), so the CSS
+        starts downloading before the HTML body streams (theme perf best practices). {%- endcomment -%}
+    {{ 'app.bundle.css' | asset_url | stylesheet_tag: preload: true }}
 
     {% render 'head-scripts' %}
 
-    {{ content_for_header }}   
+    {{ content_for_header }}
   </head>
 
   {% capture body_class %}

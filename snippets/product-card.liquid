@@ -2,6 +2,7 @@
   Product card — P&F. Image-dominant 4:5, compact left info: brand caps · name · price, swatches right.
   @param {product} product - required
   @param {string} [loading] - default 'lazy'
+  @param {string} [fetchpriority] - default 'auto' (pass 'high' for first-row above-fold cards)
   @param {string} [sizes]
   @param {boolean} [show_brand] - default true (omit on brand PLP)
 {% enddoc %}
@@ -9,6 +10,7 @@
   {%- liquid
     assign selected_variant = product.selected_or_first_available_variant
     assign loading = loading | default: 'lazy'
+    assign fetchpriority = fetchpriority | default: 'auto'
     assign sizes = sizes | default: '(max-width: 47.98rem) 50vw, (max-width: 79.98rem) 33vw, 25vw'
     assign show_brand = show_brand | default: true
     assign primary_image = product.featured_image
@@ -52,7 +54,7 @@
 
       {%- if primary_image -%}
         <div class="product-card__img">
-          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, widths: image_widths, alt: product.title, class: 'lazy-image', sizes: sizes }}
+          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: 'lazy-image', sizes: sizes }}
         </div>
       {%- endif -%}
 

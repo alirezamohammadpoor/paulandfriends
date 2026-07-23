@@ -71,9 +71,9 @@
     <div>
       <p class="text-label text-muted mb-5">Size chip</p>
       <div class="flex flex-wrap items-start gap-2">
-        {%- render 'size-chip', label: 'S', state: 'default' -%}
-        {%- render 'size-chip', label: 'M', state: 'selected' -%}
-        {%- render 'size-chip', label: 'L', state: 'soldout' -%}
+        <span class="inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label text-ink">S</span>
+        <span class="inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label text-ink underline decoration-1 underline-offset-4 decoration-ink">M</span>
+        <span class="inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label text-disabled line-through">L</span>
       </div>
       <p class="text-meta text-muted mt-3">default · selected · sold-out</p>
     </div>
