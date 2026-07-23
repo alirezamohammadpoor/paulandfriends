@@ -42,7 +42,8 @@
       {%- assign socials = 'Instagram|https://instagram.com,Facebook|https://facebook.com,Pinterest|https://pinterest.com,TikTok|https://tiktok.com,YouTube|https://youtube.com,X|https://x.com' | split: ',' -%}
       {%- for s in socials -%}
         {%- assign parts = s | split: '|' -%}
-        <a href="{{ parts[1] }}" class="block w-5 h-5 border border-line hover:border-ink transition-colors" aria-label="{{ parts[0] }}" target="_blank" rel="noopener"></a>
+        {%- comment -%} p-1/-m-1 lifts the 20px square to a 28px hit area (WCAG 2.5.8) without moving it {%- endcomment -%}
+        <a href="{{ parts[1] }}" class="group block p-1 -m-1" aria-label="{{ parts[0] }}" target="_blank" rel="noopener"><span class="block w-5 h-5 border border-line group-hover:border-ink transition-colors"></span></a>
       {%- endfor -%}
     </div>
   </div>
