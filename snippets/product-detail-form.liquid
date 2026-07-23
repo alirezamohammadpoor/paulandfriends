@@ -56,12 +56,13 @@
         {%- comment -%}TOKEN-GAP: mobile PDP price is 18px in Figma — between text-md(16) and text-subtitle(20).{%- endcomment -%}
         <p class="text-ui mt-1 lg:mt-1.5" data-price>{% render 'product-detail-price', product: product, current_variant: current_variant %}</p>
 
-        {%- comment -%} Short description, always visible (Figma 710:843 — Filippa K direction).
-            Clamped to 3 lines so long copy never rebuilds the accordion problem; the full
-            spec list lives in the Product information drawer. {%- endcomment -%}
+        {%- comment -%} Short description, always visible (Figma 728:767 / 710:843). Clamped to
+            2 lines; "Read more" opens the Product information drawer (JS hides it when the
+            copy fits — see productDetailForm). {%- endcomment -%}
         {%- assign desc_plain = product.description | strip_html | strip -%}
         {%- if desc_plain != blank -%}
-          <p class="text-ui leading-[1.6] text-ink mt-4 lg:mt-5 line-clamp-3 max-w-[459px]">{{ desc_plain }}</p>
+          <p class="text-ui leading-[1.6] text-ink mt-4 lg:mt-5 line-clamp-2 max-w-[459px]" data-desc-clamp>{{ desc_plain }}</p>
+          <button type="button" class="block text-ui text-muted underline underline-offset-4 decoration-1 hover:text-ink transition-colors mt-2" data-info-trigger="information" data-desc-more>Read more</button>
         {%- endif -%}
         {%- unless product.available -%}
           <p class="text-meta font-medium text-ink mt-4">Sold out</p>
@@ -99,7 +100,6 @@
           <button type="submit" name="add" class="atc-button mt-5 w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui font-medium uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft"{% unless current_variant.available %} disabled{% endunless %} data-component="atc-button">
             <span data-label>{% if current_variant.available %}Add to bag{% else %}Sold out &mdash; choose another size{% endif %}</span>
           </button>
-          <p class="text-meta text-muted mt-3">Complimentary EU delivery, 1&ndash;2 days &middot; 14-day returns</p>
         {%- else -%}
           {%- comment -%} Notify when back (Figma 291:833–837) — underline input + dark anchor {%- endcomment -%}
           <div class="mt-8" data-back-in-stock>
@@ -122,7 +122,7 @@
           {%- if model != blank -%}<li>Style: {{ model }}</li>{%- endif -%}
         {%- endcapture -%}
 
-        <div class="mt-16 space-y-3">
+        <div class="mt-12 lg:mt-16 space-y-3">
           {%- if detail_items != blank -%}
             <button type="button" class="block text-left text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-info-trigger="information">Product information</button>
           {%- endif -%}

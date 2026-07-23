@@ -119,6 +119,14 @@ export default class ProductDetailForm extends BaseComponent {
 
     this.a11yStatus = A11yStatus.generate(this.form)
 
+    // "Read more" under the clamped description opens the info drawer via its
+    // data-info-trigger — hide it when the copy already fits the 2-line clamp.
+    const descClamp = this.qs('[data-desc-clamp]') as HTMLElement | null
+    const descMore = this.qs('[data-desc-more]') as HTMLElement | null
+    if (descClamp && descMore && descClamp.scrollHeight <= descClamp.clientHeight + 1) {
+      descMore.hidden = true
+    }
+
     this.#onFormSubmitBound = this.onFormSubmit.bind(this)
     this.form.addEventListener('submit', this.#onFormSubmitBound)
 
