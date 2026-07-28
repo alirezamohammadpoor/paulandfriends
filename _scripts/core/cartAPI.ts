@@ -95,7 +95,7 @@ const CartAPI = {
    * Add one or more variants by id (SS26 shop-the-look drawer). Dispatches the same
    * UPDATE + ADD events as the form path so the cart drawer + counts react identically.
    */
-  async addItems(variantIds: number[]): Promise<LiteCart> {
+  async addItems(variantIds: number[], opts: { silentAdd?: boolean } = {}): Promise<LiteCart> {
     const response = await fetch(`${this.routes.cart_add_url}.js`, {
       method: 'POST',
       headers: {
@@ -112,7 +112,9 @@ const CartAPI = {
 
     const cart = await this.getCart()
     this.dispatch(CartAPI.EVENTS.UPDATE, cart)
-    this.dispatch(CartAPI.EVENTS.ADD, cart)
+    // silentAdd: counts update but the cart drawer doesn't open (shop-the-look
+    // keeps its own drawer in the foreground while multiple items are added)
+    if (!opts.silentAdd) this.dispatch(CartAPI.EVENTS.ADD, cart)
     return cart
   },
 

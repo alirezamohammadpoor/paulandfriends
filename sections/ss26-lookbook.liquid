@@ -33,8 +33,13 @@
     <div class="grid-page pt-14 md:pt-20 pb-14 md:pb-20">
       <div class="col-span-6 md:col-start-3 md:col-span-6">
         <p class="text-subtitle leading-[1.4] text-ink">{{ section.settings.lede | default: 'Nine looks, one room. We photographed the spring wardrobe the way it will be worn — layered loosely, colour kept low, one bright note at a time.' }}</p>
-        <p class="text-ui leading-[1.7] text-ink mt-6">{{ section.settings.intro | default: 'Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.' }}</p>
-        <p class="text-meta text-muted mt-8">Photographed in Stockholm &middot; {{ section.settings.credit_line | default: 'Photographer — William Coutts' }}</p>
+        <p class="text-body-lg leading-[1.7] text-ink mt-6">{{ section.settings.intro | default: 'Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.' }}</p>
+        <div class="mt-8">
+          <p class="text-meta text-muted">Photographed in Stockholm</p>
+          <p class="text-meta text-muted mt-2">Photographer &mdash; {{ section.settings.credit_photographer | default: 'William Coutts' }}</p>
+          <p class="text-meta text-muted mt-2">Model &mdash; {{ section.settings.credit_model | default: 'Levi Hesselberg' }}</p>
+          <p class="text-meta text-muted mt-2">Styling &mdash; {{ section.settings.credit_styling | default: 'Robin Spengs & Josefina Källberg' }}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -104,17 +109,6 @@
           {%- endif -%}
         {%- endcase -%}
       {%- endfor -%}
-    </div>
-  </div>
-
-  {%- comment -%} ── Credits — page end, above the footer ── {%- endcomment -%}
-  <div class="container">
-    <div class="grid-page border-t border-line pt-10 pb-20 md:pb-28">
-      <div class="col-span-6 md:col-span-4">
-        <p class="text-meta text-muted">Photographer &mdash; {{ section.settings.credit_photographer | default: 'William Coutts' }}</p>
-        <p class="text-meta text-muted mt-2">Model &mdash; {{ section.settings.credit_model | default: 'Levi Hesselberg' }}</p>
-        <p class="text-meta text-muted mt-2">Styling &mdash; {{ section.settings.credit_styling | default: 'Robin Spengs & Josefina Källberg' }}</p>
-      </div>
     </div>
   </div>
 

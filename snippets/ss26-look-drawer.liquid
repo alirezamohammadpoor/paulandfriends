@@ -18,7 +18,7 @@
 
     {%- for block in blocks -%}
       {%- if block.settings.products.count > 0 -%}
-        <div class="ss26-drawer__look hidden px-4 md:px-6 pt-6 pb-28" data-look-panel="{{ forloop.index0 }}">
+        <div class="ss26-drawer__look hidden px-4 md:px-6 pt-6 pb-6" data-look-panel="{{ forloop.index0 }}">
           {%- for product in block.settings.products -%}
             {%- assign v = product.selected_or_first_available_variant -%}
             <div class="ss26-drawer__item flex items-start gap-4 py-4 {% unless forloop.first %}border-t border-line{% endunless %}" data-look-item data-product-handle="{{ product.handle }}">
@@ -27,10 +27,13 @@
                   <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="w-full h-full object-cover" loading="lazy">
                 {%- endif -%}
               </a>
-              <div class="flex-1 min-w-0 pt-1">
-                {%- if product.vendor != blank -%}<p class="text-[9px] uppercase tracking-label text-ink-soft truncate">{{ product.vendor }}</p>{%- endif -%}
-                <a href="{{ product.url }}" class="block text-ui text-ink leading-snug mt-1 hover:underline">{{ product.title }}</a>
-                <div class="flex items-baseline justify-between gap-3 mt-2">
+              <div class="flex-1 min-w-0 self-stretch flex flex-col justify-between py-1">
+                <div>
+                  {%- if product.vendor != blank -%}<p class="text-[9px] uppercase tracking-label text-ink-soft truncate">{{ product.vendor }}</p>{%- endif -%}
+                  <a href="{{ product.url }}" class="block text-ui text-ink leading-snug mt-1 hover:underline">{{ product.title }}</a>
+                </div>
+                <div>
+                <div class="flex items-baseline justify-between gap-3">
                   <p class="text-label text-ink">{% render 'price-formatted', price: product.price %}</p>
                   {%- if product.available -%}
                     <button type="button" class="shrink-0 text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-look-add>+ Add</button>
@@ -40,6 +43,7 @@
                 </div>
 
                 {%- comment -%} Inline size reveal (hidden until + Add) — 44px borderless chips {%- endcomment -%}
+                {%- comment -%} (price row + reveal live in the bottom group of the justified column) {%- endcomment -%}
                 {%- if product.available -%}
                   <div class="hidden mt-3" data-look-sizes>
                     {%- if product.has_only_default_variant -%}
@@ -56,6 +60,7 @@
                     {%- endif -%}
                   </div>
                 {%- endif -%}
+                </div>
               </div>
             </div>
           {%- endfor -%}
@@ -63,9 +68,9 @@
           {%- comment -%} Add all — first available variant per product; ids server-rendered {%- endcomment -%}
           {%- assign addable = 0 -%}{%- capture add_ids -%}{%- for product in block.settings.products -%}{%- if product.available -%}{%- assign addable = addable | plus: 1 -%}{% if addable > 1 %},{% endif %}{{ product.selected_or_first_available_variant.id }}{%- endif -%}{%- endfor -%}{%- endcapture -%}
           {%- if addable > 1 -%}
-            <div class="ss26-drawer__foot fixed bottom-0 bg-ground border-t border-line p-4 md:p-6">
+            <div class="ss26-drawer__foot sticky bottom-0 bg-ground border-t border-line py-4 -mx-4 md:-mx-6 px-4 md:px-6">
               <button type="button" class="w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui font-medium uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft" data-look-add-all="{{ add_ids | strip }}">
-                <span data-label>Add all</span>
+                <span data-label>Add all to cart</span>
               </button>
             </div>
           {%- endif -%}

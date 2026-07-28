@@ -1,7 +1,7 @@
 import { toAriaBoolean } from '@/core/utils/a11y'
 import FocusTrap from '@/core/focusTrap'
 import type { LiteCart } from '@/types/shopify'
-import type { CartAPIEvent } from '@/core/cartAPI'
+import CartAPI, { type CartAPIEvent } from '@/core/cartAPI'
 
 import BaseComponent from '@/components/base'
 import Backdrop from '@/components/backdrop'
@@ -59,6 +59,11 @@ export default class AJAXCart extends BaseComponent {
 
     document.body.addEventListener('click', this.onBodyClick)
 
+    // Open on ADD only — UPDATE just syncs state. (Quantity changes and the SS26
+    // shop-the-look silent adds update the cart without stealing the foreground.)
+    this.onCartAdd = this.onCartAdd.bind(this)
+    window.addEventListener(CartAPI.EVENTS.ADD, this.onCartAdd)
+
     // Set empty state based on initial cart data
     this.setEmpty(cartData.item_count === 0)
 
@@ -68,6 +73,7 @@ export default class AJAXCart extends BaseComponent {
   }
 
   destroy() {
+    window.removeEventListener(CartAPI.EVENTS.ADD, this.onCartAdd)
     this.focusTrap.destroy()
 
     document.body.classList.remove(classes.bodyCartOpen)    
@@ -124,7 +130,9 @@ export default class AJAXCart extends BaseComponent {
     const { cart } = e.detail
 
     this.setEmpty(cart.item_count === 0)
-    
+  }
+
+  onCartAdd() {
     this.open()
   }
 

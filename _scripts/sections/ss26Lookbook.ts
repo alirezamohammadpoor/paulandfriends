@@ -103,7 +103,7 @@ export default class SS26LookbookSection extends BaseSection {
     const item = btn.closest(selectors.item) as HTMLElement
     try {
       btn.classList.add('opacity-40', 'pointer-events-none')
-      await CartAPI.addItems([Number(btn.dataset.lookVariant)])
+      await CartAPI.addItems([Number(btn.dataset.lookVariant)], { silentAdd: true })
       // confirm + collapse (annotated flow from the size-picker state)
       const sizes = item.querySelector(selectors.sizes) as HTMLElement
       sizes.classList.add('hidden')
@@ -113,7 +113,7 @@ export default class SS26LookbookSection extends BaseSection {
         add.classList.remove('hidden', 'underline')
         add.classList.add('text-muted', 'pointer-events-none')
       }
-      this.close()
+      // stay open — the shopper may want more of the look
     } catch (err) {
       console.error(err)
       btn.classList.remove('opacity-40', 'pointer-events-none')
@@ -127,9 +127,9 @@ export default class SS26LookbookSection extends BaseSection {
     try {
       btn.classList.add('opacity-60', 'pointer-events-none')
       if (label) label.textContent = 'Adding…'
-      await CartAPI.addItems(ids)
+      await CartAPI.addItems(ids, { silentAdd: true })
       if (label) label.textContent = 'Added'
-      this.close()
+      // stay open
     } catch (err) {
       console.error(err)
       if (label) label.textContent = 'Add all'
