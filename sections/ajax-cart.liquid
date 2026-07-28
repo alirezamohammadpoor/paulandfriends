@@ -14,7 +14,7 @@
       <div class="ajax-cart__header">
         <span class="ajax-cart__header-label text-meta md:text-label font-medium leading-none text-ink">Bag&nbsp;(<span data-cart-count>{{ cart.item_count }}</span>)</span>
         {%- comment -%}TOKEN-GAP: Figma 49:245 draws the desktop × at 20px; text-icon token is 18 (used as-is on mobile per 49:288){%- endcomment -%}
-        <button data-ajax-cart-close type="button" class="ajax-cart__close px-2.5 -mx-2.5 text-icon md:text-[20px] leading-none text-ink hover:text-muted transition-colors" aria-label="Close cart">&times;</button>
+        <button data-ajax-cart-close type="button" class="ajax-cart__close px-2.5 -mx-2.5 text-ink hover:text-muted transition-colors" aria-label="Close cart">{% render 'icon-close' %}</button>
       </div>
 
       {% render 'cart-body', free_shipping_threshold: section.settings.free_shipping_threshold %}

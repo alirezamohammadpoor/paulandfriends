@@ -13,36 +13,36 @@ const classes = {
 export default class HeaderCartControl extends BaseComponent {
   static TYPE = 'header-cart-control'
 
-  count: HTMLElement
+  counts: HTMLElement[]
 
   constructor(el: HTMLElement) {
     super(el, {
       watchCartUpdate: true,
     })
 
-    this.count = this.qs(selectors.count)
+    this.counts = this.qsa(selectors.count) as HTMLElement[]
   }
 
   onCartUpdate(e: CartAPIEvent) {
     const { cart } = e.detail
 
-    const previous = this.count.innerText
+    const previous = this.counts[0]?.innerText
     const next = cart.item_count.toString()
 
-    this.count.innerText = next
+    this.counts.forEach(c => { c.innerText = next })
     this.el.classList.toggle(classes.hasItems, cart.item_count > 0)
 
     // Subtle bump when the count actually changes (e.g. add to bag) — confirms the cart heard
     // the action. WAAPI keeps it hardware-accelerated and self-cleaning; skipped on reduced motion.
     if (next !== previous && !prefersReducedMotion()) {
-      this.count.animate(
+      this.counts.forEach(c => c.animate(
         [
           { transform: 'scale(1)' },
           { transform: 'scale(1.22)' },
           { transform: 'scale(1)' }
         ],
         { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
-      )
+      ))
     }
   }
 }

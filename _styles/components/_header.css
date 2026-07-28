@@ -63,10 +63,11 @@ header.header .container {
   }
 }
 
-/* Cart count — inline-block so the add-to-bag bump (WAAPI scale in headerCartControl) can
-   transform it (transforms don't apply to inline elements). */
+/* Cart count — transform origin for the add-to-bag bump (WAAPI scale in headerCartControl).
+   Display is set per-instance in the markup (the superscript is absolute, the desktop count
+   uses lg:inline-block) so `hidden` keeps working — an unlayered display rule here would
+   beat the utility. */
 [data-component="header-cart-control"] [data-count] {
-  display: inline-block;
   transform-origin: center;
 }
 
