@@ -1,7 +1,7 @@
 {% doc %}
   Predictive search — desktop only. The "Search" toggle (right utility) opens an input over the
-  LEFT side of the header, covering the nav links (they fade out); the panel drops full-bleed
-  below the header on the page grid — rail (cols 1–2) + product cards (cols 3–12).
+  RIGHT side of the header, covering the utility cluster (it fades out; the nav stays); the panel
+  drops full-bleed below the header on the page grid — rail (cols 1–2) + product cards (cols 3–12).
   Figma 611:488 (idle) / 621:505 (typed results). Mobile uses the search drawer.
 
   Idle: RECENT searches (+ Clear) in the rail — POPULAR links as the no-history fallback —
@@ -12,9 +12,10 @@
 <div id="header-search" class="header-search hidden lg:block" data-component="search-overlay">
   <button type="button" class="header-search__toggle text-label text-ink hover:underline" data-search-toggle aria-controls="header-search-panel" aria-expanded="false">Search</button>
 
-  {%- comment -%} Input — absolute over the header's left half (containing block = .header-bar).
-      Ends 5rem before centre so it never touches the centred wordmark. {%- endcomment -%}
-  <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form absolute inset-y-0 left-0 right-[calc(50%_+_5rem)] z-2 flex items-center gap-3 bg-ground" data-search-form>
+  {%- comment -%} Input — absolute over the header's RIGHT half (containing block = .header-bar),
+      covering the utility cluster while open. Starts 5rem after centre so it never
+      touches the centred wordmark. {%- endcomment -%}
+  <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form absolute inset-y-0 right-0 left-[calc(50%_+_5rem)] z-2 flex items-center gap-3 bg-ground" data-search-form>
     <span class="shrink-0 text-ink" aria-hidden="true">{% render 'icon-search' %}</span>
     <label class="sr-only" for="header-search-input">Search</label>
     <input

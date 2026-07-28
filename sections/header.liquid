@@ -26,9 +26,7 @@
                 {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
                 <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
                   <div class="container pt-6 pb-8">
-                    <p class="text-meta text-ink">{{ link.title }}</p>
-
-                    <div class="grid grid-cols-4 gap-4 mt-8">
+                    <div class="grid grid-cols-4 gap-4">
                       {%- if lh == 'brands' -%}
                         {%- comment -%} Brands: children split across 3 plain columns + View all (Figma 154:2) {%- endcomment -%}
                         {%- assign per_col = link.links.size | plus: 2 | divided_by: 3 -%}
@@ -104,9 +102,6 @@
                       </div>
                     </div>
 
-                    {%- if lh == 'brands' -%}
-                      <a href="{{ routes.collections_url }}" class="inline-flex items-center gap-1.5 text-body text-ink hover:underline mt-8">View all brands <span aria-hidden="true">&rarr;</span></a>
-                    {%- endif -%}
                   </div>
                 </div>
               </div>

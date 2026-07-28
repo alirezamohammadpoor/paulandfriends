@@ -16,7 +16,7 @@ header.header .container {
 }
 
 /* ── Header search — the "Search" toggle (right utility) opens an input over the LEFT side of
-   the header; the nav links fade out beneath it while the wordmark and right utility stay put.
+   the header; the utility cluster fades beneath it while the wordmark and nav stay put.
    The panel drops full-bleed below the header (Figma 611:488 / 621:505). Everything fades on
    opacity/visibility (no display:none) so enter/exit can transition — ease-out, <300ms. ── */
 .header-search__form {
@@ -35,11 +35,12 @@ header.header .container {
 .header[data-search-open="true"] .header-search__toggle {
   display: none;
 }
-/* Nav links yield to the input — they're covered anyway; fading avoids bleed-through */
-.header-nav {
+/* Utility cluster yields to the input — it's covered anyway; fading avoids bleed-through.
+   The nav stays visible while searching (input lives on the right since the revision). */
+.header-utility > :not(#header-search) {
   transition: opacity 200ms var(--ease-out-power4);
 }
-.header[data-search-open="true"] .header-nav {
+.header[data-search-open="true"] .header-utility > :not(#header-search) {
   opacity: 0;
   pointer-events: none;
 }
