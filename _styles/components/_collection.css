@@ -4,20 +4,20 @@
    Brand landing (295:993 / 295:1163) rows sit looser: 71px / 73px. */
 .product-grid,
 .results-display ul {
-  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-1;
+  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2;
 
-  row-gap: 23px;
+  row-gap: 46px;
 
   @media (min-width: 48rem) {
-    row-gap: 45px;
+    row-gap: 90px;
   }
 }
 
 .product-grid.product-grid--brand {
-  row-gap: 71px;
+  row-gap: 142px;
 
   @media (min-width: 48rem) {
-    row-gap: 73px;
+    row-gap: 146px;
   }
 }
 

@@ -194,12 +194,12 @@
   @apply text-ink border-ink;
 }
 .cross-sell__grid {
-  @apply grid grid-cols-2 lg:grid-cols-4 gap-x-1;
+  @apply grid grid-cols-2 lg:grid-cols-4 gap-x-2;
 
-  row-gap: 23px;
+  row-gap: 46px;
 }
 @media (min-width: 48rem) {
   .cross-sell__grid {
-    row-gap: 45px;
+    row-gap: 90px;
   }
 }
