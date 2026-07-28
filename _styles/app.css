@@ -337,6 +337,7 @@ img.lazy-image {
 @import './components/_collection.css';
 @import './components/_product.css';
 @import './components/_article.css';
+@import './components/_ss26.css';
 @import './components/_section.css';
 @import './components/_graphic-cover.css';
 @import './components/_newsletter-form.css';

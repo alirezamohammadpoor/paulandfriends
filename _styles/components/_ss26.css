@@ -1,0 +1,75 @@
+/* ── SS26 lookbook (Figma 753:341) ─────────────────────────────────────── */
+
+/* Hotspot dot — 8px ink circle + 1.5px ground ring (icon-set stroke weight),
+   with an invisible 24px hit area (WCAG 2.5.8). */
+.ss26-hotspot {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.ss26-hotspot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 1.5px var(--color-ground);
+  transition: transform 200ms var(--ease-out-power4);
+}
+@media (hover: hover) {
+  .ss26-hotspot:hover::before {
+    transform: scale(1.4);
+  }
+}
+
+/* Drawer panel — right drawer ≥md (440px, hairline left edge), bottom sheet
+   below md (90% height). Same enter/exit grammar as the theme's drawers. */
+.ss26-drawer__panel {
+  inset-block: auto 0;
+  left: 0;
+  right: 0;
+  height: 90dvh;
+  border-top: 1px solid var(--color-line);
+  translate: 0 100%;
+  transition: translate 450ms var(--ease-out-power4);
+}
+.ss26-drawer[aria-hidden="false"] .ss26-drawer__panel {
+  translate: 0 0;
+  transition: translate 600ms var(--ease-out-power4);
+}
+@media (min-width: 48rem) {
+  .ss26-drawer__panel {
+    inset-block: 0;
+    left: auto;
+    right: 0;
+    width: 440px;
+    height: 100dvh;
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+    translate: 100% 0;
+  }
+  .ss26-drawer[aria-hidden="false"] .ss26-drawer__panel {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss26-drawer__panel {
+    transition: none;
+  }
+}
+
+/* Pinned Add-all matches the panel's footprint */
+.ss26-drawer__foot {
+  left: 0;
+  right: 0;
+}
+@media (min-width: 48rem) {
+  .ss26-drawer__foot {
+    left: auto;
+    width: 440px;
+  }
+}

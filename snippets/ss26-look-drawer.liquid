@@ -1,0 +1,76 @@
+{% doc %}
+  Shop the look drawer — Figma 755:378 (v2) + size-picker state 756:387.
+  One fixed container: right drawer ≥md, bottom sheet below md. A panel per look
+  (server-rendered); JS shows the panel for the triggered look. Product cards
+  image-left 160×200; "+ Add" reveals an inline borderless size-chip row (PDP
+  grammar) for multi-size products, adds directly for One Size. "Add all" adds
+  each product's first available variant. Flat, no scrim (invisible click-catcher).
+  @param {object} blocks - section.blocks
+{% enddoc %}
+<div class="ss26-drawer fixed inset-0 z-[var(--z-drawer)] pointer-events-none" data-look-drawer aria-hidden="true" role="dialog" aria-label="Shop the look">
+  <div data-look-drawer-backdrop class="absolute inset-0 opacity-0"></div>
+
+  <div data-look-drawer-panel class="ss26-drawer__panel absolute bg-ground overflow-y-auto">
+    <div class="flex items-start justify-between gap-4 p-4 md:p-6 pb-0 md:pb-0">
+      <p class="text-ui font-medium text-ink">Shop the look</p>
+      <button type="button" data-look-drawer-close class="p-2.5 -m-2.5 text-ink hover:text-muted transition-colors" aria-label="Close">{% render 'icon-close' %}</button>
+    </div>
+
+    {%- for block in blocks -%}
+      {%- if block.settings.products.count > 0 -%}
+        <div class="ss26-drawer__look hidden px-4 md:px-6 pt-6 pb-28" data-look-panel="{{ forloop.index0 }}">
+          {%- for product in block.settings.products -%}
+            {%- assign v = product.selected_or_first_available_variant -%}
+            <div class="ss26-drawer__item flex items-start gap-4 py-4 {% unless forloop.first %}border-t border-line{% endunless %}" data-look-item data-product-handle="{{ product.handle }}">
+              <a href="{{ product.url }}" class="block w-[120px] md:w-[160px] shrink-0 aspect-[4/5] bg-placeholder overflow-hidden">
+                {%- if product.featured_image -%}
+                  <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="w-full h-full object-cover" loading="lazy">
+                {%- endif -%}
+              </a>
+              <div class="flex-1 min-w-0 pt-1">
+                {%- if product.vendor != blank -%}<p class="text-[9px] uppercase tracking-label text-ink-soft truncate">{{ product.vendor }}</p>{%- endif -%}
+                <a href="{{ product.url }}" class="block text-ui text-ink leading-snug mt-1 hover:underline">{{ product.title }}</a>
+                <div class="flex items-baseline justify-between gap-3 mt-2">
+                  <p class="text-label text-ink">{% render 'price-formatted', price: product.price %}</p>
+                  {%- if product.available -%}
+                    <button type="button" class="shrink-0 text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-look-add>+ Add</button>
+                  {%- else -%}
+                    <span class="shrink-0 text-label text-muted">Sold out</span>
+                  {%- endif -%}
+                </div>
+
+                {%- comment -%} Inline size reveal (hidden until + Add) — 44px borderless chips {%- endcomment -%}
+                {%- if product.available -%}
+                  <div class="hidden mt-3" data-look-sizes>
+                    {%- if product.has_only_default_variant -%}
+                      <button type="button" class="text-meta font-medium text-ink underline underline-offset-4" data-look-variant="{{ v.id }}">Add &mdash; One size</button>
+                    {%- else -%}
+                      <p class="text-meta text-muted mb-1.5">Select a size</p>
+                      <div class="flex flex-wrap gap-2 -ml-0">
+                        {%- for variant in product.variants -%}
+                          <button type="button"
+                            class="inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label leading-none {% if variant.available %}text-ink hover:underline underline-offset-4 decoration-1{% else %}text-disabled line-through cursor-not-allowed{% endif %}"
+                            {% if variant.available %}data-look-variant="{{ variant.id }}"{% else %}disabled{% endif %}>{{ variant.title }}</button>
+                        {%- endfor -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+
+          {%- comment -%} Add all — first available variant per product; ids server-rendered {%- endcomment -%}
+          {%- assign addable = 0 -%}{%- capture add_ids -%}{%- for product in block.settings.products -%}{%- if product.available -%}{%- assign addable = addable | plus: 1 -%}{% if addable > 1 %},{% endif %}{{ product.selected_or_first_available_variant.id }}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+          {%- if addable > 1 -%}
+            <div class="ss26-drawer__foot fixed bottom-0 bg-ground border-t border-line p-4 md:p-6">
+              <button type="button" class="w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui font-medium uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft" data-look-add-all="{{ add_ids | strip }}">
+                <span data-label>Add all</span>
+              </button>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>

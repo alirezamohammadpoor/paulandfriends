@@ -92,6 +92,31 @@ const CartAPI = {
   },
 
   /**
+   * Add one or more variants by id (SS26 shop-the-look drawer). Dispatches the same
+   * UPDATE + ADD events as the form path so the cart drawer + counts react identically.
+   */
+  async addItems(variantIds: number[]): Promise<LiteCart> {
+    const response = await fetch(`${this.routes.cart_add_url}.js`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ items: variantIds.map(id => ({ id, quantity: 1 })) })
+    })
+
+    if (!response.ok) {
+      throw new Error('One of the items is not available.')
+    }
+
+    const cart = await this.getCart()
+    this.dispatch(CartAPI.EVENTS.UPDATE, cart)
+    this.dispatch(CartAPI.EVENTS.ADD, cart)
+    return cart
+  },
+
+  /**
    * Change the quantity of an item in the users cart
    * Item is specified by line_item key
    * https://shopify.dev/api/ajax/reference/cart#post-locale-cart-change-js

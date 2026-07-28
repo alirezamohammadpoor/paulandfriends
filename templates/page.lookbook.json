@@ -1,85 +1,134 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
-      "type": "lookbook",
+      "type": "ss26-lookbook",
       "blocks": {
-        "hero": {
-          "type": "hero",
+        "look-1": {
+          "type": "look",
           "settings": {
-            "eyebrow": "F/W 2025 — WORKSHOP",
-            "heading": "Built for the colder months",
-            "caption": "Workshop overshirt, Daily crewneck, Five-pocket trouser  ·  Photographed in Stockholm"
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/1.jpg",
+            "layout": "offset-left",
+            "standfirst": "A washed green crew over the white Rory polo, collar out. Navy Eddie trousers, suede drivers, and the Porter tote carried flat.",
+            "products": [
+              "paul-friends-tyler-sweatshirt-distressed-2",
+              "paul-friends-rory-l-s-polo-4",
+              "paul-friends-eddie-trousers",
+              "porter-2-way-helmet-bag",
+              "paul-friends-driver-shoe"
+            ]
           }
         },
-        "chapter_1": {
-          "type": "chapter",
+        "look-2": {
+          "type": "look",
           "settings": {
-            "index_label": "01  ·  THE OVERSHIRT",
-            "layout": "image_left",
-            "product_1": "workshop-overshirt",
-            "x_1": 51,
-            "y_1": 35,
-            "product_2": "five-pocket-trouser",
-            "x_2": 43,
-            "y_2": 68,
-            "notes_title": "NOTES",
-            "notes_body": "The Workshop Overshirt sits between a shirt and a jacket. Stone organic cotton, mid-weight twill, four front pockets. Worn open in early autumn, buttoned closed by November.",
-            "shop_title": "SHOP THIS LOOK",
-            "shop_product_1": "workshop-overshirt",
-            "shop_product_2": "ribbed-crew-knit"
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/2.jpg",
+            "layout": "half",
+            "standfirst": "The red Rory polo worn open over pale David denim — spring in two pieces.",
+            "products": [
+              "paul-friends-rory-l-s-polo-3",
+              "paul-friends-david-relaxed-cut-5-pocket-denim-4",
+              "paul-friends-driver-shoe"
+            ]
           }
         },
-        "chapter_2": {
-          "type": "chapter",
+        "look-3": {
+          "type": "look",
           "settings": {
-            "index_label": "02  ·  THE LAYER",
-            "layout": "full",
-            "product_1": "daily-crewneck",
-            "x_1": 42,
-            "y_1": 40,
-            "product_2": "denim-jacket",
-            "x_2": 62,
-            "y_2": 59
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/3.jpg",
+            "layout": "half",
+            "standfirst": "Terry on terry: the Theo full zip with its shorts, a Sailor stripe underneath, merino socks pulled high.",
+            "products": [
+              "paul-friends-theo-full-zip-3",
+              "paul-friends-gavin-shorts-distressed-5",
+              "paul-friends-sailor",
+              "paul-friends-rib-merino-sock"
+            ]
           }
         },
-        "chapter_3": {
-          "type": "chapter",
+        "look-4": {
+          "type": "look",
           "settings": {
-            "index_label": "03  ·  THE FINISH",
-            "layout": "image_right",
-            "product_1": "five-pocket-trouser",
-            "x_1": 23,
-            "y_1": 51,
-            "notes_title": "PHOTOGRAPHED IN STOCKHOLM",
-            "notes_body": "Shot at the flagship on Norrlandsgatan, Stockholm. October 2025. Garments are mid-weight wool and organic cotton, finished in Portugal and Italy."
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/4.jpg",
+            "layout": "offset-right",
+            "standfirst": "The knit is the point here — Tellus linen in soft yellow, worn with nothing to argue with it.",
+            "products": [
+              "paul-friends-tellus-linen-sweater-6"
+            ],
+            "hotspot_x": 48,
+            "hotspot_y": 38
           }
         },
-        "shop": {
-          "type": "shop_grid",
+        "look-5": {
+          "type": "look",
           "settings": {
-            "title": "SHOP THE LOOKBOOK",
-            "collection": "new-arrivals",
-            "product_limit": 4
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/5.jpg",
+            "layout": "full-bleed",
+            "standfirst": "Brown corduroy Matthew shirt over a Sailor stripe, raw David denim, the Tärnsjö belt just visible.",
+            "products": [
+              "paul-friends-matthew-shirt-2",
+              "paul-friends-sailor-2",
+              "paul-friends-david-relaxed-cut-5-pocket-denim-6",
+              "paul-friends-tarnsjo-skinny-leather-belt-2"
+            ]
+          }
+        },
+        "look-6": {
+          "type": "look",
+          "settings": {
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/6.jpg",
+            "layout": "offset-left",
+            "standfirst": "A plum Crew tee and the flower-print silk scarf — the scarf does the talking.",
+            "products": [
+              "paul-friends-crew-distressed-tee-2",
+              "paul-friends-flower-print-silk-scarf"
+            ]
+          }
+        },
+        "look-7": {
+          "type": "look",
+          "settings": {
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/7.jpg",
+            "layout": "offset-right",
+            "standfirst": "Sage Lucas tee, ecru Eddie trousers, the rust Tellus tied at the waist for later.",
+            "products": [
+              "paul-friends-lucas-t-shirt",
+              "paul-friends-eddie-trousers-2",
+              "paul-friends-tellus-linen-sweater-3"
+            ]
+          }
+        },
+        "look-8": {
+          "type": "look",
+          "settings": {
+            "image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/8.jpg",
+            "layout": "offset-left",
+            "standfirst": "The ecru Stan overshirt, collar standing, buttoned once.",
+            "products": [
+              "paul-friends-stan-overshirt-2"
+            ],
+            "hotspot_x": 52,
+            "hotspot_y": 42
           }
         }
       },
       "block_order": [
-        "hero",
-        "chapter_1",
-        "chapter_2",
-        "chapter_3",
-        "shop"
+        "look-1",
+        "look-2",
+        "look-3",
+        "look-4",
+        "look-5",
+        "look-6",
+        "look-7",
+        "look-8"
       ],
-      "settings": {}
+      "settings": {
+        "hero_image_url": "https://www.paul-friends.com/wp-content/uploads/2026/05/9.jpg",
+        "hero_eyebrow": "SS26",
+        "hero_title": "Nine looks for a lighter season",
+        "lede": "Nine looks, one room. We photographed the spring wardrobe the way it will be worn — layered loosely, colour kept low, one bright note at a time.",
+        "intro": "Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.",
+        "credit_line": "Photographer — William Coutts"
+      }
     }
   },
   "order": [

@@ -1,0 +1,13 @@
+{% doc %}
+  SS26 hotspot dot — 8px ink circle + 1.5px ground ring (matches the icon set's stroke),
+  positioned by block percentages; opens the same look drawer as the text trigger.
+  @param {object} block
+  @param {number} index
+{% enddoc %}
+<button
+  type="button"
+  class="ss26-hotspot"
+  style="left: {{ block.settings.hotspot_x }}%; top: {{ block.settings.hotspot_y }}%;"
+  data-look-trigger="{{ index }}"
+  aria-label="Shop this piece"
+></button>
