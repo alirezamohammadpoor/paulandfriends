@@ -34,7 +34,9 @@ export default class AJAXCartSection extends BaseSection {
     // Keep the drawer header "Bag (N)" count live (Figma 49:243) — nothing else writes it
     this.onCartUpdateBound = (e: Event) => {
       const { cart } = (e as CartAPIEvent).detail
-      const countEl = this.qs(selectors.cartCount)
+      // container.querySelector, NOT the scoped qs — the count sits inside the ajax-cart
+      // component boundary, which scoped queries deliberately refuse to cross.
+      const countEl = this.container.querySelector(selectors.cartCount)
       if (countEl) countEl.textContent = String(cart.item_count)
     }
     window.addEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdateBound)
