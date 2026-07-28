@@ -5,7 +5,9 @@
 
   /* Mobile: single block (Embla swipe). Desktop: thumbnail rail + stacked image column. */
   &[aria-current="true"] {
-    @apply block lg:flex lg:items-start lg:gap-4;
+    /* Desktop: subgrid over the wrapper's cols 1–6 (50%) — thumb rail col 1, images cols 2–6,
+       so every gallery edge sits on the 12-col page grid. */
+    @apply block lg:grid lg:grid-cols-subgrid lg:col-span-6;
   }
 
   .embla__viewport {
@@ -22,18 +24,19 @@
     @apply lg:mb-1;
   }
   .product-detail-gallery__slideshow {
-    @apply lg:flex-1 lg:min-w-0;
+    @apply lg:col-start-2 lg:col-span-5 lg:min-w-0;
   }
 }
 
 /* Gallery thumbnail rail — desktop only, vertical sticky rail left of the stacked images; mobile uses the 1/N counter */
 .pdg-thumbs {
-  @apply hidden lg:flex lg:flex-col lg:gap-2 lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_0.5rem)] lg:self-start lg:shrink-0;
+  /* The rail fills its col-1 track: left edge on the page margin (aligned with the
+     header nav), right edge one gutter from the image — both grid-true. */
+  @apply hidden lg:flex lg:flex-col lg:gap-2 lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_0.5rem)] lg:self-start lg:w-full;
 }
 .pdg-thumb {
-  @apply block aspect-[4/5] bg-placeholder cursor-pointer overflow-hidden p-0 border-0;
-
-  width: 72px;
+  /* Fluid: fills the col-1 track (≈101px at 1440) so the rail is a true grid column */
+  @apply block w-full aspect-[4/5] bg-placeholder cursor-pointer overflow-hidden p-0 border-0;
 }
 .pdg-thumb img {
   /* object-cover (matches the main slide) — fills the thumb tile */

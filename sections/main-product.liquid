@@ -5,10 +5,12 @@
 <div data-section-id="{{ section.id }}" data-section-type="product" data-product-handle="{{ product.handle }}">
   <div class="container pt-2 pb-7 lg:pb-12">
     {%- comment -%} Gallery ~47% (Figma 624/1440, 4:5); info cluster centred in its column. {%- endcomment -%}
-    <div class="lg:grid lg:grid-cols-[624fr_640fr] lg:gap-x-16">
+    {%- comment -%} 12-col page grid (grid law): gallery = cols 1–6 (50% — subgrid: thumb rail
+        col 1, images cols 2–6), cols 7–8 = breathing gap, info rail = cols 9–12 flush right. {%- endcomment -%}
+    <div class="lg:grid-page">
       {%- comment -%} Gallery is full-bleed below lg: negative margin cancels the container's inline padding (8px → 16px at md), reset at lg where the grid takes over. {%- endcomment -%}
-      <div class="-mx-2 md:-mx-4 lg:mx-0">{% render 'product-detail-gallery', product: product, current_variant: current_variant %}</div>
-      <div><div class="lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_1rem)]">{% render 'product-detail-form', product: product, current_variant: current_variant %}</div></div>
+      <div class="-mx-2 md:-mx-4 lg:mx-0 lg:col-span-6 lg:grid lg:grid-cols-subgrid">{% render 'product-detail-gallery', product: product, current_variant: current_variant %}</div>
+      <div class="lg:col-start-9 lg:col-span-4"><div class="lg:sticky lg:top-[calc(var(--header-bottom,var(--header-height))_+_1rem)]">{% render 'product-detail-form', product: product, current_variant: current_variant %}</div></div>
     </div>
   </div>
 
