@@ -71,7 +71,21 @@
       {%- if show_brand and product.vendor != blank -%}
         <p class="text-[8px] md:text-[9px] uppercase tracking-label text-ink truncate">{{ product.vendor }}</p>
       {%- endif -%}
-      <p class="text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px]">{{ product.title }}</p>
+      {%- if size_option and product.available -%}
+        {%- comment -%} V1 hover swap (Figma 750:797): name blur-morphs into the size run on
+            hover/focus — zero layout shift, brand + price stay. Sold-out products keep the
+            static name (the image chip carries the state). {%- endcomment -%}
+        <p class="card-swap text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px]">
+          <span class="card-swap__name truncate">{{ product.title }}</span>
+          <span class="card-swap__sizes whitespace-nowrap" aria-hidden="true">
+            {%- for value in size_option.values limit: 9 -%}
+              <span class="{% unless value.available %}text-disabled line-through{% endunless %}{% unless forloop.last %} mr-2{% endunless %}">{{ value }}</span>
+            {%- endfor -%}
+          </span>
+        </p>
+      {%- else -%}
+        <p class="text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px] truncate">{{ product.title }}</p>
+      {%- endif -%}
       <div class="flex items-center justify-between gap-2 mt-[9px] md:mt-2">
         <p class="text-[10px] md:text-label text-ink leading-none">
           {%- if is_on_sale -%}<s class="text-muted mr-1">{% render 'price-formatted', price: compare_at %}</s>{%- endif -%}
@@ -93,31 +107,5 @@
       </div>
     </a>
 
-    {%- comment -%} Hover expansion — Figma 159:33: sizes text row + 14px swatches below the caption (desktop only) {%- endcomment -%}
-    {%- if size_option or color_option -%}
-      <div class="product-card__expand hidden md:block absolute top-full inset-x-0 z-1 bg-ground pt-1.5 pb-3 opacity-0 invisible transition-opacity duration-150 group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible" aria-hidden="true">
-        {%- if size_option -%}
-          <div class="flex items-center gap-2.5">
-            {%- for value in size_option.values limit: 8 -%}
-              <span class="text-label leading-none {% if value.available %}text-ink{% else %}text-disabled{% endif %}">{{ value }}</span>
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-        {%- if color_option and color_option.values.size > 0 -%}
-          <div class="flex items-center gap-2 mt-3.5">
-            {%- for value in color_option.values limit: 5 -%}
-              {%- if value.swatch.color -%}
-                <span class="block w-3.5 h-3.5" style="background:rgb({{ value.swatch.color.rgb }})" title="{{ value.name | escape }}"></span>
-              {%- elsif value.swatch.image -%}
-                <span class="block w-3.5 h-3.5 bg-cover bg-center" style="background-image:url({{ value.swatch.image | image_url: width: 28 }})" title="{{ value.name | escape }}"></span>
-              {%- else -%}
-                {%- capture cc_hex2 -%}{% render 'color-swatch-hex', label: value.name %}{%- endcapture -%}
-                {%- if cc_hex2 != blank -%}<span class="block w-3.5 h-3.5" style="background:{{ cc_hex2 }}" title="{{ value.name | escape }}"></span>{%- endif -%}
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-      </div>
-    {%- endif -%}
   </div>
 {% endif %}

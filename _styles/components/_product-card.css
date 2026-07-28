@@ -39,3 +39,39 @@
     transition-duration: 0.25s;
   }
 }
+
+/* ── V1 hover size swap (Figma 750:797) — the name line blur-morphs into the size run on
+   hover/focus. Both layers share one grid cell: zero layout shift, 140ms crossfade (the
+   ATC-label grammar). Desktop pointer only — touch keeps the static name. Sold-out sizes
+   arrive pre-struck from Liquid; fully sold-out cards never render the swap. ── */
+.card-swap {
+  display: grid;
+}
+.card-swap > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 140ms ease, filter 140ms ease;
+}
+.card-swap__sizes {
+  opacity: 0;
+  filter: blur(3px);
+  overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .card-swap__name,
+  .product-card:focus-within .card-swap__name {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  .product-card:hover .card-swap__sizes,
+  .product-card:focus-within .card-swap__sizes {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-swap > span {
+    transition: opacity 120ms ease;
+    filter: none !important;
+  }
+}

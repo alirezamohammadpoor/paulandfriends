@@ -1,6 +1,7 @@
 {%- comment -%}
-  Chip atom — NEW / SALE pill (Figma 63:4; in-card spec 19:55 desktop / 19:69 mobile).
-  White ground, no border, ink-soft Medium caps. 14px tall mobile, 18px desktop.
-  Params: label (default 'NEW')
+  Chip atom — New / Sale / Sold out (Figma 63:4; in-card 19:55 / 19:69).
+  10px Medium, true flex centring (no baseline hack), antialiased so the
+  reversed variant doesn't halate — 8–9px rendered visibly soft.
+  Params: label (default 'New'), variant ('black' reverses)
 {%- endcomment -%}
-<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-[8px] h-4 px-1 md:text-[9px] md:h-[18px] md:px-1 pt-[2px] font-medium leading-none">{{ label | default: 'New' }}</span>
+<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-[10px] h-[18px] px-1.5 md:h-5 font-medium leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label | default: 'New' }}</span>
