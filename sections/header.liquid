@@ -99,9 +99,9 @@
                           {%- comment -%} Hover layer — JS sets src + fades in over the base (brand hover swap) {%- endcomment -%}
                           <img alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" loading="lazy" data-brand-image-swap>
                         </div>
-                        {%- if dd_eyebrow != blank -%}<p class="text-meta text-ink mt-3">{{ dd_eyebrow }}</p>{%- endif -%}
+                        {%- if dd_eyebrow != blank -%}<p class="text-meta text-ink mt-3" data-brand-caption>{{ dd_eyebrow }}</p>{%- endif -%}
                         {%- if dd_cta_label != blank -%}
-                          <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1">{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
+                          <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1" data-brand-cta>{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
                         {%- endif -%}
                       </div>
                     </div>

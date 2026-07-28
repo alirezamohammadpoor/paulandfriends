@@ -32,8 +32,10 @@ export default class HeaderSection extends BaseSection {
     this.qsa('.header-dropdown').forEach(dropdown => {
       const swap = dropdown.querySelector('[data-brand-image-swap]') as HTMLImageElement | null
       if (!swap) return
+      const caption = dropdown.querySelector('[data-brand-caption]') as HTMLElement | null
+      const cta = dropdown.querySelector('[data-brand-cta]') as HTMLAnchorElement | null
       let token = 0
-      dropdown.querySelectorAll<HTMLElement>('[data-brand-image]').forEach(link => {
+      dropdown.querySelectorAll<HTMLAnchorElement>('[data-brand-image]').forEach(link => {
         link.addEventListener('mouseenter', () => {
           const url = link.dataset.brandImage
           if (!url || swap.src === url) return
@@ -43,6 +45,9 @@ export default class HeaderSection extends BaseSection {
             if (my !== token) return
             swap.src = url
             swap.classList.remove('opacity-0')
+            // caption + CTA follow the image so the column always reads as one brand
+            if (caption) caption.textContent = link.textContent?.trim() || ''
+            if (cta) cta.href = link.href
           }
           img.src = url
         })
