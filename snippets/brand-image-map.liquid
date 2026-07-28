@@ -1,0 +1,34 @@
+{% doc %}
+  Brand hover image map — collection handle → approved campaign image URL
+  (user-picked from the sourced approval sheet). Outputs nothing for
+  unmapped handles (no hover swap). Swap to Shopify-hosted files or
+  collection images later without touching the hover mechanics.
+  @param {string} handle - brand collection handle
+{% enddoc %}
+{%- case handle -%}
+  {%- when 'a-p-c' -%}https://www.apc.fr/cdn/shop/files/A.P.C._SURPLUS_01_1.jpg?v=1775118590&width=900
+  {%- when 'acne-studios' -%}https://www.acnestudios.com/on/demandware.static/-/Library-Sites-acne/default/dw8adfb5e2/home/2026/w30/elegance-m.jpg
+  {%- when 'adidas-x-wales-bonner' -%}https://image-cdn.hypb.st/https%3A%2F%2Fbae.hypebeast.com%2Ffiles%2F2026%2F04%2F15%2Fadidas-wales-bonner-ss26-collection-sneakers-release-info-where-to-buy-3.jpg?q=90&w=800&cbr=1&fit=max
+  {%- when 'aspesi' -%}https://aspesi.com/cdn/shop/files/menu_uomo_fp.jpg?v=1782209736&width=900
+  {%- when 'barena-venezia' -%}https://barenavenezia.com/cdn/shop/files/260110_BARENA_UOMO_FW26_LOOK_15_008_4d13deaf-22ff-4182-92cf-33e754fcb3bc.jpg?v=1784116555&width=900
+  {%- when 'birkenstock' -%}https://dxp.birkenstock.com/globalassets/homepages/2026/7.28.26/1774-sales-26-11-mainline-1-1.jpg?width=1024&quality=80
+  {%- when 'carhartt-wip' -%}https://cdn.sanity.io/images/hue6jiar/shared-assets_production/c76be9bfc84ade0ea7333d133cb0d8673854defa-5728x7159.jpg?auto=format&fit=max&w=900&q=75
+  {%- when 'comme-des-garcons-homme' -%}https://image-cdn.hypb.st/https%3A%2F%2Fhypebeast.com%2Fimage%2F2020%2F02%2Fcomme-des-garcons-homme-fall-winter-2020-2021-lookbook-004.jpg?q=90&w=800&cbr=1&fit=max
+  {%- when 'comme-des-garcons-shirt' -%}https://image-cdn.hypb.st/https%3A%2F%2Fhypebeast.com%2Fimage%2F2023%2F06%2Fcomme-des-garcons-shirt-spring-summer-2024-andy-warhol-foundation-paris-fashion-week-1.jpg?q=90&w=800&cbr=1&fit=max
+  {%- when 'converse' -%}https://image-cdn.hypb.st/https%3A%2F%2Fhypebeast.com%2Fimage%2F2025%2F09%2F10%2Four-legacy-work-shop-converse-chuck-70-collaboration-release-info-002.jpg?q=90&w=800&cbr=1&fit=max
+  {%- when 'daiwa-pier39' -%}https://image-cdn.hypb.st/https%3A%2F%2Fhypebeast.com%2Fimage%2F2026%2F03%2F24%2FDAIWA-PIER39-spring-summer-ss-2026-Collection-Release-Info-2.jpg?q=90&w=800&cbr=1&fit=max
+  {%- when 'erl' -%}https://image-cdn.hypb.st/https%3A%2F%2Fhypebeast.com%2Fimage%2F2025%2F01%2F30%2Ferl-eli-russell-linnetz-fw25-5th-anniversary-collection-release-info-3.jpg?q=90&w=800&cbr=1&fit=max
+  {%- when 'frizmworks' -%}https://frizmworks.us/wp-content/uploads/2026/05/FRIZMWORKS_LOOK_1-2990_1024x1024@2x.jpg
+  {%- when 'im-men' -%}https://www.isseymiyake.com/cdn/shop/files/LA_look_2026Jul24_01_07_1920x.jpg?v=1784099000
+  {%- when 'lemaire' -%}https://www.lemaire.fr/cdn/shop/files/LEMAIRE_FW26_WEBSITE_PUSH_4_01.jpg?v=1784723627&width=900
+  {%- when 'lisa-yang' -%}https://se.lisa-yang.com/cdn/shop/files/LISAYANG_CARRYOVER_WW_CARRYOVER_RESHOOT_LONG-SLEEVED-BUTTON-UP-SHIRT-_MIDNIGHT_2025201UM_0024.jpg?v=1780997813&width=800
+  {%- when 'maison-margiela' -%}https://www.maisonmargiela.com/dw/image/v2/AAPK_PRD/on/demandware.static/-/Library-Sites-margiela-shared/default/dwd50bd774/MM/2026/071526Update_AVP_FW26/MM_HPRefresh_071626_Vertical_2.jpg?sw=900
+  {%- when 'marni' -%}https://www.marni.com/dw/image/v2/AAPK_PRD/on/demandware.static/-/Library-Sites-marni-shared/default/dw5b5a50a0/2026_07_08/MSL5a.jpg?sw=900
+  {%- when 'mfpen' -%}https://mfpen.com/cdn/shop/files/250619__mfpen008870_23_bf3d5403-2f4a-4cb0-b26b-72458e1dfdfd.jpg?v=1781172020&width=900
+  {%- when 'our-legacy' -%}https://cdn.sanity.io/images/2eyqe6e4/production/1ebbc349b1562373fae3297d75c700f500c762ca-1367x2052.jpg?auto=format&w=800
+  {%- when 'paul-friends' -%}https://www.paul-friends.com/wp-content/uploads/2026/05/9.jpg
+  {%- when 'phileo' -%}https://phileo.paris/cdn/shop/files/TBS_by_PHILEO_2026SS_Campaign2_8e4e4bba-ad9e-4a0c-9397-e5a50e07c879.jpg?v=1782126366&width=900
+  {%- when 'porter-yoshida-co' -%}https://www.yoshidakaban.com/special/tanker/assets/images/top/slide02.jpg
+  {%- when 'rier' -%}https://www.fhcm.paris/sites/default/files/gal/2.-rier-natural-fleece-ivory-819x1024.png
+  {%- when 'stockholm-surfboard-club' -%}https://cdn.shopify.com/s/files/1/0082/2689/7972/files/homepage_look_1.png?v=1784063554&width=700
+{%- endcase -%}

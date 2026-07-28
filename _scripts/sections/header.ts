@@ -22,6 +22,32 @@ export default class HeaderSection extends BaseSection {
     }
 
     this.setupDropdownDismiss()
+    this.setupBrandHoverImages()
+  }
+
+  // Brands dropdown: hovering a brand link crossfades the image column to that
+  // brand's approved campaign image (snippets/brand-image-map). Last hover wins;
+  // loads are token-guarded so a slow image never stomps a newer hover.
+  setupBrandHoverImages() {
+    this.qsa('.header-dropdown').forEach(dropdown => {
+      const swap = dropdown.querySelector('[data-brand-image-swap]') as HTMLImageElement | null
+      if (!swap) return
+      let token = 0
+      dropdown.querySelectorAll<HTMLElement>('[data-brand-image]').forEach(link => {
+        link.addEventListener('mouseenter', () => {
+          const url = link.dataset.brandImage
+          if (!url || swap.src === url) return
+          const my = ++token
+          const img = new Image()
+          img.onload = () => {
+            if (my !== token) return
+            swap.src = url
+            swap.classList.remove('opacity-0')
+          }
+          img.src = url
+        })
+      })
+    })
   }
 
   // Close a hover dropdown once a link inside it is clicked, so it doesn't linger

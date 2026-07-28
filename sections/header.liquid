@@ -34,7 +34,9 @@
                           <div>
                             {%- assign col_start = col | minus: 1 | times: per_col -%}
                             {%- for child in link.links offset: col_start limit: per_col -%}
-                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                              {%- assign brand_handle = child.url | split: '/' | last -%}
+                              {%- capture brand_img -%}{% render 'brand-image-map', handle: brand_handle %}{%- endcapture -%}
+                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors"{% if brand_img != blank %} data-brand-image="{{ brand_img | strip }}"{% endif %}>{{ child.title }}</a>
                             {%- endfor -%}
                           </div>
                         {%- endfor -%}
@@ -92,8 +94,10 @@
                         endif
                       -%}
                       <div>
-                        <div class="aspect-[340/390] bg-ground overflow-hidden">
-                          {%- if dd_image -%}<img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+                        <div class="aspect-[340/390] bg-placeholder overflow-hidden relative" data-brand-image-frame>
+                          {%- if dd_image -%}<img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" data-brand-image-base>{%- endif -%}
+                          {%- comment -%} Hover layer — JS sets src + fades in over the base (brand hover swap) {%- endcomment -%}
+                          <img alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" loading="lazy" data-brand-image-swap>
                         </div>
                         {%- if dd_eyebrow != blank -%}<p class="text-meta text-ink mt-3">{{ dd_eyebrow }}</p>{%- endif -%}
                         {%- if dd_cta_label != blank -%}
