@@ -19,9 +19,11 @@
   .embla__container {
     @apply lg:block;
   }
-  /* Desktop: 4px gap between the stacked images (mobile carousel = flush slides, unaffected) */
+  /* Desktop: 8px between stacked images — matches the thumbnail stack (one consistent
+     gallery gap; the rail→image 16px gutter stays the structural pause). Mobile carousel
+     keeps flush slides. */
   .embla__slide:not(:last-child) {
-    @apply lg:mb-1;
+    @apply lg:mb-2;
   }
   .product-detail-gallery__slideshow {
     @apply lg:col-start-2 lg:col-span-5 lg:min-w-0;

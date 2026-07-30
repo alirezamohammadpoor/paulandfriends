@@ -25,7 +25,9 @@
   {%- comment -%} Invisible click-catcher — closes on outside click without dimming the page {%- endcomment -%}
   <div data-modal-backdrop class="absolute inset-0 opacity-0"></div>
 
-  <div data-modal-panel class="absolute right-0 top-0 h-full w-full max-w-[440px] bg-ground border-l border-line translate-x-full transition-transform duration-300 ease-[var(--ease-out-power4)] motion-reduce:transition-none overflow-y-auto">
+  {%- comment -%} Width = grid cols 8–12 + right margin (5 tracks + 4 gutters + margin), so the
+      drawer's left edge sits exactly on column 8 — one column left of the info rail. {%- endcomment -%}
+  <div data-modal-panel class="absolute right-0 top-0 h-full w-full lg:w-[calc(((100vw-13rem)/12)*5+5rem)] bg-ground border-l border-line translate-x-full transition-transform duration-300 ease-[var(--ease-out-power4)] motion-reduce:transition-none overflow-y-auto">
     <div class="p-6">
 
       <div class="flex items-start justify-between gap-4">
