@@ -57,11 +57,15 @@ export default class HeaderSection extends BaseSection {
 
   // Close a hover dropdown once a link inside it is clicked, so it doesn't linger
   // over the next page after Taxi navigates in place (cursor stays put → :hover sticks).
-  // Inline styles override the group-hover utilities; cleared on mouseleave so hover works again.
+  // Inline styles override the group-hover utilities. They are re-armed only when the
+  // pointer re-enters the top-level trigger label — NOT on navItem mouseleave: hiding the
+  // dropdown itself makes Chrome fire mouseleave (hit-test falls through to <main>) while
+  // the 200ms visibility transition is still "visible", which un-hid it and let :hover reopen it.
   setupDropdownDismiss() {
     this.qsa('.header-dropdown').forEach(dropdown => {
       const navItem = dropdown.parentElement
-      if (!navItem) return
+      const trigger = navItem?.querySelector(':scope > a')
+      if (!navItem || !trigger) return
 
       const hide = () => {
         dropdown.style.opacity = '0'
@@ -75,7 +79,7 @@ export default class HeaderSection extends BaseSection {
       }
 
       navItem.querySelectorAll('a').forEach(a => a.addEventListener('click', hide))
-      navItem.addEventListener('mouseleave', reset)
+      trigger.addEventListener('mouseenter', reset)
     })
   }
 
