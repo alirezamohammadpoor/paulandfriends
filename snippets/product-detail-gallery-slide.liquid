@@ -16,6 +16,11 @@
   {%- liquid
     assign loading = loading | default: 'lazy'
     assign fetchpriority = fetchpriority | default: 'auto'
+    # eager = LCP candidate: never opacity-gate it behind lazy-image / JS
+    assign img_class = 'h-full w-full object-cover lazy-image'
+    if loading == 'eager'
+      assign img_class = 'h-full w-full object-cover'
+    endif
 
     capture main_image_widths
       render 'image-widths', max_width: 1600
@@ -36,7 +41,7 @@
         widths: main_image_widths,
         sizes: '(max-width: 1024px) 100vw, 60vw',
         alt: image.alt,
-        class: 'h-full w-full object-cover lazy-image'
+        class: img_class
     }}
   </div>
 {% endif %}

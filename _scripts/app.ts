@@ -146,8 +146,6 @@ function init() {
     window.history.scrollRestoration = 'manual'
   }
 
-  document.body.classList.add('is-loaded')
-
   if (isThemeEditor()) {
     document.documentElement.classList.add('is-theme-editor')
   }  

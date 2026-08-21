@@ -20,7 +20,7 @@
   -%}
   <section class="relative h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-placeholder overflow-hidden">
     {%- if hero_src != blank -%}
-      <img src="{{ hero_src }}" alt="{{ section.settings.hero_alt | default: 'SS26 campaign' | escape }}" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high">
+      <img src="{{ hero_src }}" alt="{{ section.settings.hero_alt | default: 'SS26 campaign' | escape }}" width="2075" height="2766" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high">
     {%- endif -%}
     <div class="absolute left-4 bottom-6 text-ground">
       <p class="text-meta font-medium uppercase tracking-label">{{ section.settings.hero_eyebrow | default: 'SS26' }}</p>
@@ -64,7 +64,7 @@
         {%- when 'offset-left' -%}
           <figure class="col-span-6 md:col-span-8 relative" {{ block.shopify_attributes }}>
             <div class="aspect-[3/4] bg-placeholder overflow-hidden relative">
-              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
               {%- if is_hotspot -%}{% render 'ss26-hotspot', block: block, index: forloop.index0 %}{%- endif -%}
             </div>
           </figure>
@@ -78,7 +78,7 @@
           </div>
           <figure class="col-span-6 md:col-span-7 md:col-start-6 relative order-1 md:order-none" {{ block.shopify_attributes }}>
             <div class="aspect-[3/4] bg-placeholder overflow-hidden relative">
-              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
               {%- if is_hotspot -%}{% render 'ss26-hotspot', block: block, index: forloop.index0 %}{%- endif -%}
             </div>
           </figure>
@@ -87,7 +87,7 @@
           <div class="col-span-6" {{ block.shopify_attributes }}>
             <figure class="relative">
               <div class="aspect-[3/4] bg-placeholder overflow-hidden relative">
-                {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+                {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
                 {%- if is_hotspot -%}{% render 'ss26-hotspot', block: block, index: forloop.index0 %}{%- endif -%}
               </div>
             </figure>
@@ -99,7 +99,7 @@
         {%- when 'full-bleed' -%}
           <figure class="col-span-6 md:col-span-12 relative -mx-2 md:-mx-4" {{ block.shopify_attributes }}>
             <div class="aspect-[16/9] md:aspect-[21/9] bg-placeholder overflow-hidden relative">
-              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
             </div>
           </figure>
           {%- if block.settings.standfirst != blank -%}

@@ -24,7 +24,7 @@
             <div class="ss26-drawer__item flex items-start gap-4 py-4 {% unless forloop.first %}border-t border-line{% endunless %}" data-look-item data-product-handle="{{ product.handle }}">
               <a href="{{ product.url }}" class="block w-[120px] md:w-[160px] shrink-0 aspect-[4/5] bg-placeholder overflow-hidden">
                 {%- if product.featured_image -%}
-                  <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="w-full h-full object-cover" loading="lazy">
+                  <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}" class="w-full h-full object-cover" loading="lazy">
                 {%- endif -%}
               </a>
               <div class="flex-1 min-w-0 self-stretch flex flex-col justify-between py-1">

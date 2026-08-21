@@ -17,6 +17,11 @@
     assign mobile = image_mobile | default: image
     assign loading = loading | default: 'lazy'
     assign fetch_priority = fetch_priority | default: nil
+    # eager = LCP candidate: never opacity-gate it behind lazy-image / JS
+    assign img_class = 'image-responsive lazy-image'
+    if loading == 'eager'
+      assign img_class = 'image-responsive'
+    endif
     assign sizes = sizes | default: nil
     assign alt = alt_text | default: image.alt
     assign alt = alt | escape
@@ -63,7 +68,7 @@
         loading: loading,
         alt: alt,
         style: style,
-        class: 'image-responsive lazy-image',
+        class: img_class,
         fetchpriority: fetch_priority,
         sizes: sizes
     }}          

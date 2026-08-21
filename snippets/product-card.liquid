@@ -42,6 +42,11 @@
     capture image_widths
       render 'image-widths', min_width: 400, max_width: 900
     endcapture
+    # eager = LCP candidate: never opacity-gate it behind lazy-image / JS
+    assign img_class = 'lazy-image'
+    if loading == 'eager'
+      assign img_class = ''
+    endif
   -%}
 
   <div class="product-card group relative flex flex-col" data-component="product-card">
@@ -54,7 +59,7 @@
 
       {%- if primary_image -%}
         <div class="product-card__img">
-          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: 'lazy-image', sizes: sizes }}
+          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: img_class, sizes: sizes }}
         </div>
       {%- endif -%}
 
