@@ -11,14 +11,15 @@ const selectors = {
   lookPanel: '[data-look-panel]',
   item: '[data-look-item]',
   add: '[data-look-add]',
-  sizes: '[data-look-sizes]',
+  sizeHint: '[data-look-size-hint]',
   variant: '[data-look-variant]',
   addAll: '[data-look-add-all]'
 }
 
 // SS26 lookbook — Figma 753:341. Shop-the-look drawer: right drawer ≥md, bottom
-// sheet below (pure CSS). "+ Add" reveals the inline size row; picking a size adds
-// and collapses the row; "Add all" adds each product's first available variant.
+// sheet below (pure CSS). Size chips are always visible and select (aria-pressed);
+// "Add to cart" commits the selected variant; "Add all" adds each product's first
+// available variant. Triggers = bottom-right badge on every look image.
 export default class SS26LookbookSection extends BaseSection {
   static TYPE = 'ss26-lookbook'
 
@@ -58,18 +59,15 @@ export default class SS26LookbookSection extends BaseSection {
       return
     }
 
-    const addBtn = t.closest(selectors.add) as HTMLElement | null
-    if (addBtn) {
-      // reveal this item's size row, swap the affordance away (Figma 756:387)
-      const item = addBtn.closest(selectors.item) as HTMLElement
-      item.querySelector(selectors.sizes)?.classList.remove('hidden')
-      addBtn.classList.add('hidden')
+    const variantBtn = t.closest(selectors.variant) as HTMLButtonElement | null
+    if (variantBtn && !variantBtn.disabled) {
+      this.selectVariant(variantBtn)
       return
     }
 
-    const variantBtn = t.closest(selectors.variant) as HTMLButtonElement | null
-    if (variantBtn && !variantBtn.disabled) {
-      this.addVariant(variantBtn)
+    const addBtn = t.closest(selectors.add) as HTMLButtonElement | null
+    if (addBtn) {
+      this.addSelected(addBtn)
       return
     }
 
@@ -94,30 +92,47 @@ export default class SS26LookbookSection extends BaseSection {
     this.drawer.setAttribute('aria-hidden', toAriaBoolean(true))
     this.drawer.classList.add('pointer-events-none')
     document.body.classList.remove('overflow-hidden')
-    // reset any revealed size rows
-    this.drawer.querySelectorAll(selectors.sizes).forEach(s => s.classList.add('hidden'))
-    this.drawer.querySelectorAll(selectors.add).forEach(a => a.classList.remove('hidden'))
   }
 
-  async addVariant(btn: HTMLButtonElement) {
+  // Chip click = select (multi-size only; One Size chips are static/pressed).
+  // Re-arms an "Added" button and clears any no-size nudge.
+  selectVariant(btn: HTMLButtonElement) {
     const item = btn.closest(selectors.item) as HTMLElement
+    const chips = item.querySelectorAll(selectors.variant) as NodeListOf<HTMLButtonElement>
+    if (chips.length > 1) {
+      chips.forEach(c => c.setAttribute('aria-pressed', toAriaBoolean(c === btn)))
+    }
+    item.querySelector(selectors.sizeHint)?.classList.replace('text-ink', 'text-muted')
+    this.resetAdd(item)
+  }
+
+  async addSelected(btn: HTMLButtonElement) {
+    const item = btn.closest(selectors.item) as HTMLElement
+    const selected = item.querySelector(`${selectors.variant}[aria-pressed="true"]`) as HTMLButtonElement | null
+    if (!selected) {
+      // no size picked — nudge: helper goes ink
+      item.querySelector(selectors.sizeHint)?.classList.replace('text-muted', 'text-ink')
+      return
+    }
     try {
       btn.classList.add('opacity-40', 'pointer-events-none')
-      await CartAPI.addItems([Number(btn.dataset.lookVariant)], { silentAdd: true })
-      // confirm + collapse (annotated flow from the size-picker state)
-      const sizes = item.querySelector(selectors.sizes) as HTMLElement
-      sizes.classList.add('hidden')
-      const add = item.querySelector(selectors.add) as HTMLElement | null
-      if (add) {
-        add.textContent = 'Added'
-        add.classList.remove('hidden', 'underline')
-        add.classList.add('text-muted', 'pointer-events-none')
-      }
-      // stay open — the shopper may want more of the look
+      await CartAPI.addItems([Number(selected.dataset.lookVariant)], { silentAdd: true })
+      btn.textContent = 'Added'
+      btn.classList.remove('opacity-40', 'underline')
+      btn.classList.add('text-muted')
+      // stays "Added" (and inert) until another chip is picked; drawer stays open
     } catch (err) {
       console.error(err)
       btn.classList.remove('opacity-40', 'pointer-events-none')
     }
+  }
+
+  resetAdd(item: HTMLElement) {
+    const add = item.querySelector(selectors.add) as HTMLButtonElement | null
+    if (!add || add.textContent !== 'Added') return
+    add.textContent = 'Add to cart'
+    add.classList.remove('text-muted', 'pointer-events-none')
+    add.classList.add('underline')
   }
 
   async addAll(btn: HTMLElement) {

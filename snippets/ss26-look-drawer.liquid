@@ -2,9 +2,11 @@
   Shop the look drawer — Figma 755:378 (v2) + size-picker state 756:387.
   One fixed container: right drawer ≥md, bottom sheet below md. A panel per look
   (server-rendered); JS shows the panel for the triggered look. Product cards
-  image-left 160×200; "+ Add" reveals an inline borderless size-chip row (PDP
-  grammar) for multi-size products, adds directly for One Size. "Add all" adds
-  each product's first available variant. Flat, no scrim (invisible click-catcher).
+  image-left 160×200; brand / title / price stacked (PDP grammar), then an
+  always-visible borderless size-chip row with an underlined "Add to cart" on the
+  right (wraps beneath the chips on narrow sheets). Chips select (aria-pressed),
+  Add commits; One Size = static preselected chip. "Add all" adds each product's
+  first available variant. Flat, no scrim (invisible click-catcher).
   @param {object} blocks - section.blocks
 {% enddoc %}
 <div class="ss26-drawer fixed inset-0 z-[var(--z-drawer)] pointer-events-none" data-look-drawer aria-hidden="true" role="dialog" aria-label="Shop the look">
@@ -28,39 +30,35 @@
                 {%- endif -%}
               </a>
               <div class="flex-1 min-w-0 self-stretch flex flex-col justify-between py-1">
+                {%- comment -%} Title block — brand / title / price, stacked (PDP grammar) {%- endcomment -%}
                 <div>
                   {%- if product.vendor != blank -%}<p class="text-[9px] uppercase tracking-label text-ink-soft truncate">{{ product.vendor }}</p>{%- endif -%}
                   <a href="{{ product.url }}" class="block text-ui text-ink leading-snug mt-1 hover:underline">{{ product.title }}</a>
-                </div>
-                <div>
-                <div class="flex items-baseline justify-between gap-3">
-                  <p class="text-label text-ink">{% render 'price-formatted', price: product.price %}</p>
-                  {%- if product.available -%}
-                    <button type="button" class="shrink-0 text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-look-add>+ Add</button>
-                  {%- else -%}
-                    <span class="shrink-0 text-label text-muted">Sold out</span>
-                  {%- endif -%}
+                  <p class="text-label text-ink mt-1">{% render 'price-formatted', price: product.price %}</p>
                 </div>
 
-                {%- comment -%} Inline size reveal (hidden until + Add) — 44px borderless chips {%- endcomment -%}
-                {%- comment -%} (price row + reveal live in the bottom group of the justified column) {%- endcomment -%}
+                {%- comment -%} Size row — always visible; chips left, Add to cart right (wraps under on narrow sheets) {%- endcomment -%}
                 {%- if product.available -%}
-                  <div class="hidden mt-3" data-look-sizes>
-                    {%- if product.has_only_default_variant -%}
-                      <button type="button" class="text-meta font-medium text-ink underline underline-offset-4" data-look-variant="{{ v.id }}">Add &mdash; One size</button>
-                    {%- else -%}
-                      <p class="text-meta text-muted mb-1.5">Select a size</p>
-                      <div class="flex flex-wrap gap-2 -ml-0">
+                  <div class="mt-4" data-look-sizes>
+                    {%- unless product.has_only_default_variant -%}
+                      <p class="text-meta text-muted mb-1.5 transition-colors" data-look-size-hint>Select a size</p>
+                    {%- endunless -%}
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {%- if product.has_only_default_variant -%}
+                        <button type="button" class="ss26-drawer__chip" aria-pressed="true" data-look-variant="{{ v.id }}">One size</button>
+                      {%- else -%}
                         {%- for variant in product.variants -%}
                           <button type="button"
-                            class="inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label leading-none {% if variant.available %}text-ink hover:underline underline-offset-4 decoration-1{% else %}text-disabled line-through cursor-not-allowed{% endif %}"
-                            {% if variant.available %}data-look-variant="{{ variant.id }}"{% else %}disabled{% endif %}>{{ variant.title }}</button>
+                            class="ss26-drawer__chip"
+                            {% if variant.available %}aria-pressed="false" data-look-variant="{{ variant.id }}"{% else %}disabled{% endif %}>{{ variant.title }}</button>
                         {%- endfor -%}
-                      </div>
-                    {%- endif -%}
+                      {%- endif -%}
+                      <button type="button" class="ml-auto shrink-0 text-ui text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-look-add>Add to cart</button>
+                    </div>
                   </div>
+                {%- else -%}
+                  <p class="mt-4 text-label text-muted">Sold out</p>
                 {%- endif -%}
-                </div>
               </div>
             </div>
           {%- endfor -%}

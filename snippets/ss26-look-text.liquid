@@ -1,13 +1,9 @@
 {% doc %}
-  SS26 look text cluster — standfirst + Shop the look trigger (placement A: text link,
-  outside the image). Hotspot looks skip the link — the dot carries it.
+  SS26 look text cluster — standfirst only. The Shop the look trigger lives on the
+  image as a bottom-right badge (ss26-look-badge); no link here.
   @param {object} block
   @param {number} index
-  @param {boolean} is_hotspot
 {% enddoc %}
 {%- if block.settings.standfirst != blank -%}
   <p class="text-body-lg leading-[1.7] text-ink">{{ block.settings.standfirst }}</p>
-{%- endif -%}
-{%- if block.settings.products.count > 0 and is_hotspot == false -%}
-  <button type="button" class="mt-4 text-body-lg text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-look-trigger="{{ index }}">Shop the look</button>
 {%- endif -%}

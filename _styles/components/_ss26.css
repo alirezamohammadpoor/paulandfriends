@@ -26,6 +26,25 @@
   }
 }
 
+/* Drawer size chips — PDP .vp-chip grammar (borderless, ink underline = selected) but
+   hug-width + gap-x-4 so XS–XL + "Add to cart" share one row in the 215px column;
+   state on aria-pressed so no .is-selected class. */
+.ss26-drawer__chip {
+  @apply inline-flex items-center h-8 text-meta font-medium tracking-label leading-none text-ink cursor-pointer transition-colors;
+}
+.ss26-drawer__chip[aria-pressed="false"]:hover {
+  @apply underline decoration-1 underline-offset-4 decoration-line;
+}
+.ss26-drawer__chip[aria-pressed="true"] {
+  @apply underline decoration-1 underline-offset-4 decoration-ink;
+}
+.ss26-drawer__chip:disabled {
+  @apply text-disabled line-through cursor-not-allowed;
+}
+.ss26-drawer__chip:focus-visible {
+  @apply outline outline-2 outline-ink outline-offset-2;
+}
+
 /* Drawer panel — right drawer ≥md (440px, hairline left edge), bottom sheet
    below md (90% height). Same enter/exit grammar as the theme's drawers. */
 .ss26-drawer__panel {
