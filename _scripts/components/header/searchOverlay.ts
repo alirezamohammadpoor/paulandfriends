@@ -47,7 +47,7 @@ export default class SearchOverlay extends BaseComponent {
   railResults: HTMLElement
   recentWrap: HTMLElement
   recent: HTMLElement
-  popularWrap: HTMLElement | null
+  popularWrap: HTMLElement
   clearBtn: HTMLButtonElement | null
   viewed: HTMLElement
   viewedGrid: HTMLElement
@@ -73,7 +73,7 @@ export default class SearchOverlay extends BaseComponent {
     this.railResults = this.qs(selectors.railResults) as HTMLElement
     this.recentWrap = this.qs(SEARCH_SELECTORS.recentWrap) as HTMLElement
     this.recent = this.qs(SEARCH_SELECTORS.recent) as HTMLElement
-    this.popularWrap = this.qs(selectors.popularWrap) as HTMLElement | null
+    this.popularWrap = this.qs(selectors.popularWrap) as HTMLElement
     this.clearBtn = this.qs(selectors.clear) as HTMLButtonElement | null
     this.viewed = this.qs(selectors.viewed) as HTMLElement
     this.viewedGrid = this.qs(selectors.viewedGrid) as HTMLElement
@@ -182,7 +182,7 @@ export default class SearchOverlay extends BaseComponent {
   renderRecent() {
     const items = getRecent()
     this.recentWrap.hidden = !items.length
-    if (this.popularWrap) this.popularWrap.hidden = items.length > 0
+    this.popularWrap.hidden = items.length > 0
     if (items.length) this.recent.innerHTML = renderRecentHTML(items)
   }
 

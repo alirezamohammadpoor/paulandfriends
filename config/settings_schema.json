@@ -65,16 +65,6 @@
     ]
   },  
   {
-    "name": "Product page",
-    "settings": [
-      { "type": "header", "content": "Info drawer" },
-      { "type": "textarea", "id": "pdp_delivery_text", "label": "Delivery & returns", "default": "Complimentary tracked delivery within the EU, 1–2 days · free over €150. 14-day returns on every order." },
-      { "type": "textarea", "id": "pdp_help_text", "label": "Need help?", "default": "Complimentary giftwrapping at checkout, and collection from the Stockholm flagship. Questions on fit, sizing or care?" },
-      { "type": "url", "id": "contact_url", "label": "Customer care link", "info": "Appended to the Need help? text. Leave empty to omit." },
-      { "type": "text", "id": "contact_link_label", "label": "Customer care link label", "default": "Contact customer care" }
-    ]
-  },
-  {
     "name": "Klaviyo",
     "settings": [
       {

@@ -48,30 +48,26 @@
                         {%- endfor -%}
                       {%- else -%}
                         {%- comment -%} Mens: FEATURED · CATEGORIES (= children) · EDITORIALS (Figma 125:82).
-                            FEATURED / EDITORIALS render only when their link lists are set in the editor —
-                            no hardcoded fallbacks; the image column is pinned to col 4 so the layout holds. {%- endcomment -%}
-                        {%- if featured_menu.links.size > 0 -%}
-                          <div>
-                            <p class="text-eyebrow text-ink mb-4">Featured</p>
-                            {%- for child in featured_menu.links -%}
-                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
-                            {%- endfor -%}
-                          </div>
-                        {%- endif -%}
+                            FEATURED / EDITORIALS headings always render (keeps the four columns flush); their
+                            links come only from the editor link lists — no hardcoded fallbacks. {%- endcomment -%}
+                        <div>
+                          <p class="text-eyebrow text-ink mb-4">Featured</p>
+                          {%- for child in featured_menu.links -%}
+                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                          {%- endfor -%}
+                        </div>
                         <div>
                           <p class="text-eyebrow text-ink mb-4">Categories</p>
                           {%- for child in link.links -%}
                             <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
                           {%- endfor -%}
                         </div>
-                        {%- if editorials_menu.links.size > 0 -%}
-                          <div>
-                            <p class="text-eyebrow text-ink mb-4">Editorials</p>
-                            {%- for child in editorials_menu.links -%}
-                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
-                            {%- endfor -%}
-                          </div>
-                        {%- endif -%}
+                        <div>
+                          <p class="text-eyebrow text-ink mb-4">Editorials</p>
+                          {%- for child in editorials_menu.links -%}
+                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                          {%- endfor -%}
+                        </div>
                       {%- endif -%}
 
                       {%- comment -%} Image column {%- endcomment -%}

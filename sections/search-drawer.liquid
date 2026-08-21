@@ -30,16 +30,20 @@
         <p class="text-meta text-ink">Recent</p>
         <div class="mt-3 space-y-0.5" data-search-recent></div>
       </div>
-      {%- if section.settings.popular_menu.links.size > 0 -%}
-        <div data-search-popular-wrap class="[&:not(:first-child)]:mt-7">
-          <p class="text-meta text-ink">Popular</p>
-          <div class="mt-3 space-y-0.5">
+      <div data-search-popular-wrap class="[&:not(:first-child)]:mt-7">
+        <p class="text-meta text-ink">Popular</p>
+        <div class="mt-3 space-y-0.5">
+          {%- if section.settings.popular_menu.links.size > 0 -%}
             {%- for link in section.settings.popular_menu.links -%}
               <a href="{{ link.url }}" class="block text-body-lg text-ink hover:underline py-0.5">{{ link.title }}</a>
             {%- endfor -%}
-          </div>
+          {%- else -%}
+            <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:underline py-0.5">New arrivals</a>
+            <a href="/collections/knitwear" class="block text-body-lg text-ink hover:underline py-0.5">Knitwear</a>
+            <a href="/collections/footwear" class="block text-body-lg text-ink hover:underline py-0.5">Footwear</a>
+          {%- endif -%}
         </div>
-      {%- endif -%}
+      </div>
       {%- comment -%} Recently viewed — real PLP cards, filled by SearchDrawer on open {%- endcomment -%}
       <div data-search-viewed class="mt-7" hidden>
         <p class="text-meta text-ink">Recently viewed</p>
