@@ -1,13 +1,13 @@
 {% doc %}
-  SS26 "Shop the look" badge — chip grammar (reversed: ground fill, ink text, 10px
-  Medium, 18→20px) pinned to the image's bottom-right corner, same inset as the
+  SS26 "Shop the look" badge — chip grammar (reversed: ground fill, ink text, text-eyebrow
+  uppercase, 18→20px) pinned to the image's bottom-right corner, same inset as the
   product-card New/Sale chip. Replaces the text link + hotspot dot as the single
   drawer trigger. Rendered inside a `relative` image wrapper.
   @param {number} index - look index (drawer panel to open)
 {% enddoc %}
 <button
   type="button"
-  class="pf-chip absolute right-2 bottom-2 md:right-2.5 md:bottom-2.5 z-1 inline-flex items-center bg-ground text-ink hover:text-muted text-[10px] h-[18px] px-1.5 md:h-5 font-medium leading-none tracking-label [-webkit-font-smoothing:antialiased] transition-colors"
+  class="pf-chip absolute right-2 bottom-2 md:right-2.5 md:bottom-2.5 z-1 inline-flex items-center bg-ground text-ink hover:text-muted text-eyebrow h-[18px] px-2 md:h-5 uppercase leading-none tracking-label [-webkit-font-smoothing:antialiased] transition-colors"
   data-look-trigger="{{ index }}"
   aria-label="Shop the look"
 >Shop the look</button>

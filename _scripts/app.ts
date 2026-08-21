@@ -28,6 +28,7 @@ import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
 import SearchDrawerSection from '@/sections/searchDrawer'
+import NewsletterPopupSection from '@/sections/newsletterPopup'
 
 // Standalone components (not tied to sections)
 import CurrencySelector from '@/components/currencySelector'
@@ -53,6 +54,7 @@ function init() {
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)
   sectionManager.register(SearchDrawerSection)
+  sectionManager.register(NewsletterPopupSection)
 
   // Init standalone components (global, not tied to a section)
   for (const el of document.querySelectorAll<HTMLElement>(CurrencySelector.SELECTOR)) {
@@ -87,7 +89,11 @@ function init() {
       // Whitelist any scripts here that need to be reloaded on page change
       return element.dataset.taxiReload !== undefined || viewContainer.contains(element)
     },
-    allowInterruption: true,
+    // Interruption double-removes the taxi view (wrapper.firstElementChild.remove()
+    // on an empty wrapper throws inside taxi's promise chain and wedges ALL
+    // navigation until refresh). Clicks during the short transition are dropped
+    // instead; the transition failsafe guarantees isTransitioning always resets.
+    allowInterruption: false,
     enablePrefetch: true
   })
 
@@ -141,8 +147,6 @@ function init() {
     // Prevents browser from restoring scroll position when hitting the back button
     window.history.scrollRestoration = 'manual'
   }
-
-  document.body.classList.add('is-loaded')
 
   if (isThemeEditor()) {
     document.documentElement.classList.add('is-theme-editor')

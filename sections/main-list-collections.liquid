@@ -16,13 +16,13 @@
       {%- if collections.size > 0 -%}
         <ul class="product-grid">
           {%- for collection in collections -%}
-            {%- assign loading = 'lazy' -%}{%- if forloop.index <= 4 -%}{%- assign loading = 'eager' -%}{%- endif -%}
+            {%- assign loading = 'lazy' -%}{%- assign tile_img_class = 'lazy-image absolute inset-0 w-full h-full object-cover' -%}{%- if forloop.index <= 4 -%}{%- assign loading = 'eager' -%}{%- assign tile_img_class = 'absolute inset-0 w-full h-full object-cover' -%}{%- endif -%}
             {%- assign tile_image = collection.image | default: collection.featured_image -%}
             <li>
               <a href="{{ collection.url }}" class="collection-tile group flex flex-col gap-3" title="{{ collection.title }}">
                 <div class="relative block w-full aspect-product bg-ground overflow-hidden">
                   {%- if tile_image -%}
-                    {{ tile_image | image_url: width: 900 | image_tag: loading: loading, widths: '400, 600, 900', alt: collection.title, class: 'lazy-image absolute inset-0 w-full h-full object-cover', sizes: '(max-width: 47.98rem) 50vw, (max-width: 79.98rem) 33vw, 25vw' }}
+                    {{ tile_image | image_url: width: 900 | image_tag: loading: loading, widths: '400, 600, 900', alt: collection.title, class: tile_img_class, sizes: '(max-width: 47.98rem) 50vw, (max-width: 79.98rem) 33vw, 25vw' }}
                   {%- endif -%}
                 </div>
                 <div class="flex items-baseline justify-between gap-3">

@@ -24,7 +24,7 @@
       <div class="container pt-8 lg:pt-12 pb-16">
         <div class="cross-sell">
           <div class="cross-sell__head">
-            <h2 class="cross-sell__title text-meta lg:text-label font-medium text-ink">{{ section.settings.title | default: 'Wear it with' }}</h2>
+            <h2 class="cross-sell__title text-meta lg:text-label text-ink">{{ section.settings.title | default: 'Wear it with' }}</h2>
           </div>
           <div data-cross-grid class="cross-sell__grid">
             {%- for p in outfit limit: limit -%}

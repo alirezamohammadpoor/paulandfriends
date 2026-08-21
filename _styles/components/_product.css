@@ -56,7 +56,7 @@
   /* Uniform width + left-aligned label so wrapped rows form columns — hug-width chips
      drift out of register once half sizes ("40½") widen some chips. min-w (not w) keeps
      rare long values ("One size") intact; flush-left comes free, no negative-margin hack. */
-  @apply inline-flex items-center justify-start min-w-11 h-8 text-meta font-medium tracking-label leading-none text-ink cursor-pointer transition-colors;
+  @apply inline-flex items-center justify-start min-w-11 h-8 text-meta tracking-label leading-none text-ink cursor-pointer transition-colors;
 }
 .vp-grid {
   @apply flex flex-wrap gap-2;
@@ -190,7 +190,7 @@
   @apply flex items-baseline gap-5 lg:gap-6;
 }
 .cross-sell__tab {
-  @apply bg-transparent text-meta lg:text-label font-medium text-ink pb-1 border-0 border-b border-transparent cursor-pointer transition-colors;
+  @apply bg-transparent text-meta lg:text-label text-ink pb-1 border-0 border-b border-transparent cursor-pointer transition-colors;
 }
 .cross-sell__tab.is-active {
   @apply text-ink border-ink;

@@ -7,7 +7,7 @@ button[disabled] {
   @apply inline-flex items-center justify-center text-center;
   @apply h-12 px-6 border border-ink;
   @apply bg-ink text-ground;
-  @apply text-[12px] font-medium leading-none;
+  @apply text-[12px] leading-none;
   transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease, transform var(--dur-press) var(--ease-out-power4);
 }
 

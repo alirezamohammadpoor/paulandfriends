@@ -30,7 +30,7 @@
    hug-width + gap-x-4 so XS–XL + "Add to cart" share one row in the 215px column;
    state on aria-pressed so no .is-selected class. */
 .ss26-drawer__chip {
-  @apply inline-flex items-center h-8 text-meta font-medium tracking-label leading-none text-ink cursor-pointer transition-colors;
+  @apply inline-flex items-center h-8 text-meta tracking-label leading-none text-ink cursor-pointer transition-colors;
 }
 .ss26-drawer__chip[aria-pressed="false"]:hover {
   @apply underline decoration-1 underline-offset-4 decoration-line;

@@ -21,10 +21,10 @@
   -%}
   <section class="relative h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-placeholder overflow-hidden">
     {%- if hero_src != blank -%}
-      <img src="{{ hero_src }}" alt="{{ section.settings.hero_alt | default: 'SS26 campaign' | escape }}" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high">
+      <img src="{{ hero_src }}" alt="{{ section.settings.hero_alt | default: 'SS26 campaign' | escape }}" width="2075" height="2766" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high">
     {%- endif -%}
     <div class="absolute left-4 bottom-6 text-ground">
-      <p class="text-meta font-medium uppercase tracking-label">{{ section.settings.hero_eyebrow | default: 'SS26' }}</p>
+      <p class="text-meta uppercase tracking-label">{{ section.settings.hero_eyebrow | default: 'SS26' }}</p>
       <p class="text-subtitle mt-1">{{ section.settings.hero_title | default: 'Nine looks for a lighter season' }}</p>
     </div>
   </section>
@@ -33,8 +33,8 @@
   <div class="container">
     <div class="grid-page pt-14 md:pt-20 pb-14 md:pb-20">
       <div class="col-span-6 md:col-start-3 md:col-span-6">
-        <p class="text-subtitle leading-[1.4] text-ink">{{ section.settings.lede | default: 'Nine looks, one room. We photographed the spring wardrobe the way it will be worn — layered loosely, colour kept low, one bright note at a time.' }}</p>
-        <p class="text-body-lg leading-[1.7] text-ink mt-6">{{ section.settings.intro | default: 'Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.' }}</p>
+        <p class="text-subtitle leading-snug text-ink">{{ section.settings.lede | default: 'Nine looks, one room. We photographed the spring wardrobe the way it will be worn — layered loosely, colour kept low, one bright note at a time.' }}</p>
+        <p class="text-body-lg leading-relaxed text-ink mt-6">{{ section.settings.intro | default: 'Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.' }}</p>
         <div class="mt-8">
           <p class="text-meta text-muted">Photographed in Stockholm</p>
           <p class="text-meta text-muted mt-2">Photographer &mdash; {{ section.settings.credit_photographer | default: 'William Coutts' }}</p>
@@ -61,7 +61,7 @@
         {%- when 'offset-left' -%}
           <figure class="col-span-6 md:col-span-8 relative" {{ block.shopify_attributes }}>
             <div class="aspect-[3/4] bg-placeholder overflow-hidden relative">
-              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
               {%- if product_count > 0 -%}{% render 'ss26-look-badge', index: forloop.index0 %}{%- endif -%}
             </div>
           </figure>
@@ -75,7 +75,7 @@
           </div>
           <figure class="col-span-6 md:col-span-7 md:col-start-6 relative order-1 md:order-none" {{ block.shopify_attributes }}>
             <div class="aspect-[3/4] bg-placeholder overflow-hidden relative">
-              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
               {%- if product_count > 0 -%}{% render 'ss26-look-badge', index: forloop.index0 %}{%- endif -%}
             </div>
           </figure>
@@ -84,7 +84,7 @@
           <div class="col-span-6" {{ block.shopify_attributes }}>
             <figure class="relative">
               <div class="aspect-[3/4] bg-placeholder overflow-hidden relative">
-                {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+                {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
                 {%- if product_count > 0 -%}{% render 'ss26-look-badge', index: forloop.index0 %}{%- endif -%}
               </div>
             </figure>
@@ -96,7 +96,7 @@
         {%- when 'full-bleed' -%}
           <figure class="col-span-6 md:col-span-12 relative -mx-2 md:-mx-4" {{ block.shopify_attributes }}>
             <div class="aspect-[16/9] md:aspect-[21/9] bg-placeholder overflow-hidden relative">
-              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
+              {%- if img_src != blank -%}<img src="{{ img_src }}" alt="" width="2075" height="2766" class="w-full h-full object-cover" loading="lazy">{%- endif -%}
               {%- if product_count > 0 -%}{% render 'ss26-look-badge', index: forloop.index0 %}{%- endif -%}
             </div>
           </figure>

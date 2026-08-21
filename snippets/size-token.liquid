@@ -1,0 +1,25 @@
+{%- comment -%}
+  Maps a legacy hero size setting (text-[Npx], saved in the live theme's editor data before
+  2026-08-21) onto the type-scale token. Outputs the class name. Param: value.
+{%- endcomment -%}
+{%- liquid
+  assign v = value | default: 'text-ui'
+  case v
+    when 'text-[10px]'
+      echo 'text-eyebrow'
+    when 'text-[12px]'
+      echo 'text-ui'
+    when 'text-[14px]'
+      echo 'text-body'
+    when 'text-[16px]'
+      echo 'text-md'
+    when 'text-[20px]'
+      echo 'text-subtitle'
+    when 'text-[24px]'
+      echo 'text-section'
+    when 'text-[32px]'
+      echo 'text-display'
+    else
+      echo v
+  endcase
+-%}

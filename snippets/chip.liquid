@@ -1,7 +1,7 @@
 {%- comment -%}
   Chip atom — New / Sale / Sold out (Figma 63:4; in-card 19:55 / 19:69).
-  10px Medium, true flex centring (no baseline hack), antialiased so the
+  10px Regular caps (+0.06em), true flex centring (no baseline hack), antialiased so the
   reversed variant doesn't halate — 8–9px rendered visibly soft.
   Params: label (default 'New'), variant ('black' reverses)
 {%- endcomment -%}
-<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-[10px] h-[18px] px-1.5 md:h-5 font-medium leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label | default: 'New' }}</span>
+<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-eyebrow h-[18px] px-2 md:h-5 uppercase leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label | default: 'New' }}</span>
