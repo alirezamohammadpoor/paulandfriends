@@ -4,7 +4,7 @@
   {%- comment -%} ── Message — centred: number, heading, line, arrow link ── {%- endcomment -%}
   <div class="container pt-16 md:pt-22 text-center">
     {%- comment -%} TOKEN-GAP: 54px mobile / 64px desktop "404" numeral (Figma 233:849 / 233:694) — documented one-off, no scale token {%- endcomment -%}
-    <p class="text-[54px] md:text-[64px] leading-[1.2] text-ink">404</p>
+    <p class="text-[54px] md:text-[64px] leading-tight text-ink">404</p>
     <h1 class="text-title md:text-title-lg mt-2 md:mt-3">Page not found</h1>
     <p class="text-ui md:text-body text-ink mt-3 md:mt-2">
       <span class="md:hidden">The link may be broken or sold out.</span>
@@ -19,7 +19,7 @@
   {%- assign suggestions = collections.all.products -%}
   {%- if suggestions.size > 0 -%}
     <div class="container pt-16 md:pt-22 pb-14 md:pb-16">
-      <p class="text-meta font-medium text-ink">You might like</p>
+      <p class="text-meta text-ink">You might like</p>
       <ul class="product-grid mt-8">
         {%- for product in suggestions limit: 8 -%}
           {%- comment -%} Eager-load all 8 (low-traffic page) so every suggestion shows reliably. {%- endcomment -%}

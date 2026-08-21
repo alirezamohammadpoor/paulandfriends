@@ -142,7 +142,7 @@
 /* Checkout dark anchor — 48px / 56px tall per node */
 .ajax-cart__checkout {
   @apply flex items-center justify-center w-full h-12 md:h-14 bg-ink text-ground border border-ink;
-  @apply text-label md:text-ui font-medium leading-none uppercase tracking-label;
+  @apply text-label md:text-ui leading-none uppercase tracking-label;
   transition: background-color 250ms ease, border-color 250ms ease, transform var(--dur-press) var(--ease-out-power4);
 
   &:not([disabled]):hover {

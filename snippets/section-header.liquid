@@ -5,7 +5,7 @@
 {%- endcomment -%}
 <div class="section-header flex items-start justify-between gap-4 h-8">
   <div class="min-w-0">
-    {%- if title != blank -%}<p class="text-meta md:text-label font-medium uppercase tracking-label text-ink">{{ title | escape }}</p>{%- endif -%}
+    {%- if title != blank -%}<p class="text-meta md:text-label uppercase tracking-label text-ink">{{ title | escape }}</p>{%- endif -%}
     {%- if subtitle != blank -%}<p class="text-meta md:text-ui text-ink mt-2.5">{{ subtitle | escape }}</p>{%- endif -%}
   </div>
   {%- if actions != blank -%}<div class="shrink-0">{{ actions }}</div>{%- endif -%}

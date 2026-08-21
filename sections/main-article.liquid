@@ -10,7 +10,7 @@
 
     {%- comment -%} ── Masthead — Figma 294:1004-1006 (D) / 294:1096-1098 (M) ── {%- endcomment -%}
     <header>
-      <p class="text-meta font-medium text-ink">
+      <p class="text-meta text-ink">
         {%- if blog.title != blank -%}{{ blog.title | escape }}{%- else -%}Journal{%- endif -%}
         {%- if article.tags.size > 0 %} &middot; {{ article.tags.first | escape }}
         {%- elsif article.published_at %} &middot; {{ article.published_at | date: '%b %Y' }}
@@ -18,7 +18,7 @@
       </p>
 
       {%- comment -%}TOKEN-GAP: 30px mobile article title (Figma 294:1097) — between heading 28 and display 32{%- endcomment -%}
-      <h1 class="text-[30px] max-md:leading-[1.2] md:text-display-lg text-ink mt-2 md:mt-3">{{ article.title | escape }}</h1>
+      <h1 class="text-heading md:text-display-lg text-ink mt-2 md:mt-3">{{ article.title | escape }}</h1>
 
       {%- liquid
         assign word_count = article.content | strip_html | split: ' ' | size
@@ -56,7 +56,7 @@
     {%- comment -%} ── Standfirst — excerpt at lead scale, full measure — Figma 294:1008 / 294:1100 ── {%- endcomment -%}
     {%- if article.excerpt != blank -%}
       {%- comment -%}TOKEN-GAP: 18px mobile standfirst (Figma 294:1100) — between md 16 and subtitle 20{%- endcomment -%}
-      <div class="rte text-[18px] max-md:leading-[1.25] md:text-title text-ink mt-10 md:mt-16">{{ article.excerpt }}</div>
+      <div class="rte text-md md:text-title text-ink mt-10 md:mt-16">{{ article.excerpt }}</div>
     {%- endif -%}
 
     {%- comment -%}
@@ -76,7 +76,7 @@
     -%}
     {%- if story_products.size > 0 -%}
       <aside class="mt-14">
-        <h2 class="text-meta font-medium text-ink">{{ section.settings.story_heading | default: 'Shop the story' | escape }}</h2>
+        <h2 class="text-meta text-ink">{{ section.settings.story_heading | default: 'Shop the story' | escape }}</h2>
         <div class="mt-0.5 md:mt-2.5"></div>
         {%- comment -%}
           Desktop: three 24.148%-wide tracks (340/1408) spread with 9.375% gaps

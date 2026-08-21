@@ -8,17 +8,17 @@
     <div class="md:grid md:grid-cols-[73fr_103fr]">
       <div class="pt-6 md:pt-10">
         {%- if section.settings.eyebrow != blank -%}
-          <p class="text-eyebrow md:text-meta font-medium uppercase tracking-label text-ink">{{ section.settings.eyebrow | escape }}</p>
+          <p class="text-eyebrow md:text-meta uppercase tracking-label text-ink">{{ section.settings.eyebrow | escape }}</p>
         {%- endif -%}
         {%- if section.settings.heading != blank -%}
-          <h2 class="text-title md:text-title-lg font-medium text-ink mt-3 md:mt-2.5">{{ section.settings.heading | escape }}</h2>
+          <h2 class="text-title md:text-title-lg text-ink mt-3 md:mt-2.5">{{ section.settings.heading | escape }}</h2>
         {%- endif -%}
         {%- if section.settings.subheading != blank -%}
           <p class="text-body-lg md:text-md text-ink mt-1 md:mt-2">{{ section.settings.subheading | escape }}</p>
         {%- endif -%}
         {%- if section.settings.body != blank -%}
           {%- comment -%}TOKEN-GAP: Figma body is 12px (M) / 13px (D) at 1.55 leading — text-label/text-ui carry 1.2/1.3, so leading is overridden here.{%- endcomment -%}
-          <p class="text-label md:text-ui leading-[1.55] text-ink mt-0.5 md:mt-3 md:max-w-[440px]">{{ section.settings.body | escape }}</p>
+          <p class="text-label md:text-ui leading-normal text-ink mt-0.5 md:mt-3 md:max-w-[440px]">{{ section.settings.body | escape }}</p>
         {%- endif -%}
         {%- if section.settings.cta_title != blank and section.settings.cta_url != blank -%}
           <a href="{{ section.settings.cta_url }}" class="inline-block text-ui text-ink underline decoration-from-font [text-underline-position:from-font] mt-5 md:mt-6 hover:underline">{{ section.settings.cta_title | escape }}</a>

@@ -47,12 +47,12 @@
           {%- assign brand_handle = product.vendor | handle -%}
           {%- assign brand_collection = collections[brand_handle] -%}
           {%- if brand_collection.id -%}
-            <a href="{{ brand_collection.url }}" class="inline-block text-meta font-medium uppercase tracking-label text-ink hover:underline">{{ product.vendor }}</a>
+            <a href="{{ brand_collection.url }}" class="inline-block text-meta uppercase tracking-label text-ink hover:underline">{{ product.vendor }}</a>
           {%- else -%}
-            <p class="text-meta font-medium uppercase tracking-label text-ink">{{ product.vendor }}</p>
+            <p class="text-meta uppercase tracking-label text-ink">{{ product.vendor }}</p>
           {%- endif -%}
         {%- endif -%}
-        <h1 class="text-[15px] lg:text-[17px] min-w-0 mt-0.5 lg:mt-1">{{ product.title }}</h1>
+        <h1 class="text-body-lg lg:text-md min-w-0 mt-0.5 lg:mt-1">{{ product.title }}</h1>
         {%- comment -%}TOKEN-GAP: mobile PDP price is 18px in Figma — between text-md(16) and text-subtitle(20).{%- endcomment -%}
         <p class="text-ui mt-1 lg:mt-1.5" data-price>{% render 'product-detail-price', product: product, current_variant: current_variant %}</p>
 
@@ -61,11 +61,11 @@
             copy fits — see productDetailForm). {%- endcomment -%}
         {%- assign desc_plain = product.description | strip_html | strip -%}
         {%- if desc_plain != blank -%}
-          <p class="text-ui leading-[1.6] text-ink mt-4 lg:mt-5 line-clamp-2 max-w-[459px]" data-desc-clamp>{{ desc_plain }}</p>
+          <p class="text-ui leading-relaxed text-ink mt-4 lg:mt-5 line-clamp-2 max-w-[459px]" data-desc-clamp>{{ desc_plain }}</p>
           <button type="button" class="block text-ui text-muted underline underline-offset-4 decoration-1 hover:text-ink transition-colors mt-2" data-info-trigger="information" data-desc-more>Read more</button>
         {%- endif -%}
         {%- unless product.available -%}
-          <p class="text-meta font-medium text-ink mt-4">Sold out</p>
+          <p class="text-meta text-ink mt-4">Sold out</p>
         {%- endunless -%}
 
         {%- comment -%} Colour-link row — sibling products in other colours (renders nothing if unlinked) {%- endcomment -%}
@@ -97,13 +97,13 @@
           {%- comment -%} ATC dark anchor — "Add to bag  —  €265" {%- endcomment -%}
           {%- comment -%} Disabled = grey "Select size" until a size is chosen (see _product.css); JS
               syncs that state on load. No-JS renders the enabled state, driven by the master select. {%- endcomment -%}
-          <button type="submit" name="add" class="atc-button mt-5 w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui font-medium uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft"{% unless current_variant.available %} disabled{% endunless %} data-component="atc-button">
+          <button type="submit" name="add" class="atc-button mt-5 w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft"{% unless current_variant.available %} disabled{% endunless %} data-component="atc-button">
             <span data-label>{% if current_variant.available %}Add to bag{% else %}Sold out &mdash; choose another size{% endif %}</span>
           </button>
         {%- else -%}
           {%- comment -%} Notify when back (Figma 291:833–837) — underline input + dark anchor {%- endcomment -%}
           <div class="mt-8" data-back-in-stock>
-            <label class="block text-eyebrow font-medium text-ink mb-1.5" for="bis-email">Email &mdash; notify when back</label>
+            <label class="block text-eyebrow text-ink mb-1.5" for="bis-email">Email &mdash; notify when back</label>
             <input type="email" id="bis-email" data-back-in-stock-email autocomplete="email" placeholder="you@example.com" class="block w-full bg-transparent border-0 border-b border-line px-0 pt-0 pb-2 text-body text-ink placeholder-muted focus:border-ink focus:outline-none">
             <button type="button" class="btn btn-block mt-6" data-back-in-stock-submit data-component="atc-button"><span data-label>Notify me when back in stock</span></button>
           </div>

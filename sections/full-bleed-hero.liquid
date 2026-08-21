@@ -51,10 +51,10 @@
       {%- if has_caption -%}
         <div class="absolute inset-x-0 bottom-0 z-2 px-2 md:px-4 pb-4 md:pb-6">
           {%- if section.settings.caption != blank -%}
-            <p class="{{ section.settings.caption_size | default: 'text-[12px]' }} font-medium uppercase tracking-label">{{ section.settings.caption | escape }}</p>
+            <p class="{% render 'size-token', value: section.settings.caption_size %} uppercase tracking-label">{{ section.settings.caption | escape }}</p>
           {%- endif -%}
           {%- if section.settings.cta_title != blank -%}
-            <span class="inline-block mt-1 {{ section.settings.cta_size | default: 'text-[12px]' }} underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
+            <span class="inline-block mt-1 {% render 'size-token', value: section.settings.cta_size %} underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -77,8 +77,8 @@
     { "type": "header", "content": "Design" },
     { "type": "select", "id": "label_color", "label": "Caption color", "default": "ground", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
     { "type": "header", "content": "Type" },
-    { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-[12px]", "options": [ { "value": "text-[10px]", "label": "10px" }, { "value": "text-[12px]", "label": "12px" }, { "value": "text-[14px]", "label": "14px" }, { "value": "text-[16px]", "label": "16px" }, { "value": "text-[20px]", "label": "20px" }, { "value": "text-[24px]", "label": "24px" }, { "value": "text-[32px]", "label": "32px" } ] },
-    { "type": "select", "id": "cta_size", "label": "Link text size", "default": "text-[12px]", "options": [ { "value": "text-[10px]", "label": "10px" }, { "value": "text-[12px]", "label": "12px" }, { "value": "text-[14px]", "label": "14px" }, { "value": "text-[16px]", "label": "16px" }, { "value": "text-[20px]", "label": "20px" }, { "value": "text-[24px]", "label": "24px" }, { "value": "text-[32px]", "label": "32px" } ] }
+    { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] },
+    { "type": "select", "id": "cta_size", "label": "Link text size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
   ],
   "presets": [ { "name": "Full-bleed hero" } ]
 }

@@ -132,7 +132,7 @@
             {%- comment -%} Mobile: flat superscript count upper-right of the bag (Figma 740:779 V2 —
                 the digit can't clear the bag interior, measured). Desktop keeps "Bag (N)".
                 Both numbers carry data-count — headerCartControl updates and bumps each. {%- endcomment -%}
-            <span class="lg:hidden relative inline-block w-7">{% render 'icon-bag' %}<span class="absolute left-[18px] top-[-1px] text-[9px] font-medium leading-[9px] text-ink" data-count>{{ cart.item_count }}</span></span>
+            <span class="lg:hidden relative inline-block w-7">{% render 'icon-bag' %}<span class="absolute left-[18px] top-[-1px] text-micro leading-none text-ink" data-count>{{ cart.item_count }}</span></span>
             <span class="hidden lg:inline">Bag&nbsp;(</span><span class="hidden lg:inline-block" data-count>{{ cart.item_count }}</span><span class="hidden lg:inline">)</span>
           </span>
         </button>

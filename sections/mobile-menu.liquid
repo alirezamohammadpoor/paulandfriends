@@ -10,7 +10,7 @@
     {%- for link in nav.links -%}
       {%- if link.links.size > 0 -%}
         <details class="pdp-acc">
-          <summary class="pdp-acc__sum flex items-center justify-between h-16 text-ui font-medium cursor-pointer select-none">{{ link.title }}<span class="pdp-acc__mark text-body" aria-hidden="true"></span></summary>
+          <summary class="pdp-acc__sum flex items-center justify-between h-16 text-ui cursor-pointer select-none">{{ link.title }}<span class="pdp-acc__mark text-body" aria-hidden="true"></span></summary>
           <div class="flex flex-col pb-5" role="group">
             {%- for sublink in link.links -%}
               <a href="{{ sublink.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline"{% if sublink.current %} aria-current="page"{% endif %}>{{ sublink.title }}</a>

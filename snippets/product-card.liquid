@@ -74,13 +74,13 @@
     {%- comment -%} Caption — Figma 19:51 (desktop) / 19:65 (mobile) exact metrics {%- endcomment -%}
     <a href="{{ product_url }}" class="block pt-[13px] md:pt-[15px]" title="{{ product.title }}">
       {%- if show_brand and product.vendor != blank -%}
-        <p class="text-[8px] md:text-[9px] uppercase tracking-label text-ink truncate">{{ product.vendor }}</p>
+        <p class="text-micro uppercase tracking-label text-ink truncate">{{ product.vendor }}</p>
       {%- endif -%}
       {%- if size_option and product.available -%}
         {%- comment -%} V1 hover swap (Figma 750:797): name blur-morphs into the size run on
             hover/focus — zero layout shift, brand + price stay. Sold-out products keep the
             static name (the image chip carries the state). {%- endcomment -%}
-        <p class="card-swap text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px]">
+        <p class="card-swap text-meta md:text-ui text-ink leading-snug mt-px md:mt-[5px]">
           <span class="card-swap__name truncate">{{ product.title }}</span>
           <span class="card-swap__sizes whitespace-nowrap" aria-hidden="true">
             {%- for value in size_option.values limit: 9 -%}
@@ -89,10 +89,10 @@
           </span>
         </p>
       {%- else -%}
-        <p class="text-[11px] md:text-ui text-ink leading-snug mt-px md:mt-[5px] truncate">{{ product.title }}</p>
+        <p class="text-meta md:text-ui text-ink leading-snug mt-px md:mt-[5px] truncate">{{ product.title }}</p>
       {%- endif -%}
       <div class="flex items-center justify-between gap-2 mt-[9px] md:mt-2">
-        <p class="text-[10px] md:text-label text-ink leading-none">
+        <p class="text-eyebrow md:text-label text-ink leading-none">
           {%- if is_on_sale -%}<s class="text-muted mr-1">{% render 'price-formatted', price: compare_at %}</s>{%- endif -%}
           {% render 'price-formatted', price: product.price %}
         </p>
@@ -100,7 +100,7 @@
         {%- if sib_colors != blank and sib_colors.size > 0 -%}
           {%- comment -%} Colour group: this product + related_colors siblings — 3 hex squares + "+N" (Figma 19:51 / 63:11) {%- endcomment -%}
           <div class="flex items-center gap-1 md:gap-1.5 shrink-0">
-            {%- if sib_colors.size > 2 -%}<span class="text-[8px] md:text-[9px] text-muted leading-none mr-0.5">+{{ sib_colors.size | minus: 2 }}</span>{%- endif -%}
+            {%- if sib_colors.size > 2 -%}<span class="text-micro text-muted leading-none mr-0.5">+{{ sib_colors.size | minus: 2 }}</span>{%- endif -%}
             {%- capture here_hex -%}{% render 'color-swatch-hex', label: product.metafields.custom.color %}{%- endcapture -%}
             {%- if here_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ here_hex }}" title="{{ product.metafields.custom.color | escape }}"></span>{%- endif -%}
             {%- for sib in sib_colors limit: 2 -%}

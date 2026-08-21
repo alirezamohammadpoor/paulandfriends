@@ -22,7 +22,7 @@
             {% if forloop.first %}fetchpriority="high"{% endif %}>
         {%- endif -%}
         {%- if block.settings.label != blank -%}
-          <p class="absolute top-4 left-2 md:top-6 md:left-4 z-1 {{ block.settings.label_size | default: 'text-[12px]' }} font-medium uppercase tracking-label {% if block.settings.label_color == 'ground' %}text-ground{% else %}text-ink{% endif %}">{{ block.settings.label | escape }}</p>
+          <p class="absolute top-4 left-2 md:top-6 md:left-4 z-1 {% render 'size-token', value: block.settings.label_size %} uppercase tracking-label {% if block.settings.label_color == 'ground' %}text-ground{% else %}text-ink{% endif %}">{{ block.settings.label | escape }}</p>
         {%- endif -%}
       </a>
     {%- endfor -%}
@@ -39,7 +39,7 @@
       { "type": "text", "id": "label", "label": "Label" },
       { "type": "url", "id": "url", "label": "Link" },
       { "type": "select", "id": "label_color", "label": "Label color", "default": "ink", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
-      { "type": "select", "id": "label_size", "label": "Label size", "default": "text-[12px]", "options": [ { "value": "text-[10px]", "label": "10px" }, { "value": "text-[12px]", "label": "12px" }, { "value": "text-[14px]", "label": "14px" }, { "value": "text-[16px]", "label": "16px" }, { "value": "text-[20px]", "label": "20px" }, { "value": "text-[24px]", "label": "24px" }, { "value": "text-[32px]", "label": "32px" } ] }
+      { "type": "select", "id": "label_size", "label": "Label size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
     ] }
   ],
   "presets": [ { "name": "Split hero", "blocks": [ { "type": "panel" }, { "type": "panel" } ] } ]

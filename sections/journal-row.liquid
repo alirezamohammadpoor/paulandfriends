@@ -10,7 +10,7 @@
     {%- comment -%} ── Header column — Figma 44:69/44:70 (D), 44:89/44:90 (M) ── {%- endcomment -%}
     <div class="col-span-2 md:col-span-1 pb-[6px] md:pb-0">
       {%- if section.settings.title != blank -%}
-        <p class="text-meta md:text-label font-medium uppercase tracking-label text-ink">{{ section.settings.title | escape }}</p>
+        <p class="text-meta md:text-label uppercase tracking-label text-ink">{{ section.settings.title | escape }}</p>
       {%- endif -%}
       {%- if section.settings.subtitle != blank -%}
         <p class="text-meta md:text-ui text-ink mt-2.5">{{ section.settings.subtitle | escape }}</p>
@@ -42,7 +42,7 @@
         <div class="mt-2 md:mt-4">
           {%- if block.settings.eyebrow != blank -%}
             {%- comment -%}TOKEN-GAP: 9px mobile card eyebrow (Figma 44:93) — no 9px step in the type scale{%- endcomment -%}
-            <p class="text-[9px] max-md:leading-[1.2] md:text-eyebrow font-medium text-ink">{{ block.settings.eyebrow | escape }}</p>
+            <p class="text-micro md:text-eyebrow text-ink">{{ block.settings.eyebrow | escape }}</p>
           {%- endif -%}
           <h3 class="text-ui md:text-md font-normal text-ink min-h-8{% if block.settings.eyebrow != blank %} mt-[5px] md:mt-1{% endif %}">{{ block.settings.title | escape }}</h3>
           {%- if slot_url != blank -%}

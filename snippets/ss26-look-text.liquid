@@ -6,7 +6,7 @@
   @param {boolean} is_hotspot
 {% enddoc %}
 {%- if block.settings.standfirst != blank -%}
-  <p class="text-body-lg leading-[1.7] text-ink">{{ block.settings.standfirst }}</p>
+  <p class="text-body-lg leading-relaxed text-ink">{{ block.settings.standfirst }}</p>
 {%- endif -%}
 {%- if block.settings.products.count > 0 and is_hotspot == false -%}
   <button type="button" class="mt-4 text-body-lg text-ink underline underline-offset-4 decoration-1 hover:text-muted transition-colors" data-look-trigger="{{ index }}">Shop the look</button>
