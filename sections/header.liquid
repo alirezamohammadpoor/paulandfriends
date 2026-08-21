@@ -21,7 +21,7 @@
             {%- assign lh = link.title | handleize -%}
             {%- if link.links.size > 0 -%}
               <div class="group/nav flex items-center h-full">
-                <a href="{{ link.url }}" class="text-label text-ink hover:underline{% if link.current or link.child_active %} underline{% endif %}">{{ link.title }}</a>
+                <a href="{{ link.url }}" class="text-label text-ink hover:underline">{{ link.title }}</a>
 
                 {%- comment -%} Dropdown — Figma 125:82 (Mens) / 154:2 (Brands): caps panel label, link columns, image right with caps caption + arrow CTA {%- endcomment -%}
                 <div class="header-dropdown fixed left-0 right-0 top-[var(--header-bottom,var(--header-height))] z-1 bg-ground opacity-0 invisible translate-y-1 group-hover/nav:opacity-100 group-hover/nav:visible group-hover/nav:translate-y-0 transition-all duration-200">
@@ -35,49 +35,43 @@
                             {%- assign col_start = col | minus: 1 | times: per_col -%}
                             {%- for child in link.links offset: col_start limit: per_col -%}
                               {%- assign brand_handle = child.url | split: '/' | last -%}
-                              {%- capture brand_img -%}{% render 'brand-image-map', handle: brand_handle %}{%- endcapture -%}
+                              {%- comment -%} Hover image: the brand collection's own image (set in Admin → Collections) wins; brand-image-map is the interim fallback {%- endcomment -%}
+                              {%- assign brand_col_image = collections[brand_handle].image -%}
+                              {%- if brand_col_image -%}
+                                {%- assign brand_img = brand_col_image | image_url: width: 800 -%}
+                              {%- else -%}
+                                {%- capture brand_img -%}{% render 'brand-image-map', handle: brand_handle %}{%- endcapture -%}
+                              {%- endif -%}
                               <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors"{% if brand_img != blank %} data-brand-image="{{ brand_img | strip }}"{% endif %}>{{ child.title }}</a>
                             {%- endfor -%}
                           </div>
                         {%- endfor -%}
                       {%- else -%}
                         {%- comment -%} Mens: FEATURED · CATEGORIES (= children) · EDITORIALS (Figma 125:82).
-                            FEATURED / EDITORIALS fall back to defaults so all four columns stay flush when the
-                            merchant hasn't wired the optional link lists. {%- endcomment -%}
-                        <div>
-                          <p class="text-eyebrow text-ink mb-4">Featured</p>
-                          {%- if featured_menu.links.size > 0 -%}
+                            FEATURED / EDITORIALS render only when their link lists are set in the editor —
+                            no hardcoded fallbacks; the image column is pinned to col 4 so the layout holds. {%- endcomment -%}
+                        {%- if featured_menu.links.size > 0 -%}
+                          <div>
+                            <p class="text-eyebrow text-ink mb-4">Featured</p>
                             {%- for child in featured_menu.links -%}
                               <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
                             {%- endfor -%}
-                          {%- else -%}
-                            {%- assign featured_fallback = 'The F/W 2025 edit|/collections/new-arrivals,New in: Knitwear|/collections/knitwear,Back in stock|/collections/all,Last sizes|/collections/all' | split: ',' -%}
-                            {%- for item in featured_fallback -%}
-                              {%- assign fb = item | split: '|' -%}
-                              <a href="{{ fb[1] }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ fb[0] }}</a>
-                            {%- endfor -%}
-                          {%- endif -%}
-                        </div>
+                          </div>
+                        {%- endif -%}
                         <div>
                           <p class="text-eyebrow text-ink mb-4">Categories</p>
                           {%- for child in link.links -%}
                             <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
                           {%- endfor -%}
                         </div>
-                        <div>
-                          <p class="text-eyebrow text-ink mb-4">Editorials</p>
-                          {%- if editorials_menu.links.size > 0 -%}
+                        {%- if editorials_menu.links.size > 0 -%}
+                          <div>
+                            <p class="text-eyebrow text-ink mb-4">Editorials</p>
                             {%- for child in editorials_menu.links -%}
                               <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
                             {%- endfor -%}
-                          {%- else -%}
-                            {%- assign editorials_fallback = 'Lookbook — F/W 2025|/pages/lookbook,Journal|/blogs/journal,Notes for the season|/blogs/journal,The Our Legacy story|/collections/our-legacy,About Paul & Friends|/pages/about' | split: ',' -%}
-                            {%- for item in editorials_fallback -%}
-                              {%- assign fb = item | split: '|' -%}
-                              <a href="{{ fb[1] }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ fb[0] }}</a>
-                            {%- endfor -%}
-                          {%- endif -%}
-                        </div>
+                          </div>
+                        {%- endif -%}
                       {%- endif -%}
 
                       {%- comment -%} Image column {%- endcomment -%}
@@ -93,15 +87,15 @@
                           assign dd_cta_url = section.settings.brands_image_cta_url
                         endif
                       -%}
-                      <div>
+                      <div class="col-start-4">
                         <div class="aspect-[340/390] bg-placeholder overflow-hidden relative" data-brand-image-frame>
                           {%- if dd_image -%}<img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" data-brand-image-base>{%- endif -%}
                           {%- comment -%} Hover layer — JS sets src + fades in over the base (brand hover swap) {%- endcomment -%}
-                          <img alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" loading="lazy" data-brand-image-swap>
+                          <img alt="" width="800" height="918" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" loading="lazy" data-brand-image-swap>
                         </div>
                         {%- if dd_eyebrow != blank -%}<p class="text-meta text-ink mt-3" data-brand-caption>{{ dd_eyebrow }}</p>{%- endif -%}
-                        {%- if dd_cta_label != blank -%}
-                          <a href="{{ dd_cta_url | default: '#' }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1" data-brand-cta>{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
+                        {%- if dd_cta_label != blank and dd_cta_url != blank -%}
+                          <a href="{{ dd_cta_url }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1" data-brand-cta>{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
                         {%- endif -%}
                       </div>
                     </div>
@@ -110,7 +104,7 @@
                 </div>
               </div>
             {%- else -%}
-              <a href="{{ link.url }}" class="flex items-center h-full text-label text-ink hover:underline{% if link.current %} underline{% endif %}">{{ link.title }}</a>
+              <a href="{{ link.url }}" class="flex items-center h-full text-label text-ink hover:underline">{{ link.title }}</a>
             {%- endif -%}
           {%- endfor -%}
         </nav>

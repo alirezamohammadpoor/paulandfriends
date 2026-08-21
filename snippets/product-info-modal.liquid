@@ -67,11 +67,11 @@
         {%- endif -%}
 
         <div data-info-panel="delivery"{% unless default_tab == 'delivery' %} class="hidden"{% endunless %}>
-          <div class="text-ui leading-[1.7] text-ink">Complimentary tracked delivery within the EU, 1&ndash;2 days &middot; free over &euro;150. 14-day returns on every order.</div>
+          <div class="text-ui leading-relaxed text-ink">{{ settings.pdp_delivery_text }}</div>
         </div>
 
         <div data-info-panel="help" class="hidden">
-          <div class="text-ui leading-[1.7] text-ink">Complimentary giftwrapping at checkout, and collection from the Stockholm flagship. Questions on fit, sizing or care &mdash; <a href="/pages/contact" class="underline hover:underline">contact customer care</a>.</div>
+          <div class="text-ui leading-relaxed text-ink">{{ settings.pdp_help_text }}{%- if settings.contact_url != blank %} <a href="{{ settings.contact_url }}" class="underline hover:underline">{{ settings.contact_link_label | default: 'Contact customer care' }}</a>{%- endif -%}</div>
         </div>
       </div>
 

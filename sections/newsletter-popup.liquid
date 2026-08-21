@@ -1,0 +1,111 @@
+{% doc %}
+  Newsletter popup — Corner concept, Figma 793:562 (desktop) / 793:601 (mobile).
+  Non-modal: hairline card bottom-left on desktop, bottom sheet on mobile. No backdrop,
+  browsing is never blocked. Subscribe is COSMETIC (validate + success morph, no network).
+  Show/dismiss behavior lives in _scripts/sections/newsletterPopup.ts.
+{% enddoc %}
+
+{%- if section.settings.enabled -%}
+  <aside
+    id="newsletter-popup-{{ section.id }}"
+    class="newsletter-popup"
+    data-section-id="{{ section.id }}"
+    data-section-type="newsletter-popup"
+    data-delay="{{ section.settings.delay_seconds | default: 8 }}"
+    aria-label="Newsletter"
+    aria-hidden="true"
+    inert
+  >
+    <div class="newsletter-popup__card">
+      <div class="flex items-start justify-between">
+        <p class="text-meta uppercase tracking-label text-ink">Newsletter</p>
+
+        <button type="button" class="-m-2 p-2 text-ink" data-popup-close aria-label="Dismiss newsletter signup">
+          {% render 'icon-close' %}
+        </button>
+      </div>
+
+      <p class="text-md text-ink mt-5">{{ section.settings.heading }}</p>
+      <p class="text-ui text-muted mt-1.5">{{ section.settings.body }}</p>
+
+      <form method="post" class="newsletter-form mt-5" data-component="newsletter-form" data-source="popup">
+        <div class="newsletter-form-contents" data-form-contents>
+          <div class="newsletter-form-inputs">
+            <div class="form-group !mb-0">
+              <label for="newsletter-popup-input-{{ section.id }}" class="sr-only">Enter your email</label>
+
+              <input
+                id="newsletter-popup-input-{{ section.id }}"
+                name="email"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="off"
+                required
+                placeholder="Email address"
+                class="!w-full !h-11 !bg-transparent !border !border-line !px-3 !text-ui !text-ink placeholder:!text-muted focus:!border-ink focus:!outline-none"
+              />
+            </div>
+
+            <button type="submit" class="btn w-full mt-2">Sign up</button>
+          </div>
+
+          <div
+            class="newsletter-form-message"
+            data-form-message
+            data-success="Thanks &mdash; you&rsquo;re on the list."
+            data-already-subscribed="This email address is already subscribed"
+            data-fail="Please check your email and try again"
+          >
+            <!-- -->
+          </div>
+        </div>
+      </form>
+
+      <p class="text-meta text-muted mt-3">{{ section.settings.code_note }}</p>
+    </div>
+  </aside>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Newsletter popup",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable popup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ten percent off your first order."
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "label": "Body",
+      "default": "Occasional letters. New arrivals, brand notes, nothing more."
+    },
+    {
+      "type": "text",
+      "id": "code_note",
+      "label": "Code note",
+      "default": "Code WELCOME10."
+    },
+    {
+      "type": "range",
+      "id": "delay_seconds",
+      "label": "Delay before showing",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "default": 8
+    }
+  ]
+}
+{% endschema %}

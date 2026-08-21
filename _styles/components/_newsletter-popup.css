@@ -1,0 +1,18 @@
+/* Newsletter popup — Corner concept (Figma 793:562 / 793:601).
+   Non-modal corner card: sits under the drawer/backdrop layers so any open
+   drawer covers it; never blocks browsing. */
+.newsletter-popup {
+  @apply fixed z-(--z-header) inset-x-0 bottom-0 md:inset-x-auto md:left-8 md:bottom-8 md:w-[340px];
+
+  transition: opacity 400ms var(--ease-out-power4), transform 400ms var(--ease-out-power4);
+}
+
+.newsletter-popup[aria-hidden='true'] {
+  @apply opacity-0 pointer-events-none;
+
+  transform: translateY(12px);
+}
+
+.newsletter-popup__card {
+  @apply bg-ground p-7 pb-6 border-t border-line md:border;
+}

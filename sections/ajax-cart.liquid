@@ -26,11 +26,10 @@
     </form>
 
     <div class="ajax-cart__empty">
-      {%- assign empty_cta_collection = collections['new-arrivals'] -%}
       <div class="ajax-cart__empty-text">
         <p class="text-title text-ink">{{ section.settings.empty_text | default: 'Your bag is empty' }}</p>
         <p class="text-body-lg leading-tight text-ink mt-[7px]">{{ section.settings.empty_subtext | default: 'Nothing in it yet.' }}</p>
-        <a href="{{ empty_cta_collection.url | default: routes.all_products_collection_url }}" class="inline-block mt-[21px] text-body-lg leading-tight text-ink underline hover:underline" data-ajax-cart-close>{{ section.settings.empty_cta_label | default: 'Browse new arrivals' }}</a>
+        <a href="{{ section.settings.empty_cta_url | default: routes.all_products_collection_url }}" class="inline-block mt-[21px] text-body-lg leading-tight text-ink underline hover:underline" data-ajax-cart-close>{{ section.settings.empty_cta_label | default: 'Browse new arrivals' }}</a>
       </div>
     </div>
   </div>
@@ -47,7 +46,8 @@
     { "id": "free_shipping_threshold", "type": "number", "label": "Free shipping threshold", "default": 150000, "info": "In cents, e.g. 150000 = 1 500 kr. Set 0 to hide the progress bar." },
     { "id": "empty_text", "type": "text", "label": "Empty bag text", "default": "Your bag is empty" },
     { "id": "empty_subtext", "type": "text", "label": "Empty bag subtext", "default": "Nothing in it yet." },
-    { "id": "empty_cta_label", "type": "text", "label": "Empty bag CTA label", "default": "Browse new arrivals" }
+    { "id": "empty_cta_label", "type": "text", "label": "Empty bag CTA label", "default": "Browse new arrivals" },
+    { "id": "empty_cta_url", "type": "url", "label": "Empty bag CTA link", "info": "Defaults to the All products collection" }
   ]
 }
 {% endschema %}

@@ -55,31 +55,45 @@
       DOM order is mobile order; `md:order-*` reflows it into Information · Legal · Socials.
     {%- endcomment -%}
     <div class="grid-page mt-20 gap-y-10 md:gap-y-0 text-ui">
-      <nav class="col-span-6 md:col-span-3 md:order-3" aria-label="Social">
-        <p class="text-meta">Socials</p>
-        <ul class="mt-3 space-y-2">
-          <li><a href="https://instagram.com" target="_blank" rel="noopener" class="hover:underline">Instagram</a></li>
-          <li><a href="https://tiktok.com" target="_blank" rel="noopener" class="hover:underline">TikTok</a></li>
-        </ul>
-      </nav>
+      {%- comment -%} Socials — Theme settings → Social Accounts; only filled-in networks render {%- endcomment -%}
+      {%- assign social_links = 'Instagram|' | append: settings.social_link_instagram | append: ',TikTok|' | append: settings.social_link_tiktok | append: ',Facebook|' | append: settings.social_link_facebook | append: ',YouTube|' | append: settings.social_link_youtube | append: ',X|' | append: settings.social_link_twitter | split: ',' -%}
+      {%- assign has_social = false -%}
+      {%- for s in social_links -%}{%- assign parts = s | split: '|' -%}{%- if parts[1] != blank -%}{%- assign has_social = true -%}{%- endif -%}{%- endfor -%}
+      {%- if has_social -%}
+        <nav class="col-span-6 md:col-span-3 md:order-3" aria-label="Social">
+          <p class="text-meta">Socials</p>
+          <ul class="mt-3 space-y-2">
+            {%- for s in social_links -%}
+              {%- assign parts = s | split: '|' -%}
+              {%- if parts[1] != blank -%}
+                <li><a href="{{ parts[1] }}" target="_blank" rel="noopener" class="hover:underline">{{ parts[0] }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
 
-      <nav class="col-span-3 md:order-1" aria-label="Information">
-        <p class="text-meta">Information</p>
-        <ul class="mt-3 space-y-2">
-          <li><a href="/pages/about" class="hover:underline">About</a></li>
-          <li><a href="/pages/contact" class="hover:underline">Contact</a></li>
-          <li><a href="/pages/faqs" class="hover:underline">Size Guide</a></li>
-          <li><a href="/pages/shipping-and-postage" class="hover:underline">Shipping &amp; Returns</a></li>
-        </ul>
-      </nav>
+      {%- if section.settings.information_menu.links.size > 0 -%}
+        <nav class="col-span-3 md:order-1" aria-label="Information">
+          <p class="text-meta">{{ section.settings.information_menu.title }}</p>
+          <ul class="mt-3 space-y-2">
+            {%- for link in section.settings.information_menu.links -%}
+              <li><a href="{{ link.url }}" class="hover:underline">{{ link.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
 
-      <nav class="col-span-3 md:order-2" aria-label="Legal">
-        <p class="text-meta">Legal</p>
-        <ul class="mt-3 space-y-2">
-          <li><a href="{{ shop.privacy_policy.url | default: '/pages/privacy-policy' }}" class="hover:underline">Privacy Policy</a></li>
-          <li><a href="{{ shop.terms_of_service.url | default: '/pages/terms' }}" class="hover:underline">Terms &amp; Conditions</a></li>
-        </ul>
-      </nav>
+      {%- comment -%} Legal — Admin → Settings → Policies; only published policies render {%- endcomment -%}
+      {%- if shop.privacy_policy.url != blank or shop.terms_of_service.url != blank -%}
+        <nav class="col-span-3 md:order-2" aria-label="Legal">
+          <p class="text-meta">Legal</p>
+          <ul class="mt-3 space-y-2">
+            {%- if shop.privacy_policy.url != blank -%}<li><a href="{{ shop.privacy_policy.url }}" class="hover:underline">Privacy Policy</a></li>{%- endif -%}
+            {%- if shop.terms_of_service.url != blank -%}<li><a href="{{ shop.terms_of_service.url }}" class="hover:underline">Terms &amp; Conditions</a></li>{%- endif -%}
+          </ul>
+        </nav>
+      {%- endif -%}
     </div>
 
     {%- comment -%} Brand name is hardcoded — shop.name is the store handle ("paulandfriends"), as in the header. {%- endcomment -%}
@@ -91,6 +105,7 @@
 {
   "name": "Footer",
   "settings": [
+    { "type": "link_list", "id": "information_menu", "label": "Information menu", "info": "Column heading uses the menu title. Socials come from Theme settings → Social Accounts; Legal from Admin → Policies." },
     { "type": "textarea", "id": "newsletter_success_message", "label": "Newsletter success message" }
   ]
 }

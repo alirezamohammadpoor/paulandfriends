@@ -28,6 +28,7 @@ import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
 import SearchDrawerSection from '@/sections/searchDrawer'
+import NewsletterPopupSection from '@/sections/newsletterPopup'
 
 // Standalone components (not tied to sections)
 import CurrencySelector from '@/components/currencySelector'
@@ -53,6 +54,7 @@ function init() {
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)
   sectionManager.register(SearchDrawerSection)
+  sectionManager.register(NewsletterPopupSection)
 
   // Init standalone components (global, not tied to a section)
   for (const el of document.querySelectorAll<HTMLElement>(CurrencySelector.SELECTOR)) {
