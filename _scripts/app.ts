@@ -32,7 +32,6 @@ import SearchDrawerSection from '@/sections/searchDrawer'
 // Standalone components (not tied to sections)
 import CurrencySelector from '@/components/currencySelector'
 import ScrollSection from '@/components/scrollSection'
-import DesktopMenu from '@/components/desktopMenu'
 import CookieBanner from '@/components/cookieConsent/banner'
 import CookieDrawer from '@/components/cookieConsent/drawer'
 
@@ -61,9 +60,6 @@ function init() {
   }
   for (const el of document.querySelectorAll<HTMLElement>(ScrollSection.SELECTOR)) {
     new ScrollSection(el)
-  }
-  for (const el of document.querySelectorAll<HTMLElement>(DesktopMenu.SELECTOR)) {
-    new DesktopMenu(el)
   }
   for (const el of document.querySelectorAll<HTMLElement>(CookieBanner.SELECTOR)) {
     new CookieBanner(el)
