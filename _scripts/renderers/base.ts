@@ -26,6 +26,26 @@ export default class BaseRenderer extends Renderer {
     super(properties)
   }
 
+  /**
+   * Taxi's cached-renderer lifecycle can hand update()/remove() an entry whose
+   * _DOM was never built: a hover-prefetch resolving mid-navigation overwrites
+   * the clicked navigation's cache entry with one that skipped createDom().
+   * Stock update() then dereferences null inside taxi's promise chain, the
+   * rejection is swallowed, isTransitioning never resets, and every navigation
+   * is dead until refresh. createDom() is idempotent (no-ops when _DOM exists),
+   * and remove() on an already-empty wrapper has nothing to do.
+   */
+  update() {
+    this.createDom()
+    super.update()
+  }
+
+  remove() {
+    if (this.wrapper.firstElementChild) {
+      super.remove()
+    }
+  }
+
   // NOTE: If initialLoad is defined, "onEnter" will not be called for sections that exist on page load
   // initialLoad() {
 

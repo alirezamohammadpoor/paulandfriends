@@ -153,14 +153,37 @@ export default class PageTransition extends Transition {
       return onComplete()
     }
 
+    // gsap only advances while requestAnimationFrame runs — a tab hidden
+    // mid-navigation (or a tween killed by an interrupting navigation) would
+    // otherwise never call done() and wedge Taxi mid-transition forever.
+    // Every phase completes exactly once, by tween or by wall-clock failsafe.
+    let started = false
+    let finished = false
+    const start = () => {
+      if (started) return
+      started = true
+      onStart()
+    }
+    const finish = () => {
+      if (finished) return
+      finished = true
+      clearTimeout(failsafeId)
+      gsap.killTweensOf(from)
+      gsap.set(from, { opacity: 0 })
+      start()
+      onComplete()
+    }
+
     gsap.killTweensOf(from)
     gsap.to(from, {
       duration: DURATION_LEAVE,
       ease: 'power1.out',
       opacity: 0,
-      onStart,
-      onComplete
+      onStart: start,
+      onComplete: finish,
+      onInterrupt: finish
     })
+    const failsafeId = setTimeout(finish, DURATION_LEAVE * 1000 + 250)
   }
 
   /**
@@ -196,6 +219,24 @@ export default class PageTransition extends Transition {
       return onComplete()
     }
 
+    // Same failsafe as onLeave: the enter tween's first render holds the new
+    // view at opacity 0, so a starved/killed tween would leave the page blank.
+    let started = false
+    let finished = false
+    const start = () => {
+      if (started) return
+      started = true
+      onStart()
+    }
+    const finish = () => {
+      if (finished) return
+      finished = true
+      clearTimeout(failsafeId)
+      gsap.killTweensOf(to)
+      start()
+      onComplete()
+    }
+
     gsap.killTweensOf(to)
 
     gsap.fromTo(to, { opacity: 0 }, {
@@ -204,8 +245,10 @@ export default class PageTransition extends Transition {
       ease: 'power3.out',
       y: 0,
       opacity: 1,
-      onStart,
-      onComplete
+      onStart: start,
+      onComplete: finish,
+      onInterrupt: finish
     })
+    const failsafeId = setTimeout(finish, (DURATION_ENTER + DELAY_ENTER) * 1000 + 250)
   }
 }

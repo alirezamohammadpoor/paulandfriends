@@ -87,7 +87,11 @@ function init() {
       // Whitelist any scripts here that need to be reloaded on page change
       return element.dataset.taxiReload !== undefined || viewContainer.contains(element)
     },
-    allowInterruption: true,
+    // Interruption double-removes the taxi view (wrapper.firstElementChild.remove()
+    // on an empty wrapper throws inside taxi's promise chain and wedges ALL
+    // navigation until refresh). Clicks during the short transition are dropped
+    // instead; the transition failsafe guarantees isTransitioning always resets.
+    allowInterruption: false,
     enablePrefetch: true
   })
 
