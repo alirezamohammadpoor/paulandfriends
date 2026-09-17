@@ -12,7 +12,7 @@
 
   {%- if is_brand -%}
     {%- comment -%} Brand landing — name + description only (SSENSE-style), no hero. Figma 295:993 {%- endcomment -%}
-    <div class="container pt-8 md:pt-14 pb-4 md:pb-8">
+    <div class="container pt-6 md:pt-14 pb-3 md:pb-8">
       <h1 class="text-title md:text-heading">{{ collection.title }}</h1>
       {%- if collection.description != blank -%}
         <div class="rte text-label leading-relaxed text-ink mt-4 md:mt-5 max-w-[760px]">{{ collection.description }}</div>
@@ -20,7 +20,7 @@
     </div>
   {%- else -%}
     {%- comment -%} Main PLP — Figma 13:2 (D) / 17:2 (M); Menswear eyebrow removed by request {%- endcomment -%}
-    <div class="container pt-8 md:pt-14 pb-4.5 md:pb-15">
+    <div class="container pt-6 md:pt-14 pb-3 md:pb-15">
       <h1 class="text-section md:text-display">{{ collection.title }}</h1>
       <p class="text-meta text-ink mt-3 md:hidden"><span data-filter-count>{{ collection.products_count }}</span> products</p>
     </div>
@@ -192,7 +192,7 @@
   </div>
 
   {%- comment -%} ── Grid ── {%- endcomment -%}
-  <div class="container {% if is_brand %}pt-3 md:pt-5 pb-24 md:pb-28{% else %}pt-6 md:pt-10 pb-8{% endif %}">
+  <div class="container {% if is_brand %}pt-3 md:pt-5 pb-24 md:pb-28{% else %}pt-4 md:pt-10 pb-8{% endif %}">
     <div class="results-display" data-component="results-display" data-more-manual>
       {%- if collection.products.size > 0 -%}
         {%- assign show_card_brand = true -%}{%- if is_brand -%}{%- assign show_card_brand = false -%}{%- endif -%}
