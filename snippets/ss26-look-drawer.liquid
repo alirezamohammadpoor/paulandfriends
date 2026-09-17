@@ -67,9 +67,8 @@
           {%- assign addable = 0 -%}{%- capture add_ids -%}{%- for product in block.settings.products -%}{%- if product.available -%}{%- assign addable = addable | plus: 1 -%}{% if addable > 1 %},{% endif %}{{ product.selected_or_first_available_variant.id }}{%- endif -%}{%- endfor -%}{%- endcapture -%}
           {%- if addable > 1 -%}
             <div class="ss26-drawer__foot sticky bottom-0 bg-ground border-t border-line py-4 -mx-4 md:-mx-6 px-4 md:px-6">
-              <button type="button" class="w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft" data-look-add-all="{{ add_ids | strip }}">
-                <span data-label>Add all to cart</span>
-              </button>
+              {%- capture add_all_attrs -%}data-look-add-all="{{ add_ids | strip }}"{%- endcapture -%}
+              {%- render 'button', label: 'Add all to cart', full: true, attrs: add_all_attrs -%}
             </div>
           {%- endif -%}
         </div>

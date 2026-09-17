@@ -1,13 +1,17 @@
 {%- comment -%}
   Button atom — the P&F dark anchor.
   Params:
-    label    (string, required)
-    variant  'primary' (dark anchor) | 'secondary' (hairline outline). Default primary.
-    href     (string) — renders an <a> instead of <button>
-    type     button type when not a link. Default 'button'
-    name     (string) — name attribute on the <button> (e.g. 'decline')
-    disabled (boolean)
-    full     (boolean) — full width
+    label          (string, required)
+    variant        'primary' (dark anchor) | 'secondary' (hairline outline). Default primary.
+    href           (string) — renders an <a> instead of <button>
+    type           button type when not a link. Default 'button'
+    name           (string) — name attribute on the <button> (e.g. 'decline')
+    disabled       (boolean)
+    disabled_style 'fade' (default, opacity) | 'custom' — 'custom' skips the fade so CSS
+                   like .atc-button:disabled can own the disabled look
+    full           (boolean) — full width
+    classes        (string) — extra classes appended to the element
+    attrs          (string) — raw extra attributes (e.g. data-* hooks)
 {%- endcomment -%}
 {%- liquid
   assign variant = variant | default: 'primary'
@@ -15,14 +19,17 @@
   if href != blank
     assign tag = 'a'
   endif
-  assign base = 'pf-btn inline-flex items-center justify-center text-center text-ui leading-none h-12 px-6 select-none transition-colors duration-200 disabled:opacity-40 disabled:pointer-events-none'
+  assign base = 'pf-btn inline-flex items-center justify-center text-center text-ui uppercase tracking-label leading-none h-8 px-6 select-none transition-colors duration-200'
+  unless disabled_style == 'custom'
+    assign base = base | append: ' disabled:opacity-40 disabled:pointer-events-none'
+  endunless
   if variant == 'secondary'
     assign look = 'bg-transparent text-ink border border-line hover:border-ink'
   else
     assign look = 'bg-ink text-ground border border-ink hover:bg-ink-soft hover:border-ink-soft'
   endif
 -%}
-<{{ tag }} class="{{ base }} {{ look }}{% if full %} w-full{% endif %}"
+<{{ tag }} class="{{ base }} {{ look }}{% if full %} w-full{% endif %}{% if classes != blank %} {{ classes }}{% endif %}"
   {%- if tag == 'a' %}
     {%- if disabled %} href="#" aria-disabled="true" tabindex="-1" style="pointer-events:none"
     {%- else %} href="{{ href | escape }}"{% endif %}
@@ -30,4 +37,5 @@
     {%- if name != blank %} name="{{ name | escape }}"{% endif %}
     {%- if disabled %} disabled aria-disabled="true"{% endif %}
   {%- endif -%}
->{{ label | escape }}</{{ tag }}>
+  {%- if attrs != blank %} {{ attrs }}{% endif -%}
+><span data-label>{{ label | escape }}</span></{{ tag }}>

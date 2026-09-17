@@ -97,9 +97,16 @@
           {%- comment -%} ATC dark anchor — "Add to bag  —  €265" {%- endcomment -%}
           {%- comment -%} Disabled = grey "Select size" until a size is chosen (see _product.css); JS
               syncs that state on load. No-JS renders the enabled state, driven by the master select. {%- endcomment -%}
-          <button type="submit" name="add" class="atc-button mt-5 w-full h-12 inline-flex items-center justify-center bg-ink text-ground border border-ink text-ui uppercase tracking-label leading-none transition-colors duration-200 hover:bg-ink-soft hover:border-ink-soft"{% unless current_variant.available %} disabled{% endunless %} data-component="atc-button">
-            <span data-label>{% if current_variant.available %}Add to bag{% else %}Sold out &mdash; choose another size{% endif %}</span>
-          </button>
+          {%- liquid
+            if current_variant.available
+              assign atc_label = 'Add to bag'
+              assign atc_disabled = false
+            else
+              assign atc_label = 'Sold out — choose another size'
+              assign atc_disabled = true
+            endif
+          -%}
+          {%- render 'button', label: atc_label, type: 'submit', name: 'add', full: true, disabled: atc_disabled, disabled_style: 'custom', classes: 'atc-button mt-5', attrs: 'data-component="atc-button"' -%}
         {%- else -%}
           {%- comment -%} Notify when back (Figma 291:833–837) — underline input + dark anchor {%- endcomment -%}
           <div class="mt-8" data-back-in-stock>
