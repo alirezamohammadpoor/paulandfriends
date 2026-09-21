@@ -1,0 +1,55 @@
+{% doc %}
+  PDP brand context band — Figma 838:2593 (desktop) / 838:2707 (mobile).
+  Full-width band below the gallery, on the 12-col page grid:
+  vendor label on the left rail (col 1) | wide void | 340px copy column at col 7
+  (x=728) with the hairline "About {vendor}" link | 340×440 image at col 10
+  (x=1084–1424) pinned to the right container margin — contained, not bleeding,
+  hard seam. Mobile stacks: label → copy → link → image.
+  The ATC stays the page's only dark anchor; the link inverts on hover only.
+  @param {object} product - required
+{% enddoc %}
+{%- liquid
+  assign brand_handle = product.vendor | handle
+  assign brand_collection = collections[brand_handle]
+  assign brand_copy = brand_collection.metafields.custom.short_bio | default: brand_collection.description
+  assign brand_copy = brand_copy | strip_html | strip
+  capture brand_image_url
+    render 'brand-image-map', handle: brand_handle
+  endcapture
+  assign brand_image_url = brand_image_url | strip
+-%}
+{%- if product.vendor != blank and brand_copy != blank -%}
+  <div class="container pb-14 md:pb-20">
+    <div class="border-t border-line pt-8 md:pt-12">
+      <div class="md:grid-page md:items-start">
+
+        {%- comment -%} ── col 1 — vendor label on the left rail ── {%- endcomment -%}
+        <p class="md:col-span-3 text-meta uppercase tracking-label text-ink">{{ product.vendor }}</p>
+
+        {%- comment -%} ── col 2 — two-sentence brand copy → 32px → hairline link ── {%- endcomment -%}
+        <div class="md:col-start-7 md:col-span-3 mt-3 md:mt-0">
+          {%- comment -%}TOKEN-GAP: Figma body is 13px at 155%; the scale has no 13px step, so 12px with literal leading.{%- endcomment -%}
+          <p class="text-label md:text-ui leading-[1.55] text-ink">{{ brand_copy | truncatewords: 28 }}</p>
+          {%- if brand_collection.id -%}
+            <div class="mt-7 md:mt-8">
+              {%- capture brand_link_label -%}About {{ product.vendor }}{%- endcapture -%}
+              {% render 'button', variant: 'link', label: brand_link_label, href: brand_collection.url %}
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} ── col 3 — 340×440, flush to the right container margin ── {%- endcomment -%}
+        {%- if brand_image_url != blank -%}
+          <div class="mt-6 md:mt-0 md:col-start-10 md:col-span-3">
+            <div class="aspect-[340/440] bg-ground overflow-hidden">
+              {%- comment -%} Remote campaign image (brand-image-map) — intrinsic size is unknown,
+                  so the Figma box 340×440 supplies the aspect ratio; the wrapper owns layout. {%- endcomment -%}
+              <img src="{{ brand_image_url }}" alt="{{ product.vendor | escape }}" width="340" height="440" class="w-full h-full object-cover" loading="lazy">
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
+    </div>
+  </div>
+{%- endif -%}

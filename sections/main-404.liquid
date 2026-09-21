@@ -10,8 +10,9 @@
       <span class="md:hidden">The link may be broken or sold out.</span>
       <span class="hidden md:inline">The link may be broken, or the piece may have sold out.</span>
     </p>
-    <div class="mt-4 md:mt-6">
-      <a href="{{ routes.root_url }}" class="inline-block text-ui text-ink underline underline-offset-4 decoration-1 hover:underline">Back to the homepage&nbsp; <span aria-hidden="true">&rarr;</span></a>
+    {%- comment -%} Hairline link — Figma 832:2514 (D) / 832:2516 (M); no arrow. {%- endcomment -%}
+    <div class="mt-4 md:mt-6 flex justify-center">
+      {% render 'button', variant: 'link', label: 'Back to the homepage', href: routes.root_url %}
     </div>
   </div>
 

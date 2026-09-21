@@ -10,7 +10,7 @@
   assign count = section.settings.product_count | default: 4
 -%}
 
-<section data-section-id="{{ section.id }}" data-section-type="featured-products" class="pt-12 md:pt-17">
+<section data-section-id="{{ section.id }}" data-section-type="featured-products" class="pt-12 md:pt-17 pb-12 md:pb-17">
   <div class="container">
     {%- if section.settings.title != blank -%}
       <div class="h-8">

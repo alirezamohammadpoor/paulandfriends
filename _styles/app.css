@@ -59,7 +59,7 @@
   /* Tracking — positive on caps labels; negative on large sentence-case display */
   --tracking-tighter: -0.04em;  /* one-off display ≥ 54px (apply at call-site) */
   --tracking-tight: -0.02em;    /* one-off display 32–48px (apply at call-site) */
-  --tracking-label: 0.04em;     /* caps privilege (Aino band +0.02–0.05em): nav links, ATC/checkout, brand lines, editorial eyebrows */
+  --tracking-label: 0.08em;     /* caps privilege — Figma sets every caps label at +8% (link/hairline 829:2510, A2 meta 825:2523). Global: nav links, ATC/checkout, brand lines, editorial eyebrows */
   --tracking-wordmark: 0.14em;  /* PAUL & FRIENDS */
 
   /* Weight — 400 is the only UI weight (Aino audit, 2026-08-21: hierarchy from size + case, never weight).

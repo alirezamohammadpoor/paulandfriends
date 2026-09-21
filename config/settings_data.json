@@ -1,4 +1,67 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {
+          "text": "Complimentary shipping over 2 000 kr",
+          "url": ""
+        }
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "primary_menu": "",
+          "featured_menu": "",
+          "editorials_menu": "",
+          "mens_image_eyebrow": "F/W 2025",
+          "mens_image_cta_label": "View the lookbook",
+          "mens_image_cta_url": "",
+          "brands_image_eyebrow": "Acne Studios",
+          "brands_image_cta_label": "Shop the brand",
+          "brands_image_cta_url": "",
+          "popular_menu": ""
+        }
+      },
+      "mobile-menu": {
+        "type": "mobile-menu",
+        "settings": {
+          "primary_menu": "",
+          "secondary_menu": ""
+        }
+      },
+      "footer": {
+        "type": "footer",
+        "settings": {
+          "newsletter_success_message": ""
+        }
+      },
+      "ajax-cart": {
+        "type": "ajax-cart",
+        "settings": {
+          "checkout_button_text": "Continue to checkout",
+          "checkout_message": "",
+          "free_shipping_threshold": 150000,
+          "empty_text": "Your bag is empty.",
+          "empty_cta_label": "Continue shopping"
+        }
+      },
+      "search-drawer": {
+        "type": "search-drawer",
+        "settings": {
+          "popular_menu": ""
+        }
+      }
+    },
+    "content_for_index": []
   }
 }

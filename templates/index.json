@@ -14,10 +14,23 @@
       "settings": {
         "image": "shopify://shop_images/downloadgram.org_690883931_18591569710035752_2672260102084281046_n.jpg",
         "image_mobile": "shopify://shop_images/downloadgram.org_690883931_18591569710035752_2672260102084281046_n.jpg",
-        "caption": "F/W 2025 — New arrivals",
-        "cta_title": "Shop the collection",
-        "link": "/collections/new-arrivals",
-        "dark": true
+        "caption": "New Arrivals",
+        "cta_title": "CARHARTT WIP",
+        "link": "shopify://collections/carhartt-wip",
+        "label_color": "ink",
+        "caption_size": "text-body",
+        "cta_size": "text-body"
+      }
+    },
+    "featured_products_XAGrhR": {
+      "type": "featured-products",
+      "name": "Featured Products",
+      "settings": {
+        "title": "CARHARTT WIP",
+        "product_count": 4,
+        "source": "collection",
+        "collection": "carhartt-wip",
+        "product_list": []
       }
     },
     "split": {
@@ -27,18 +40,20 @@
           "type": "panel",
           "settings": {
             "image": "shopify://shop_images/downloadgram.org_545127135_18529990153035752_6449613677578700811_n.jpg",
-            "label": "Women's new arrivals",
-            "url": "/collections/womens-new-arrivals",
-            "dark": false
+            "label": "LISA YANG",
+            "url": "shopify://collections/lisa-yang",
+            "label_color": "ground",
+            "label_size": "text-[12px]"
           }
         },
         "right": {
           "type": "panel",
           "settings": {
             "image": "shopify://shop_images/downloadgram.org_669993902_18582317743035752_716393442297611215_n.jpg",
-            "label": "Men's new arrivals",
-            "url": "/collections/mens-new-arrivals",
-            "dark": false
+            "label": "ACNE STUDIOS",
+            "url": "shopify://collections/acne-studios",
+            "label_color": "ground",
+            "label_size": "text-[12px]"
           }
         }
       },
@@ -48,24 +63,12 @@
       ],
       "settings": {}
     },
-    "recent": {
-      "type": "featured-products",
-      "settings": {
-        "title": "NEW ARRIVALS",
-        "product_count": 8,
-        "source": "collection",
-        "collection": "our-legacy",
-        "product_list": []
-      }
-    },
     "feature": {
       "type": "editorial-feature",
       "settings": {
-        "eyebrow": "F/W 2025",
         "heading": "Our Legacy",
-        "subheading": "Camion jacket",
-        "body": "Carbon recycled wool-nylon. Cut long, worn open over the season’s knit.",
-        "cta_title": "Shop the collection",
+        "body": "Our Legacy has worked out of Stockholm since 2005, building a wardrobe from the fabric outward — box-cut shirting in Tencel and cotton, knitwear in undyed wool, outerwear in recycled nylon. The cuts are generous without being loud, and the palette stays close to the raw material. Pieces are made in Portugal, Italy and Turkey, in runs small enough to be looked at closely. We carry the main line each season.",
+        "cta_title": "Shop Our Legacy",
         "cta_url": "/collections/our-legacy",
         "image": "shopify://shop_images/downloadgram.org_670285685_18582724309035752_5440834815445883514_n.jpg"
       }
@@ -114,8 +117,8 @@
   },
   "order": [
     "hero",
+    "featured_products_XAGrhR",
     "split",
-    "recent",
     "feature",
     "notes"
   ]

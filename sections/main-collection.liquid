@@ -11,12 +11,75 @@
   {%- if collection.all_vendors.size == 1 -%}{%- assign is_brand = true -%}{%- endif -%}
 
   {%- if is_brand -%}
-    {%- comment -%} Brand landing — name + description only (SSENSE-style), no hero. Figma 295:993 {%- endcomment -%}
+    {%- comment -%} Brand band — Figma 836:3598 (desktop) / 836:3734 (mobile). Same three-column
+        guide as the editorial feature: breadcrumb + brand name on the left rail (col 1),
+        bio + trailer in a 340px copy column (col 4), image from col 7 bleeding to the right
+        viewport edge. No CTA on this band — the grid below is the action. Mobile stacks. {%- endcomment -%}
+    {%- liquid
+      assign brand_image = collection.image
+      capture brand_image_url
+        render 'brand-image-map', handle: collection.handle
+      endcapture
+      assign brand_image_url = brand_image_url | strip
+      unless brand_image or brand_image_url != blank
+        assign brand_image = collection.products.first.featured_image
+      endunless
+      assign stocked_since = collection.metafields.custom.stocked_since | default: section.settings.stocked_since
+    -%}
     <div class="container pt-6 md:pt-14 pb-3 md:pb-8">
-      <h1 class="text-title md:text-heading">{{ collection.title }}</h1>
-      {%- if collection.description != blank -%}
-        <div class="rte text-label leading-relaxed text-ink mt-4 md:mt-5 max-w-[760px]">{{ collection.description }}</div>
-      {%- endif -%}
+      <div class="md:grid-page md:items-start">
+
+        {%- comment -%} ── col 1 — breadcrumb, 24px gap, brand name; one baseline ── {%- endcomment -%}
+        <div class="md:col-span-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <nav class="flex items-baseline gap-x-1.5 text-meta uppercase tracking-label text-muted" aria-label="Breadcrumb">
+            <a href="{{ routes.all_products_collection_url }}" class="hover:text-ink transition-colors">Menswear</a>
+            <span aria-hidden="true">/</span>
+            {%- assign brands_url = linklists.main-menu.links | where: 'title', 'Brands' | first -%}
+            {%- if brands_url -%}
+              <a href="{{ brands_url.url }}" class="hover:text-ink transition-colors">Brands</a>
+            {%- else -%}
+              <span>Brands</span>
+            {%- endif -%}
+          </nav>
+          <h1 class="text-meta uppercase tracking-label text-ink">{{ collection.title }}</h1>
+        </div>
+
+        {%- comment -%} ── col 2 — bio (collection description) + retailer trailer ── {%- endcomment -%}
+        <div class="md:col-start-4 md:col-span-3 mt-4 md:mt-0">
+          {%- if collection.description != blank -%}
+            {%- comment -%}TOKEN-GAP: Figma body is 13px at 155%; the scale has no 13px step, so 12px with literal leading.{%- endcomment -%}
+            <div class="rte text-label md:text-ui leading-[1.55] text-ink">{{ collection.description }}</div>
+          {%- endif -%}
+          {%- if stocked_since != blank -%}
+            <p class="text-label md:text-ui leading-[1.55] text-ink mt-4">Stocked at Paul &amp; Friends since {{ stocked_since }}.</p>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} ── col 3 — image, col 7 → right viewport edge ── {%- endcomment -%}
+        {%- if brand_image or brand_image_url != blank -%}
+          <div class="mt-6 md:mt-0 md:col-start-7 md:col-span-6 md:-mr-4">
+            <div class="aspect-[359/440] md:aspect-[712/629] bg-ground overflow-hidden">
+              {%- if brand_image -%}
+                <img
+                  src="{{ brand_image | image_url: width: 1600 }}"
+                  srcset="{{ brand_image | image_url: width: 800 }} 800w, {{ brand_image | image_url: width: 1200 }} 1200w, {{ brand_image | image_url: width: 1600 }} 1600w"
+                  sizes="(min-width: 48rem) 50vw, 100vw"
+                  width="{{ brand_image.width }}"
+                  height="{{ brand_image.height }}"
+                  alt="{{ collection.title | escape }}"
+                  class="w-full h-full object-cover"
+                  loading="eager"
+                  fetchpriority="high">
+              {%- else -%}
+                {%- comment -%} Remote campaign image (brand-image-map) — intrinsic size unknown;
+                    the Figma box 712×629 supplies the ratio, the wrapper owns layout. {%- endcomment -%}
+                <img src="{{ brand_image_url }}" alt="{{ collection.title | escape }}" width="712" height="629" class="w-full h-full object-cover" loading="eager" fetchpriority="high">
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
     </div>
   {%- else -%}
     {%- comment -%} Main PLP — Figma 13:2 (D) / 17:2 (M); Menswear eyebrow removed by request {%- endcomment -%}
@@ -225,5 +288,10 @@
 {% endpaginate %}
 
 {% schema %}
-{ "name": "Collection — Main", "settings": [] }
+{
+  "name": "Collection — Main",
+  "settings": [
+    { "type": "text", "id": "stocked_since", "label": "Stocked since (brand band)", "default": "2018", "info": "Fallback for the brand band trailer line. Overridden per collection by the custom.stocked_since metafield." }
+  ]
+}
 {% endschema %}

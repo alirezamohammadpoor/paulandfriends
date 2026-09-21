@@ -2,8 +2,10 @@
   Button atom — the P&F dark anchor.
   Params:
     label          (string, required)
-    variant        'primary' (dark anchor) | 'secondary' (hairline outline). Default primary.
-    href           (string) — renders an <a> instead of <button>
+    variant        'primary' (dark anchor) | 'secondary' (hairline outline) |
+                   'link' (hairline link — Figma 829:2510; always an <a>, never a <button>).
+                   Default primary.
+    href           (string) — renders an <a> instead of <button>. Required for variant 'link'.
     type           button type when not a link. Default 'button'
     name           (string) — name attribute on the <button> (e.g. 'decline')
     disabled       (boolean)
@@ -12,27 +14,39 @@
     full           (boolean) — full width
     classes        (string) — extra classes appended to the element
     attrs          (string) — raw extra attributes (e.g. data-* hooks)
+
+  variant 'link' — hairline link (Figma link/hairline 829:2510, Default 829:2506 / Hover 829:2508).
+  Tracked caps 11px, 1px --color-line outline, no fill, square corners, 10/6 padding.
+  Hover = full inversion at identical box dimensions. The OUTER border edge sits on the
+  column's left rail (no negative margin) — the label hangs 10px inside by design.
+  Focus ring comes from the theme's global `*:focus-visible` outline rule (_styles/app.css).
 {%- endcomment -%}
 {%- liquid
   assign variant = variant | default: 'primary'
   assign tag = 'button'
-  if href != blank
+  if href != blank or variant == 'link'
     assign tag = 'a'
   endif
-  assign base = 'pf-btn inline-flex items-center justify-center text-center text-ui uppercase tracking-label leading-none h-8 px-6 select-none transition-colors duration-200'
-  unless disabled_style == 'custom'
-    assign base = base | append: ' disabled:opacity-40 disabled:pointer-events-none'
-  endunless
-  if variant == 'secondary'
-    assign look = 'bg-transparent text-ink border border-line hover:border-ink'
+
+  if variant == 'link'
+    assign base = 'pf-btn pf-btn--link inline-flex items-center text-meta uppercase tracking-label leading-none px-2.5 py-1.5 select-none transition-colors duration-200'
+    assign look = 'bg-transparent text-ink border border-line hover:bg-ink hover:text-ground hover:border-ink'
   else
-    assign look = 'bg-ink text-ground border border-ink hover:bg-ink-soft hover:border-ink-soft'
+    assign base = 'pf-btn inline-flex items-center justify-center text-center text-ui uppercase tracking-label leading-none h-8 px-6 select-none transition-colors duration-200'
+    unless disabled_style == 'custom'
+      assign base = base | append: ' disabled:opacity-40 disabled:pointer-events-none'
+    endunless
+    if variant == 'secondary'
+      assign look = 'bg-transparent text-ink border border-line hover:border-ink'
+    else
+      assign look = 'bg-ink text-ground border border-ink hover:bg-ink-soft hover:border-ink-soft'
+    endif
   endif
 -%}
 <{{ tag }} class="{{ base }} {{ look }}{% if full %} w-full{% endif %}{% if classes != blank %} {{ classes }}{% endif %}"
   {%- if tag == 'a' %}
     {%- if disabled %} href="#" aria-disabled="true" tabindex="-1" style="pointer-events:none"
-    {%- else %} href="{{ href | escape }}"{% endif %}
+    {%- else %} href="{{ href | default: '#' | escape }}"{% endif %}
   {%- else %} type="{{ type | default: 'button' }}"
     {%- if name != blank %} name="{{ name | escape }}"{% endif %}
     {%- if disabled %} disabled aria-disabled="true"{% endif %}

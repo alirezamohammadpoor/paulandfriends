@@ -14,6 +14,9 @@
     </div>
   </div>
 
+  {%- comment -%} Brand context band — Figma 838:2593 / 838:2707. Sits below the gallery grid. {%- endcomment -%}
+  {% render 'product-brand-context', product: product %}
+
   <script type="application/ld+json">
     {{ product | structured_data }}
   </script>

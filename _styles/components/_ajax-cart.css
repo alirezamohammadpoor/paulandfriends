@@ -164,20 +164,21 @@
   }
 }
 
-/* Empty state — left-aligned block, 16px inset on both breakpoints,
-   title top at 40% of the drawer height (matches both nodes exactly) */
+/* Empty state — Figma 837:2525 (desktop) / 837:2571 (mobile): centred on both axes
+   in the area below the header rule. The top padding equals the header height so the
+   optical centre lands below the rule, not below the drawer top. */
 .ajax-cart__empty {
-  @apply absolute inset-0 flex flex-col justify-start bg-ground opacity-0 pointer-events-none;
+  @apply absolute inset-0 flex flex-col items-center justify-center text-center bg-ground opacity-0 pointer-events-none;
   z-index: var(--z-empty);
-  padding: 0 16px;
+  padding: 3rem 16px 0;
   transition: opacity 100ms ease-out;
+
+  @media (min-width: 48rem) {
+    padding-top: 4rem;
+  }
 
   .is-empty & {
     @apply opacity-100 pointer-events-auto;
     transition-duration: 0.4s;
   }
-}
-
-.ajax-cart__empty-text {
-  margin-top: 40vh;
 }

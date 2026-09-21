@@ -76,16 +76,41 @@
                         assign dd_eyebrow = section.settings.mens_image_eyebrow
                         assign dd_cta_label = section.settings.mens_image_cta_label
                         assign dd_cta_url = section.settings.mens_image_cta_url
+                        assign dd_image_url = blank
                         if lh == 'brands'
+                          # Default (pre-hover) = featured brand collection; image falls back like the hover links do (collection image, then brand-image-map), then the manual image setting
+                          assign featured_brand = section.settings.brands_featured
+                          if featured_brand == blank
+                            assign first_handle = link.links.first.url | split: '/' | last
+                            assign featured_brand = collections[first_handle]
+                          endif
                           assign dd_image = section.settings.brands_image
                           assign dd_eyebrow = section.settings.brands_image_eyebrow
                           assign dd_cta_label = section.settings.brands_image_cta_label
                           assign dd_cta_url = section.settings.brands_image_cta_url
+                          if featured_brand != blank
+                            if featured_brand.image
+                              assign dd_image_url = featured_brand.image | image_url: width: 800
+                            else
+                              capture dd_image_url
+                                render 'brand-image-map', handle: featured_brand.handle
+                              endcapture
+                              assign dd_image_url = dd_image_url | strip
+                            endif
+                            if dd_image_url != blank
+                              assign dd_eyebrow = featured_brand.title
+                              assign dd_cta_url = featured_brand.url
+                            endif
+                          endif
                         endif
                       -%}
                       <div class="col-start-4">
                         <div class="aspect-[340/390] bg-placeholder overflow-hidden relative" data-brand-image-frame>
-                          {%- if dd_image -%}<img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" data-brand-image-base>{%- endif -%}
+                          {%- if dd_image_url != blank -%}
+                            <img src="{{ dd_image_url }}" width="800" height="918" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" data-brand-image-base>
+                          {%- elsif dd_image -%}
+                            <img src="{{ dd_image | image_url: width: 800 }}" width="{{ dd_image.width }}" height="{{ dd_image.height }}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" data-brand-image-base>
+                          {%- endif -%}
                           {%- comment -%} Hover layer — JS sets src + fades in over the base (brand hover swap) {%- endcomment -%}
                           <img alt="" width="800" height="918" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" loading="lazy" data-brand-image-swap>
                         </div>
@@ -191,6 +216,7 @@
     { "type": "text", "id": "mens_image_cta_label", "label": "Image CTA label", "default": "View the lookbook" },
     { "type": "url", "id": "mens_image_cta_url", "label": "Image CTA link" },
     { "type": "header", "content": "Brands dropdown" },
+    { "type": "collection", "id": "brands_featured", "label": "Featured brand (default image before hover)", "info": "Falls back to the manual image below, then the first brand in the menu." },
     { "type": "image_picker", "id": "brands_image", "label": "Image" },
     { "type": "text", "id": "brands_image_eyebrow", "label": "Image eyebrow", "default": "Acne Studios" },
     { "type": "text", "id": "brands_image_cta_label", "label": "Image CTA label", "default": "Shop the brand" },
