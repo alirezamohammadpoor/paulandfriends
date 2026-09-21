@@ -5,9 +5,11 @@
   Params:
     label   (default 'New')
     variant 'black' reverses to ink fill / ground label
-    size    'chip' (default — 10px, fixed 18/20px height) | 'hero' (11px, padding-led)
+    size    'chip' (default — 10px, fixed 18/20px height) | 'hero' (padding-led, scales with text)
+    text_class  hero only — type-scale class for the label (default 'text-meta', 11px)
 
-  size: 'hero' is the hero "Link style = chip" geometry: px-2.5 py-1 at text-meta, no fixed
+  size: 'hero' is the hero "Link style = chip" geometry: em-based padding (0.9em / 0.35em =
+  10 / 4px at the 11px default) so the box scales with the hero's size setting, no fixed
   height, and a full-strength `text-ink` label rather than the card chip's `text-ink-soft`
   (a hero chip sits on photography and has to hold its own). Same atom on purpose — the
   lookbook badge (ss26-look-badge) is the card geometry, not this one.
@@ -16,7 +18,8 @@
   assign size = size | default: 'chip'
 
   if size == 'hero'
-    assign geometry = 'px-2.5 py-1 text-meta'
+    assign text_class = text_class | default: 'text-meta'
+    assign geometry = 'px-[0.9em] py-[0.35em] ' | append: text_class
   else
     assign geometry = 'text-eyebrow h-[18px] px-2 md:h-5'
   endif

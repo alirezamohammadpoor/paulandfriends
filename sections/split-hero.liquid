@@ -57,7 +57,8 @@
             {%- if block.settings.label != blank -%}
               {%- if label_style == 'chip' -%}
                 <div class="{% if block.settings.caption != blank %}mt-2.5{% endif %}">
-                  {% render 'chip', label: block.settings.label, variant: chip_variant, size: 'hero' %}
+                  {%- capture chip_text -%}{% render 'size-token', value: block.settings.label_size %}{%- endcapture -%}
+                  {% render 'chip', label: block.settings.label, variant: chip_variant, size: 'hero', text_class: chip_text %}
                 </div>
               {%- else -%}
                 {%- comment -%} Underline is a hover / keyboard-focus affordance only, never at rest. {%- endcomment -%}
@@ -82,7 +83,7 @@
       { "type": "text", "id": "label", "label": "Label", "info": "Renders as typed — type in CAPS for a caps label." },
       { "type": "url", "id": "url", "label": "Link" },
       { "type": "select", "id": "label_color", "label": "Label color", "default": "ink", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
-      { "type": "select", "id": "label_style", "label": "Label style", "default": "text", "options": [ { "value": "text", "label": "Text" }, { "value": "chip", "label": "Chip" } ], "info": "Chip is always caps at 11px and ignores Label size; its colours invert the label colour so it stays legible." },
+      { "type": "select", "id": "label_style", "label": "Label style", "default": "text", "options": [ { "value": "text", "label": "Text" }, { "value": "chip", "label": "Chip" } ], "info": "Chip is always caps and follows Label size; its colours invert the label colour so it stays legible." },
       { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] },
       { "type": "select", "id": "label_size", "label": "Label size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
     ] }

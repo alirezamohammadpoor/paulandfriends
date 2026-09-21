@@ -15,7 +15,7 @@
         LAYOUT GUIDE: shares the PRODUCT-CARD column lines of the `.product-grid--brand`
         below it, so the band must mirror its column counts exactly
         (grid-cols-2 lg:grid-cols-3 xl:grid-cols-4, gap-x-2) — NOT the 12-col page grid.
-        Breadcrumb + brand name = card col 1, bio + trailer = card col 2, image = the
+        Breadcrumb + brand name = card col 1, bio = card col 2, image = the
         LAST card column (col 3 at lg, col 4 at xl), one card wide at 4:5, contained —
         no bleed. No CTA on this band — the grid below is the action. Mobile stacks. {%- endcomment -%}
     {%- liquid
@@ -27,7 +27,6 @@
       unless brand_image or brand_image_url != blank
         assign brand_image = collection.products.first.featured_image
       endunless
-      assign stocked_since = collection.metafields.custom.stocked_since | default: section.settings.stocked_since
     -%}
     <div class="container pt-6 md:pt-14 pb-3 md:pb-8">
       <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 lg:items-start">
@@ -47,14 +46,11 @@
           <h1 class="text-meta uppercase tracking-label text-ink">{{ collection.title }}</h1>
         </div>
 
-        {%- comment -%} ── card col 2 — bio (collection description) + retailer trailer ── {%- endcomment -%}
+        {%- comment -%} ── card col 2 — bio (collection description) ── {%- endcomment -%}
         <div class="col-span-2 lg:col-start-2 lg:col-span-1 mt-4 lg:mt-0">
           {%- if collection.description != blank -%}
             {%- comment -%}TOKEN-GAP: Figma body is 13px at 155%; the scale has no 13px step, so 12px with literal leading.{%- endcomment -%}
             <div class="rte text-label md:text-ui leading-[1.55] text-ink">{{ collection.description }}</div>
-          {%- endif -%}
-          {%- if stocked_since != blank -%}
-            <p class="text-label md:text-ui leading-[1.55] text-ink mt-4">Stocked at Paul &amp; Friends since {{ stocked_since }}.</p>
           {%- endif -%}
         </div>
 
@@ -307,8 +303,6 @@
 {% schema %}
 {
   "name": "Collection — Main",
-  "settings": [
-    { "type": "text", "id": "stocked_since", "label": "Stocked since (brand band)", "default": "2018", "info": "Fallback for the brand band trailer line. Overridden per collection by the custom.stocked_since metafield." }
-  ]
+  "settings": []
 }
 {% endschema %}

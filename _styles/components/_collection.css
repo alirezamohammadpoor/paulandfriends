@@ -186,15 +186,24 @@ body:has(.collection-filter[open]) {
   transition: opacity 450ms var(--ease-out-power4), visibility 0s;
 }
 
-/* × sits over the drawer's top-right corner */
+/* × sits over the drawer's top-right corner. The drawer is left-anchored, so the × is placed
+   from the drawer's own width (100vw below md, 440px from md — keep in sync with
+   .collection-panel): 16px rail + ~10px glyph + 8px hit-area padding = 34px in from the edge,
+   which lands the glyph's right edge on the same rail as the facet + marks. top centres it
+   on the "Filter" title line. */
 .collection-filter[open] > summary .collection-filter__close {
+  --filter-drawer-w: 100vw;
   display: flex;
   position: fixed;
-  top: 7px;
-  left: calc(min(440px, 88vw) - 2.5rem);
+  top: 11px;
+  left: calc(var(--filter-drawer-w) - 34px);
   right: auto;
   z-index: 3;
   padding: 8px;
+
+  @media (min-width: 48rem) {
+    --filter-drawer-w: 440px;
+  }
 }
 
 /* Hide the in-bar open glyph swap while the drawer owns the viewport */
