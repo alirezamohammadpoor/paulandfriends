@@ -148,7 +148,7 @@
         <a href="{{ routes.account_login_url }}" class="hidden lg:inline text-label text-ink hover:underline">Account</a>
         {%- comment -%} Icon + bare count on mobile, "Bag (N)" from lg. A single [data-count] serves
             both — headerCartControl queries one node and animates it on cart update. {%- endcomment -%}
-        <button class="text-label text-ink lg:hover:underline p-2.5 -m-2.5" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
+        <button class="text-label text-ink lg:hover:underline p-2.5 -m-2.5 pr-2 -mr-2 md:pr-2.5 md:-mr-2.5" data-ajax-cart-toggle aria-label="Open bag" aria-controls="ajax-cart" aria-expanded="false">
           <span data-component="header-cart-control" class="inline-flex items-center">
             {%- comment -%} Mobile: flat superscript count upper-right of the bag (Figma 740:779 V2 —
                 the digit can't clear the bag interior, measured). Desktop keeps "Bag (N)".

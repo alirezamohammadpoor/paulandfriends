@@ -14,10 +14,11 @@
       "settings": {
         "image": "shopify://shop_images/downloadgram.org_803101862_18628485631035752_554655524135617319_n.jpg",
         "image_mobile": "shopify://shop_images/downloadgram.org_803101862_18628485631035752_554655524135617319_n.jpg",
-        "caption": "New Arrivals",
+        "caption": "",
         "cta_title": "HARLEY FOR PAUL & FRIENDS",
         "link": "shopify://collections/harley-for-paul-friends",
-        "label_color": "ink",
+        "label_color": "ground",
+        "cta_style": "chip",
         "caption_size": "text-body",
         "cta_size": "text-body"
       }
@@ -41,20 +42,26 @@
           "type": "panel",
           "settings": {
             "image": "shopify://shop_images/downloadgram.org_545127135_18529990153035752_6449613677578700811_n.jpg",
+            "caption": "",
             "label": "LISA YANG",
             "url": "shopify://collections/lisa-yang",
             "label_color": "ground",
-            "label_size": "text-[12px]"
+            "label_style": "chip",
+            "caption_size": "text-eyebrow",
+            "label_size": "text-ui"
           }
         },
         "right": {
           "type": "panel",
           "settings": {
             "image": "shopify://shop_images/downloadgram.org_669993902_18582317743035752_716393442297611215_n.jpg",
+            "caption": "",
             "label": "ACNE STUDIOS",
             "url": "shopify://collections/acne-studios",
             "label_color": "ground",
-            "label_size": "text-[12px]"
+            "label_style": "chip",
+            "caption_size": "text-ui",
+            "label_size": "text-ui"
           }
         }
       },
@@ -72,6 +79,18 @@
         "cta_title": "Shop Carhartt WIP",
         "cta_url": "/collections/our-legacy",
         "image": "shopify://shop_images/downloadgram.org_690883931_18591569710035752_2672260102084281046_n.jpg"
+      }
+    },
+    "featured_products_CVUPaa": {
+      "type": "featured-products",
+      "name": "Featured Products",
+      "settings": {
+        "title": "CARHARTT WIP",
+        "layout": "carousel",
+        "product_count": 8,
+        "source": "collection",
+        "collection": "carhartt-wip",
+        "product_list": []
       }
     },
     "notes": {
@@ -121,6 +140,7 @@
     "featured_products_XAGrhR",
     "split",
     "feature",
+    "featured_products_CVUPaa",
     "notes"
   ]
 }
