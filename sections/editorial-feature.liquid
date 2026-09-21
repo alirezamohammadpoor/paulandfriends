@@ -1,22 +1,26 @@
 {%- comment -%}
   Editorial feature — A2 meta. Figma 825:2523 (desktop) / 825:2531 (mobile).
-  Three columns on the 12-col page grid: brand label on the left rail (col 1),
-  copy column 340px at col 4 (x=372), image from col 7 (x=728) bleeding to the
-  right viewport edge. Image top aligns with the copy's first line.
+  LAYOUT GUIDE: this band shares the PRODUCT-CARD column lines, not the 12-col
+  page grid — it reuses the exact grid of `featured-products` above it
+  (grid-cols-2 gap-x-2 md:grid-cols-4). Brand label = card col 1, copy = card
+  col 2, image = card cols 3–4 then bleeding to the right viewport edge.
+  `grid-page` (12 cols / 16px gutter) put the copy 2px and the image 4px off the
+  cards; the card grid is 4 cols / 8px gutter, so the two can never agree.
+  Image top aligns with the copy's first line.
   Mobile stacks: brand → body → hairline link → image (359×440).
   Homepage rhythm: 53px above frame on desktop / 102px on mobile (47:68 / 48:162).
 {%- endcomment -%}
 <div data-section-id="{{ section.id }}" data-section-type="editorial-feature" class="pt-[102px] pb-5 md:pt-[53px] md:pb-4">
   <div class="container">
-    <div class="md:grid-page md:items-start">
+    <div class="grid grid-cols-2 gap-x-2 md:grid-cols-4 md:items-start">
 
-      {%- comment -%} ── col 1 — brand label, on the container left rail ── {%- endcomment -%}
+      {%- comment -%} ── card col 1 — brand label, on the container left rail ── {%- endcomment -%}
       {%- if section.settings.heading != blank -%}
-        <h2 class="md:col-span-3 text-meta uppercase tracking-label text-ink">{{ section.settings.heading | escape }}</h2>
+        <h2 class="col-span-2 md:col-span-1 text-meta uppercase tracking-label text-ink">{{ section.settings.heading | escape }}</h2>
       {%- endif -%}
 
-      {%- comment -%} ── col 2 — copy column (340px at 1440), body → 32px → hairline link ── {%- endcomment -%}
-      <div class="md:col-start-4 md:col-span-3 mt-3 md:mt-0">
+      {%- comment -%} ── card col 2 — copy column (342px at 1440), body → 32px → hairline link ── {%- endcomment -%}
+      <div class="col-span-2 md:col-start-2 md:col-span-1 mt-3 md:mt-0">
         {%- if section.settings.body != blank -%}
           {%- comment -%}TOKEN-GAP: Figma body is 12px (M) / 13px (D) at 155% leading. The scale has no 13px
               step (text-ui was dropped to 12), so both breakpoints render 12px; leading is set literally.{%- endcomment -%}
@@ -29,10 +33,11 @@
         {%- endif -%}
       </div>
 
-      {%- comment -%} ── col 3 — image, col 7 → right viewport edge (the negative margin
-          cancels the container's inline padding, so the bleed holds at every width) ── {%- endcomment -%}
-      <div class="mt-6 md:mt-0 md:col-start-7 md:col-span-6 md:-mr-4">
-        <div class="aspect-[359/440] md:aspect-[712/629] bg-ground overflow-hidden">
+      {%- comment -%} ── card cols 3–4 — image, starting on card col 3 and bleeding to the
+          right viewport edge (the negative margin cancels the container's inline
+          padding, so the bleed holds at every width) ── {%- endcomment -%}
+      <div class="col-span-2 mt-6 md:mt-0 md:col-start-3 md:col-span-2 md:-mr-4">
+        <div class="aspect-[4/5] bg-ground overflow-hidden">
           {%- if section.settings.image -%}
             <img
               src="{{ section.settings.image | image_url: width: 1600 }}"

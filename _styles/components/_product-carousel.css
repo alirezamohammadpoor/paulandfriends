@@ -1,0 +1,61 @@
+/* ── Featured-products carousel (Embla) ───────────────────────────────────────
+   Single row. Affordances: text Prev / Next on the title row, the card sliced by
+   the right viewport edge, drag/swipe, and Embla's watchFocus (tabbing a card
+   scrolls it in). Prev / Next step a whole page; drag stays 1:1 with the finger.
+
+   `.product-carousel` wraps BOTH the title row and the track, so the controls are
+   inside the component's query scope and inherit the custom properties below —
+   `--pc-per-view` is read by the JS to size a page step, keeping the step and the
+   slide width on one source of truth.
+
+   GEOMETRY IS LAW. Cards 1–n must land on the same column lines as `.product-grid`
+   / `.cross-sell__grid` / the editorial-feature band (4 cols, 8px gutter). An INNER
+   wrapper cancels the container's inline padding on the right (`-mr-2 md:-mr-4`)
+   so the track runs to the viewport edge while the title row and its controls stay
+   on the container's rails; the viewport's own left edge stays on the container rail.
+
+   Slide outer width X (card + its trailing gutter) must satisfy
+       card_n_left = rail + n·X
+   where the static grid puts card n at  rail + n·((W − 56)/4 + 8).
+   With viewport width Vw = W − rail, that reduces to  X = (Vw − 8) / 4 — i.e.
+   `calc((100% - 8px) / 4)`, which is width-independent, so the lines hold at every
+   desktop width, not just 1440. The gutter rides as slide padding-right (NOT the
+   usual Embla negative-margin trick — that makes the flex basis resolve against
+   Vw + gutter and the formula stops being width-independent).
+
+   Mobile uses a 2.15 divisor instead of 2: nothing on mobile has to align to the
+   2-col grid (every band stacks full-width there), and a straight 2 leaves the
+   third card 0px of peek, which kills the only affordance. ── */
+.product-carousel {
+  --pc-gutter: 8px;
+  --pc-per-view: 2.15;
+  --pc-slide: calc((100% - var(--pc-gutter)) / var(--pc-per-view));
+}
+
+@media (min-width: 48rem) {
+  .product-carousel {
+    --pc-per-view: 4;
+  }
+}
+
+.product-carousel__viewport {
+  /* `clip` rather than `hidden` so overflow-clip-margin can let the global
+     focus-visible ring (3px offset) bleed instead of being shaved off at the
+     rail, and so vertical overflow is never trapped. */
+  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+  overflow-clip-margin: 4px;
+}
+
+.product-carousel__container {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+}
+
+.product-carousel__slide {
+  flex: 0 0 var(--pc-slide);
+  min-width: 0;
+  padding-right: var(--pc-gutter);
+  transform: translate3d(0, 0, 0);
+}

@@ -2,6 +2,31 @@
   Chip atom — New / Sale / Sold out (Figma 63:4; in-card 19:55 / 19:69).
   10px Regular caps (+0.06em), true flex centring (no baseline hack), antialiased so the
   reversed variant doesn't halate — 8–9px rendered visibly soft.
-  Params: label (default 'New'), variant ('black' reverses)
+  Params:
+    label   (default 'New')
+    variant 'black' reverses to ink fill / ground label
+    size    'chip' (default — 10px, fixed 18/20px height) | 'hero' (11px, padding-led)
+
+  size: 'hero' is the hero "Link style = chip" geometry: px-2.5 py-1 at text-meta, no fixed
+  height, and a full-strength `text-ink` label rather than the card chip's `text-ink-soft`
+  (a hero chip sits on photography and has to hold its own). Same atom on purpose — the
+  lookbook badge (ss26-look-badge) is the card geometry, not this one.
 {%- endcomment -%}
-<span class="pf-chip inline-flex items-center {% if variant == 'black' %}bg-ink text-ground{% else %}bg-ground text-ink-soft{% endif %} text-eyebrow h-[18px] px-2 md:h-5 uppercase leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label | default: 'New' }}</span>
+{%- liquid
+  assign size = size | default: 'chip'
+
+  if size == 'hero'
+    assign geometry = 'px-2.5 py-1 text-meta'
+  else
+    assign geometry = 'text-eyebrow h-[18px] px-2 md:h-5'
+  endif
+
+  if variant == 'black'
+    assign tone = 'bg-ink text-ground'
+  elsif size == 'hero'
+    assign tone = 'bg-ground text-ink'
+  else
+    assign tone = 'bg-ground text-ink-soft'
+  endif
+-%}
+<span class="pf-chip inline-flex items-center {{ tone }} {{ geometry }} uppercase leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label | default: 'New' }}</span>

@@ -12,11 +12,11 @@
     "hero": {
       "type": "full-bleed-hero",
       "settings": {
-        "image": "shopify://shop_images/downloadgram.org_690883931_18591569710035752_2672260102084281046_n.jpg",
-        "image_mobile": "shopify://shop_images/downloadgram.org_690883931_18591569710035752_2672260102084281046_n.jpg",
+        "image": "shopify://shop_images/downloadgram.org_803101862_18628485631035752_554655524135617319_n.jpg",
+        "image_mobile": "shopify://shop_images/downloadgram.org_803101862_18628485631035752_554655524135617319_n.jpg",
         "caption": "New Arrivals",
-        "cta_title": "CARHARTT WIP",
-        "link": "shopify://collections/carhartt-wip",
+        "cta_title": "HARLEY FOR PAUL & FRIENDS",
+        "link": "shopify://collections/harley-for-paul-friends",
         "label_color": "ink",
         "caption_size": "text-body",
         "cta_size": "text-body"
@@ -26,10 +26,11 @@
       "type": "featured-products",
       "name": "Featured Products",
       "settings": {
-        "title": "CARHARTT WIP",
-        "product_count": 4,
+        "title": "HARLEY FOR PAUL & FRIENDS",
+        "layout": "carousel",
+        "product_count": 8,
         "source": "collection",
-        "collection": "carhartt-wip",
+        "collection": "harley-for-paul-friends",
         "product_list": []
       }
     },
@@ -66,11 +67,11 @@
     "feature": {
       "type": "editorial-feature",
       "settings": {
-        "heading": "Our Legacy",
-        "body": "Our Legacy has worked out of Stockholm since 2005, building a wardrobe from the fabric outward — box-cut shirting in Tencel and cotton, knitwear in undyed wool, outerwear in recycled nylon. The cuts are generous without being loud, and the palette stays close to the raw material. Pieces are made in Portugal, Italy and Turkey, in runs small enough to be looked at closely. We carry the main line each season.",
-        "cta_title": "Shop Our Legacy",
+        "heading": "Carhartt WIP",
+        "body": "Carhartt WIP has made its own collections in Europe since 1994, recutting Dearborn Canvas and heavy twill for a life away from the job site. The silhouettes remain sturdy and relaxed, taking the DNA of American workwear and filtering it through subcultural utility. Sweats are cut heavy, outerwear is lined for the seasons, and the palette anchors in Hamilton Brown, muted olive, and rinsed black. Built across Europe and Asia with clean construction and durable finishes, the pieces are made to take a beating and age into themselves. We carry the seasonal collections year-round.",
+        "cta_title": "Shop Carhartt WIP",
         "cta_url": "/collections/our-legacy",
-        "image": "shopify://shop_images/downloadgram.org_670285685_18582724309035752_5440834815445883514_n.jpg"
+        "image": "shopify://shop_images/downloadgram.org_690883931_18591569710035752_2672260102084281046_n.jpg"
       }
     },
     "notes": {

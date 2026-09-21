@@ -12,6 +12,34 @@
   endif
 
   assign link_label = section.settings.cta_title | default: section.settings.caption | default: 'Featured'
+
+  assign cta_style = section.settings.cta_style | default: 'text'
+
+  # Chip colours INVERT the label colour so the chip never vanishes into its own text colour:
+  # white label -> ground chip with ink text; black label -> ink chip with ground text.
+  # Hard-coded in the atom, never inherited from the section's text-ink/text-ground.
+  assign chip_variant = blank
+  if section.settings.label_color == 'ink'
+    assign chip_variant = 'black'
+  endif
+
+  # Focal point -> --object-position-desktop / --object-position-mobile, consumed by
+  # `.image-responsive` in app.css. That CSS switches at 64rem, which is EXACTLY this
+  # hero's own <picture> breakpoint (63.99rem / 64rem) — the art-direction switch and the
+  # focal-point switch land on the same line. Mobile falls back to the desktop image's
+  # focal point when no mobile image is set. `.image-responsive` only sets object-position:
+  # it does NOT bring the lazy-image opacity gate, so the hero stays a safe LCP candidate.
+  assign focal_desktop = section.settings.image
+  assign focal_mobile = section.settings.image_mobile | default: section.settings.image
+  capture hero_object_position
+    if focal_desktop.presentation.focal_point
+      echo '--object-position-desktop: ' | append: focal_desktop.presentation.focal_point | append: ';'
+    endif
+    if focal_mobile.presentation.focal_point
+      echo '--object-position-mobile: ' | append: focal_mobile.presentation.focal_point | append: ';'
+    endif
+  endcapture
+  assign hero_object_position = hero_object_position | strip
 -%}
 
 <div data-section-id="{{ section.id }}" data-section-type="full-bleed-hero">
@@ -39,7 +67,8 @@
             width="{{ section.settings.image.width }}"
             height="{{ section.settings.image.height }}"
             sizes="100vw"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="image-responsive absolute inset-0 w-full h-full object-cover"
+            {% if hero_object_position != blank %}style="{{ hero_object_position }}"{% endif %}
             loading="{{ loading }}"
             {% if fetch_priority %}fetchpriority="high"{% endif %}>
         </picture>
@@ -54,7 +83,17 @@
             <p class="{% render 'size-token', value: section.settings.caption_size %} uppercase tracking-label">{{ section.settings.caption | escape }}</p>
           {%- endif -%}
           {%- if section.settings.cta_title != blank -%}
-            <span class="inline-block mt-1 {% render 'size-token', value: section.settings.cta_size %} underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
+            {%- comment -%} No top margin when the caption is blank — the link line then sits
+                on the same baseline a lone caption would, with no phantom gap above it. {%- endcomment -%}
+            {%- if cta_style == 'chip' -%}
+              <div class="{% if section.settings.caption != blank %}mt-2.5{% endif %}">
+                {% render 'chip', label: section.settings.cta_title, variant: chip_variant, size: 'hero' %}
+              </div>
+            {%- else -%}
+              {%- comment -%} Renders as typed (no `uppercase`): merchants get caps or sentence case
+                  by typing. Underline is a hover/keyboard-focus affordance only, never at rest. {%- endcomment -%}
+              <span class="inline-block {% if section.settings.caption != blank %}mt-1{% endif %} {% render 'size-token', value: section.settings.cta_size %} group-hover:underline group-focus-visible:underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
+            {%- endif -%}
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -72,10 +111,11 @@
     { "type": "video", "id": "video", "label": "Video", "info": "Optional — plays muted, looped, over the image." },
     { "type": "header", "content": "Content" },
     { "type": "text", "id": "caption", "label": "Caption", "info": "Tiny label, lower-left." },
-    { "type": "text", "id": "cta_title", "label": "Link text", "info": "Underlined affordance, e.g. “Shop the collection”." },
+    { "type": "text", "id": "cta_title", "label": "Link text", "info": "Underlines on hover, e.g. “Shop the collection”. Renders as typed — type caps for caps." },
     { "type": "url", "id": "link", "label": "Link", "info": "Where the hero goes when clicked." },
     { "type": "header", "content": "Design" },
     { "type": "select", "id": "label_color", "label": "Caption color", "default": "ground", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
+    { "type": "select", "id": "cta_style", "label": "Link style", "default": "text", "options": [ { "value": "text", "label": "Text" }, { "value": "chip", "label": "Chip" } ], "info": "Chip is always caps at 11px and ignores Link text size; its colours invert the caption colour so it stays legible." },
     { "type": "header", "content": "Type" },
     { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] },
     { "type": "select", "id": "cta_size", "label": "Link text size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }

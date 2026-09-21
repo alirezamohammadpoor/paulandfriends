@@ -1,6 +1,6 @@
 {%- liquid
   # Figma 43:4 (desktop) / 43:46 (mobile) — curated-row/products. Ink caps label,
-  # cards start exactly 32px below label top; 4-col / 16px gutter desktop,
+  # cards start exactly 32px below label top; 4-col / 8px gutter desktop,
   # 2-col / 8px gutter / 16px row gap mobile. No CTA in the node.
   # Homepage rhythm (47:68 / 48:162): 68px below hero on desktop, 48px on mobile.
   assign product_source = section.settings.collection.products
@@ -8,30 +8,97 @@
     assign product_source = section.settings.product_list
   endif
   assign count = section.settings.product_count | default: 4
+  assign layout = section.settings.layout | default: 'carousel'
+  assign viewport_id = 'carousel-' | append: section.id
 -%}
+
+{%- comment -%} Title row is shared by both layouts — captured so the carousel can host it
+    INSIDE the component wrapper (the controls must be component-scoped for qs()) without
+    duplicating the heading markup in the grid branch. {%- endcomment -%}
+{%- capture section_title -%}
+  {%- if section.settings.title != blank -%}
+    <h2 class="text-meta md:text-label uppercase tracking-label text-ink min-w-0 truncate">{{ section.settings.title | escape }}</h2>
+  {%- endif -%}
+{%- endcapture -%}
 
 <section data-section-id="{{ section.id }}" data-section-type="featured-products" class="pt-12 md:pt-17 pb-12 md:pb-17">
   <div class="container">
-    {%- if section.settings.title != blank -%}
-      <div class="h-8">
-        <h2 class="text-meta md:text-label uppercase tracking-label text-ink">{{ section.settings.title | escape }}</h2>
+    {%- if layout == 'carousel' -%}
+      {%- comment -%} ── Carousel (Embla) — single row. Text Prev / Next on the title row plus the
+          card sliced by the right viewport edge; drag and swipe also work. The negative right
+          margin sits on an INNER wrapper so the track reaches the viewport edge while the title
+          row and its controls stay on the container's rails. Slide geometry is pinned to the
+          product-card column lines in _product-carousel.css. ── {%- endcomment -%}
+      <div
+        class="product-carousel"
+        data-component="product-carousel"
+        role="region"
+        aria-roledescription="carousel"
+        {% if section.settings.title != blank %}aria-label="{{ section.settings.title | escape }}"{% else %}aria-label="Featured products"{% endif %}
+      >
+        {%- comment -%} h-8 keeps the Figma metric: cards start 32px below the label top. `ml-auto`
+            pins the controls right whether or not there is a title, so a title-less carousel still
+            gets its own right-aligned row. {%- endcomment -%}
+        <div class="h-8 flex items-baseline gap-4">
+          {{ section_title }}
+          {%- comment -%} Rendered hidden: without JS these buttons do nothing, and JS only unhides
+              them once Embla reports the track can actually scroll. {%- endcomment -%}
+          <div class="ml-auto shrink-0 flex items-baseline gap-2" data-carousel-controls hidden>
+            <button
+              type="button"
+              class="pc-control bg-transparent text-meta md:text-label uppercase tracking-label text-ink disabled:text-disabled enabled:hover:underline decoration-from-font [text-underline-position:from-font] cursor-pointer disabled:cursor-default transition-colors"
+              data-carousel-prev
+              aria-controls="{{ viewport_id }}"
+              aria-label="Previous products"
+            >Prev</button>
+            {%- comment -%} P&F geometric punctuation: a slash separator, not an icon. {%- endcomment -%}
+            <span class="text-meta md:text-label text-muted leading-none select-none" aria-hidden="true">/</span>
+            <button
+              type="button"
+              class="pc-control bg-transparent text-meta md:text-label uppercase tracking-label text-ink disabled:text-disabled enabled:hover:underline decoration-from-font [text-underline-position:from-font] cursor-pointer disabled:cursor-default transition-colors"
+              data-carousel-next
+              aria-controls="{{ viewport_id }}"
+              aria-label="Next products"
+            >Next</button>
+          </div>
+        </div>
+
+        <div class="-mr-2 md:-mr-4">
+          <div class="product-carousel__viewport" id="{{ viewport_id }}" data-carousel-viewport>
+            <div class="product-carousel__container">
+              {%- for product in product_source limit: count -%}
+                {%- comment -%} Slides are one card column wide: 25vw desktop, ~44vw mobile (2.15-up). {%- endcomment -%}
+                <div class="product-carousel__slide" data-carousel-slide>
+                  {% render 'product-card', product: product, sizes: '(max-width: 47.98rem) 44vw, 25vw' %}
+                </div>
+              {%- else -%}
+                {%- if request.design_mode -%}
+                  {%- for i in (1..count) limit: 4 -%}
+                    <div class="product-carousel__slide" data-carousel-slide><div class="aspect-product bg-ground"></div></div>
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    {%- else -%}
+      {%- comment -%} ── Grid — unchanged. md:gap-y-[90px] matches the PLP row rhythm. ── {%- endcomment -%}
+      {%- if section.settings.title != blank -%}
+        <div class="h-8">{{ section_title }}</div>
+      {%- endif -%}
+      <div class="grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-4 md:gap-y-[90px]">
+        {%- for product in product_source limit: count -%}
+          {% render 'product-card', product: product %}
+        {%- else -%}
+          {%- if request.design_mode -%}
+            {%- for i in (1..count) limit: 4 -%}
+              <div class="aspect-product bg-ground"></div>
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
       </div>
     {%- endif -%}
-
-    {%- comment -%} md:gap-y-10 reserves room for the product-card hover sizes-panel (absolute,
-        ~30px below the card) so it doesn't spill onto the row beneath — matches the lookbook grid.
-        Mobile keeps gap-y-4: the panel is hidden below md. {%- endcomment -%}
-    <div class="grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-4 md:gap-y-[90px]">
-      {%- for product in product_source limit: count -%}
-        {% render 'product-card', product: product %}
-      {%- else -%}
-        {%- if request.design_mode -%}
-          {%- for i in (1..count) limit: 4 -%}
-            <div class="aspect-product bg-ground"></div>
-          {%- endfor -%}
-        {%- endif -%}
-      {%- endfor -%}
-    </div>
   </div>
 </section>
 
@@ -40,6 +107,7 @@
   "name": "Featured Products",
   "settings": [
     { "type": "text", "id": "title", "label": "Title", "default": "Recently added" },
+    { "type": "select", "id": "layout", "label": "Layout", "options": [{ "value": "carousel", "label": "Carousel" }, { "value": "grid", "label": "Grid" }], "default": "carousel", "info": "Carousel shows 4 cards on desktop / 2 on mobile, with the next card sliced by the screen edge. Prev / Next appear on the title row only when there are more products than fit." },
     { "type": "range", "id": "product_count", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 4 },
     { "type": "header", "content": "Products" },
     { "type": "select", "id": "source", "label": "Source", "options": [{ "value": "collection", "label": "Collection" }, { "value": "product_list", "label": "Product list" }], "default": "collection" },
@@ -47,7 +115,7 @@
     { "type": "product_list", "id": "product_list", "label": "Product list" }
   ],
   "presets": [
-    { "name": "Featured Products", "settings": { "title": "Recently added", "source": "collection" } }
+    { "name": "Featured Products", "settings": { "title": "Recently added", "source": "collection", "layout": "carousel" } }
   ]
 }
 {% endschema %}
