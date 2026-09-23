@@ -1,7 +1,8 @@
 {%- liquid
   # Figma 43:4 (desktop) / 43:46 (mobile) — curated-row/products. Ink caps label,
-  # cards start exactly 32px below label top; 4-col / 8px gutter desktop,
-  # 2-col / 8px gutter / 16px row gap mobile. No CTA in the node.
+  # cards start exactly 32px below label top. Those nodes are the GRID layout; the
+  # carousel layout is Explorations M1 (mobile, 1 card + 30% of the next) and H
+  # (desktop, 3 + half). No CTA in the node.
   # Homepage rhythm (47:68 / 48:162): 68px below hero on desktop, 48px on mobile.
   assign product_source = section.settings.collection.products
   if section.settings.source == 'product_list'
@@ -42,8 +43,9 @@
         <div class="h-8 flex items-baseline gap-4">
           {{ section_title }}
           {%- comment -%} Rendered hidden: without JS these buttons do nothing, and JS only unhides
-              them once Embla reports the track can actually scroll. {%- endcomment -%}
-          <div class="ml-auto shrink-0 flex items-baseline gap-2" data-carousel-controls hidden>
+              them once Embla reports the track can actually scroll. `pc-controls` owns the
+              display, which also keeps them off mobile entirely — see _product-carousel.css. {%- endcomment -%}
+          <div class="pc-controls ml-auto shrink-0 items-baseline gap-2" data-carousel-controls hidden>
             <button
               type="button"
               class="pc-control bg-transparent text-meta md:text-label uppercase tracking-label text-ink disabled:text-disabled enabled:hover:underline decoration-from-font [text-underline-position:from-font] cursor-pointer disabled:cursor-default transition-colors"
@@ -67,9 +69,10 @@
           <div class="product-carousel__viewport" id="{{ viewport_id }}" data-carousel-viewport>
             <div class="product-carousel__container">
               {%- for product in product_source limit: count -%}
-                {%- comment -%} Slides are one card column wide: 25vw desktop, ~44vw mobile (2.15-up). {%- endcomment -%}
+                {%- comment -%} Slides are one card column wide: ~28vw desktop (3 + half), ~74vw
+                    mobile (1 + 30%). {%- endcomment -%}
                 <div class="product-carousel__slide" data-carousel-slide>
-                  {% render 'product-card', product: product, sizes: '(max-width: 47.98rem) 44vw, 25vw' %}
+                  {% render 'product-card', product: product, sizes: '(max-width: 47.98rem) 74vw, 28vw' %}
                 </div>
               {%- else -%}
                 {%- if request.design_mode -%}
@@ -107,7 +110,7 @@
   "name": "Featured Products",
   "settings": [
     { "type": "text", "id": "title", "label": "Title", "default": "Recently added" },
-    { "type": "select", "id": "layout", "label": "Layout", "options": [{ "value": "carousel", "label": "Carousel" }, { "value": "grid", "label": "Grid" }], "default": "carousel", "info": "Carousel shows 4 cards on desktop / 2 on mobile, with the next card sliced by the screen edge. Prev / Next appear on the title row only when there are more products than fit." },
+    { "type": "select", "id": "layout", "label": "Layout", "options": [{ "value": "carousel", "label": "Carousel" }, { "value": "grid", "label": "Grid" }], "default": "carousel", "info": "Carousel shows 3 cards plus half the next on desktop, 1 plus 30% of the next on mobile. Prev / Next appear on the title row only when there are more products than fit, and never on mobile — the sliced card is the affordance there." },
     { "type": "range", "id": "product_count", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 4 },
     { "type": "header", "content": "Products" },
     { "type": "select", "id": "source", "label": "Source", "options": [{ "value": "collection", "label": "Collection" }, { "value": "product_list", "label": "Product list" }], "default": "collection" },
