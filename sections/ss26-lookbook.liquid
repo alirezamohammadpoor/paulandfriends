@@ -19,7 +19,7 @@
       assign hero_src = section.settings.hero_image | image_url: width: 2400
     endif
   -%}
-  <section class="relative h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-placeholder overflow-hidden">
+  <section class="relative h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-placeholder overflow-hidden">
     {%- if hero_src != blank -%}
       <img src="{{ hero_src }}" alt="{{ section.settings.hero_alt | default: 'SS26 campaign' | escape }}" width="2075" height="2766" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high">
     {%- endif -%}

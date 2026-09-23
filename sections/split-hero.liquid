@@ -30,7 +30,7 @@
         endcapture
         assign panel_object_position = panel_object_position | strip
       -%}
-      <a href="{{ block.settings.url | default: '#' }}" class="relative block h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
+      <a href="{{ block.settings.url | default: '#' }}" class="relative block h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
         {%- if block.settings.image -%}
           {%- comment -%} Eager, non-lazy (panels are LCP candidates). `.image-responsive` here
               only supplies object-position — it does NOT add the lazy-image opacity gate. {%- endcomment -%}

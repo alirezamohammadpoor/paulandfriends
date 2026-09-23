@@ -138,6 +138,9 @@
     --backdrop-opacity: 0.32;
 
     --header-height: 40px;
+    /* Live height of the announcement bar, published by the sync script in theme.liquid.
+       Defaults to 0 so an absent or dismissed bar reserves no space without JS. */
+    --announcement-height: 0px;
     --header-logo-width: 110px;
 
     @media (min-width: 80rem) {

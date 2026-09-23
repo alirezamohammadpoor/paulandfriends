@@ -41,6 +41,30 @@
     {%- if request.page_type == 'password' or template.name == 'password' -%}{%- assign is_password = true -%}{%- endif -%}
     {% unless is_password %}
     {% section 'announcement-bar' %}
+
+    {%- comment -%} The announcement bar sits in normal flow above the sticky header, so every
+        full-viewport section below has to subtract it as well as the header. It can be absent
+        (blank setting), dismissed for the session, or mid-collapse — so publish its LIVE height
+        as --announcement-height instead of hard-coding the bar's 2rem. Shopify emits this
+        wrapper even when the section renders nothing, so an absent bar measures 0 and the
+        heroes fill the viewport with no white strip left under them.
+        Runs here, straight after the bar's own dismiss script, so the value is settled before
+        any hero parses — no resize flash on load. Observing the wrapper (which always has a
+        box) rather than the bar itself (display:none when hidden) keeps this clear of
+        ResizeObserver's no-box case, and lets the dismiss height transition drive the hero's
+        growth frame by frame instead of snapping 32px at one end of it. {%- endcomment -%}
+    <script>
+      (function () {
+        var el = document.getElementById('shopify-section-announcement-bar');
+        if (!el) return;
+        function sync() {
+          document.documentElement.style.setProperty('--announcement-height', el.getBoundingClientRect().height + 'px');
+        }
+        sync();
+        if (window.ResizeObserver) new ResizeObserver(sync).observe(el);
+      })();
+    </script>
+
     {% section 'header' %}
     {% section 'mobile-menu' %}
     {% endunless %}
