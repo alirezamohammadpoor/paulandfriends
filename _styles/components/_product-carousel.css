@@ -29,10 +29,15 @@
    the container rail.
 
    Mobile is one card plus 30% of the next: the card is the hero at this width, and
-   the slice is the only affordance left once Prev / Next are hidden. Desktop shows
-   3 cards plus half of the fourth. NOTE: desktop no longer lands on the `.product-grid`
-   column lines — 4-up did, but 4-up also filled the row exactly, which left the track
-   with nothing to scroll and no peek at all. ── */
+   the slice is the only affordance left once Prev / Next are hidden.
+
+   Desktop is 4-up ON THE GRID (Ali's pick over 3 + half, 2026-09-23): cards 1–4
+   land on the same column lines as `.product-grid` / `.cross-sell__grid`. That is a
+   different equation from the peek one — the grid has N−1 inner gutters plus the
+   right rail, not N — so desktop overrides the slide width directly with
+       slide = (Vw − gutter) / 4
+   (at 1440: card 346, exactly the grid column). There is no peek on desktop; with
+   more than 4 products the Prev / Next controls carry the affordance. ── */
 .product-carousel {
   --pc-gutter: 8px;
   --pc-cards: 1;
@@ -43,8 +48,8 @@
 
 @media (min-width: 48rem) {
   .product-carousel {
-    --pc-cards: 3;
-    --pc-peek: 0.5;
+    --pc-cards: 4;
+    --pc-slide: calc((100% - var(--pc-gutter)) / var(--pc-cards));
   }
 }
 
