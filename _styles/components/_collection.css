@@ -1,12 +1,16 @@
 /* ── PLP grid ─────────────────────────────────────────────────────────────
    Figma 13:2 / 17:2 — gutters 8px mobile / 16px desktop;
    row gaps 23px mobile / 45px desktop (card bounding box → next row).
-   Brand landing (295:993 / 295:1163) rows sit looser: 71px / 73px. */
+   Brand landing (295:993 / 295:1163) rows sit looser: 71px / 73px.
+
+   Mobile row-gap was running at 46px — double the Figma value — which read as
+   dead space between rows on a phone. Now 24px (the 8px scale's nearest step to
+   the 23px spec). Desktop is left at 90px pending the same check. */
 .product-grid,
 .results-display ul {
   @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2;
 
-  row-gap: 46px;
+  row-gap: 24px;
 
   @media (min-width: 48rem) {
     row-gap: 90px;
@@ -138,9 +142,11 @@
   }
 }
 
-/* Drawer header (FILTER · ×) */
+/* Drawer header (FILTER · ×) — centred title, matching the mobile-menu drawer header
+   (snippets/drawer.liquid). The × is position:fixed (below), so it does not take part
+   in this row's layout and centring the title cannot collide with it. */
 .collection-panel__head {
-  @apply flex items-center shrink-0 h-14 px-4;
+  @apply flex items-center justify-center shrink-0 h-14 px-4;
 }
 
 /* Drawer footer (Show items · Clear) */

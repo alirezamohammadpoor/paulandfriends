@@ -16,7 +16,7 @@
         below it, so the band must mirror its column counts exactly
         (grid-cols-2 lg:grid-cols-3 xl:grid-cols-4, gap-x-2) — NOT the 12-col page grid.
         Breadcrumb + brand name = card col 1, bio = card col 2, image = the
-        LAST card column (col 3 at lg, col 4 at xl), one card wide at 4:5, contained —
+        LAST card column (col 3 at lg, col 4 at xl), one card wide at the card aspect, contained —
         no bleed. No CTA on this band — the grid below is the action. Mobile stacks. {%- endcomment -%}
     {%- liquid
       assign brand_image = collection.image
@@ -54,7 +54,8 @@
           {%- endif -%}
         </div>
 
-        {%- comment -%} ── last card column — image, one card wide at 4:5, contained and pinned
+        {%- comment -%} ── last card column — image, one card wide at the product-card aspect
+            (aspect-product, so it tracks the cards beside it), contained and pinned
             to the right container margin (col 3 at lg, col 4 at xl).
             MOBILE: the band is text-only below md — `hidden md:block` removes the grid child
             entirely (no leftover row, the `mt-6` goes with it). To stop the phone DOWNLOADING
@@ -67,7 +68,7 @@
         {%- assign blank_pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' -%}
         {%- if brand_image or brand_image_url != blank -%}
           <div class="hidden md:block col-span-2 mt-6 lg:mt-0 lg:col-start-3 xl:col-start-4 lg:col-span-1">
-            <div class="aspect-[4/5] bg-ground overflow-hidden">
+            <div class="aspect-product bg-ground overflow-hidden">
               {%- comment -%} One card column wide from lg up: ~25vw at xl, ~33vw at lg, 100vw md–lg. {%- endcomment -%}
               <picture>
                 <source media="(max-width: 47.99rem)" srcset="{{ blank_pixel }}">
@@ -84,8 +85,8 @@
                     fetchpriority="high">
                 {%- else -%}
                   {%- comment -%} Remote campaign image (brand-image-map) — intrinsic size unknown;
-                      the 4:5 card box supplies the ratio, the wrapper owns layout. {%- endcomment -%}
-                  <img src="{{ brand_image_url }}" alt="{{ collection.title | escape }}" width="400" height="500" class="w-full h-full object-cover" loading="eager" fetchpriority="high">
+                      the aspect-product card box supplies the ratio, the wrapper owns layout. {%- endcomment -%}
+                  <img src="{{ brand_image_url }}" alt="{{ collection.title | escape }}" width="400" height="600" class="w-full h-full object-cover" loading="eager" fetchpriority="high">
                 {%- endif -%}
               </picture>
             </div>
@@ -116,8 +117,10 @@
 
             {%- comment -%} Panel — desktop expand-down sheet (69:78) / mobile right drawer (70:86) {%- endcomment -%}
             <div class="collection-panel collection-panel--filter">
+              {%- comment -%} Title sits in the mobile-menu drawer's register (wordmark caps, centred)
+                  so the two drawers read as one family — see snippets/drawer.liquid. {%- endcomment -%}
               <div class="collection-panel__head">
-                <p class="text-meta text-ink">Filter</p>
+                <p class="text-wordmark uppercase tracking-wordmark font-medium text-ink">Filter</p>
               </div>
               <form data-filter-form>
                 {%- if collection.sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ collection.sort_by }}">{%- endif -%}
@@ -142,7 +145,7 @@
                         {%- if clothing_n > 0 -%}
                           <details class="group/fg min-w-0">
                             <summary class="flex items-baseline justify-between">
-                              <span class="text-eyebrow text-ink">{{ filter.label }}{%- if clothing_active > 0 -%}&nbsp;({{ clothing_active }}){%- endif -%}</span>
+                              <span class="text-ui text-ink">{{ filter.label }}{%- if clothing_active > 0 -%}&nbsp;({{ clothing_active }}){%- endif -%}</span>
                               <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
                             </summary>
                             <ul class="mt-3">
@@ -157,7 +160,7 @@
                         {%- if shoe_n > 0 -%}
                           <details class="group/fg min-w-0">
                             <summary class="flex items-baseline justify-between">
-                              <span class="text-eyebrow text-ink">Shoe size{%- if shoe_active > 0 -%}&nbsp;({{ shoe_active }}){%- endif -%}</span>
+                              <span class="text-ui text-ink">Shoe size{%- if shoe_active > 0 -%}&nbsp;({{ shoe_active }}){%- endif -%}</span>
                               <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
                             </summary>
                             <ul class="mt-3">
@@ -172,7 +175,7 @@
                       {%- else -%}
                         <details class="group/fg min-w-0">
                           <summary class="flex items-baseline justify-between">
-                            <span class="text-eyebrow text-ink">{{ filter.label }}{%- if filter.active_values.size > 0 -%}&nbsp;({{ filter.active_values.size }}){%- endif -%}</span>
+                            <span class="text-ui text-ink">{{ filter.label }}{%- if filter.active_values.size > 0 -%}&nbsp;({{ filter.active_values.size }}){%- endif -%}</span>
                             <span class="text-body leading-none text-muted" aria-hidden="true"><span class="hidden group-open/fg:inline">–</span><span class="group-open/fg:hidden">+</span></span>
                           </summary>
                           {%- if filter.type == 'price_range' -%}

@@ -2,7 +2,10 @@
   @apply h-full;
 }
 
-/* Hard 4:5 crop; image fills the frame */
+/* Hard 2:3 crop (--aspect-product); image fills the frame. object-position is set
+   inline per image from the merchant's focal point in snippets/product-card.liquid —
+   do not set it here or the inline value is the only thing keeping wide subjects
+   (bags, loafers) from being sliced by the centre crop. */
 .product-card__img,
 .product-card__img--secondary {
   position: absolute;

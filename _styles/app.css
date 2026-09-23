@@ -68,7 +68,7 @@
   --font-sans: 'ABC Helveesti', ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif;
 
   --spacing-container: 1rem;
-  --aspect-product: 0.8;        /* 4:5 product card */
+  --aspect-product: 0.6667;     /* 2:3 product card — the single source; carousels and the brand band read it too */
 
   /* Layout grid (Figma, canonical): 6 cols · 8px gutter · 8px margin (mobile)
      → 12 cols · 16px gutter · 16px margin (md+). Margins live in `container`;
