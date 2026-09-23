@@ -1,7 +1,8 @@
 {% doc %}
   Product card — P&F. Image-dominant 2:3, compact left info: brand caps · name · price, swatches right.
-  The frame is a hard crop (object-cover), and at 2:3 a square supplied packshot loses a third of
-  its width — so both images honour the image's own focal point where the merchant has set one.
+  The image is CONTAINED in the 2:3 frame, never cropped: a wide flat-lay keeps its sleeves and
+  takes a band above and below instead. The frame ground is white so that band disappears on a
+  white-background packshot — see _styles/components/_product-card.css.
   @param {product} product - required
   @param {string} [loading] - default 'lazy'
   @param {string} [fetchpriority] - default 'auto' (pass 'high' for first-row above-fold cards)
@@ -50,27 +51,16 @@
       assign img_class = ''
     endif
 
-    # Focal point — the card crops hard (object-cover) and 2:3 throws away a third of a
-    # square packshot's width, so centre-cropping mangles wide subjects (bags, loafers,
-    # caps). Shopify gives us the merchant's chosen focal point as "X% Y%"; pass it
-    # through as object-position and fall back to the browser default (50% 50%) when
-    # none is set. Same capture-and-guard shape as snippets/image-responsive.liquid.
-    capture primary_style
-      if primary_image.presentation.focal_point
-        echo 'object-position: ' | append: primary_image.presentation.focal_point | append: ';'
-      endif
-    endcapture
-    assign primary_style = primary_style | strip
-    capture secondary_style
-      if secondary_image.presentation.focal_point
-        echo 'object-position: ' | append: secondary_image.presentation.focal_point | append: ';'
-      endif
-    endcapture
-    assign secondary_style = secondary_style | strip
+    # No focal-point object-position here on purpose. It earns its keep under `cover`,
+    # where it chooses which slice of an over-wide image survives — but the frame now
+    # CONTAINS the image, so nothing is cut and there is no slice to choose. All it
+    # would do is shift each image within its own letterbox, leaving subjects sitting
+    # at different heights across a row. If the fit ever goes back to `cover`, this is
+    # the place to reinstate it (capture-and-guard, as snippets/image-responsive.liquid).
   -%}
 
   <div class="product-card group relative flex flex-col" data-component="product-card">
-    <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-placeholder overflow-hidden" title="{{ product.title }}" tabindex="-1">
+    <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-ground overflow-hidden" title="{{ product.title }}" tabindex="-1">
       {%- if is_on_sale or is_new -%}
         <div class="absolute left-2 top-2 md:left-2.5 md:top-2.5 z-1">
           {%- if is_on_sale -%}{% render 'chip', label: 'Sale', variant: 'black' %}{%- else -%}{% render 'chip', label: 'New', variant: 'black' %}{%- endif -%}
@@ -79,13 +69,13 @@
 
       {%- if primary_image -%}
         <div class="product-card__img">
-          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: img_class, sizes: sizes, style: primary_style }}
+          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: img_class, sizes: sizes }}
         </div>
       {%- endif -%}
 
       {%- if secondary_image -%}
         <div class="product-card__img product-card__img--secondary" data-media-secondary>
-          {%- capture s -%}{{ secondary_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: image_widths, alt: '', sizes: sizes, style: secondary_style, aria-hidden: true }}{%- endcapture -%}
+          {%- capture s -%}{{ secondary_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: image_widths, alt: '', sizes: sizes, aria-hidden: true }}{%- endcapture -%}
           {{ s | replace: 'src=', 'data-src=' | replace: 'srcset=', 'data-srcset=' }}
         </div>
       {%- endif -%}

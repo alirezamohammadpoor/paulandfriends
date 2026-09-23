@@ -2,10 +2,17 @@
   @apply h-full;
 }
 
-/* Hard 2:3 crop (--aspect-product); image fills the frame. object-position is set
-   inline per image from the merchant's focal point in snippets/product-card.liquid —
-   do not set it here or the inline value is the only thing keeping wide subjects
-   (bags, loafers) from being sliced by the centre crop. */
+/* 2:3 frame (--aspect-product), image contained inside it — nothing is ever cropped.
+   The trade is a band above and below anything that isn't already 2:3, which is why
+   the frame ground is --color-ground (white): on a white-background packshot the band
+   is invisible, and a garment reads as sitting in negative space rather than in a box.
+   Keep this in step with `bg-ground` on .product-card__media in
+   snippets/product-card.liquid — if one changes and the other doesn't, every card
+   gets a visible rectangle.
+
+   Deliberately no object-position: under `contain` it would slide each image around
+   inside its own band, so subjects would sit at different heights down the grid.
+   Centred is the only setting that keeps the rows reading level. */
 .product-card__img,
 .product-card__img--secondary {
   position: absolute;
@@ -14,15 +21,33 @@
   width: 100%;
 
   img {
-    @apply absolute inset-0 h-full w-full object-cover select-none;
+    @apply absolute inset-0 h-full w-full object-contain select-none;
+  }
+}
+
+/* Loading skeleton. The frame ground used to be grey, which doubled as the placeholder
+   an unloaded card showed; now that it's white, a grid that hasn't painted yet would
+   read as an empty page. So tint the primary wrapper until its image lands, then drop
+   the tint — the band around a contained image stays white, the skeleton stays grey.
+   Behaviour is what it always was; only the thing providing it moved. Matches on the
+   is-loaded / is-cached classes LazyImageController sets on the <img>. */
+.product-card__img:not(.product-card__img--secondary) {
+  background-color: var(--color-placeholder);
+
+  &:has(img.is-loaded),
+  &:has(img.is-cached),
+  &:not(:has(img.lazy-image)) {
+    background-color: transparent;
   }
 }
 
 /* Secondary image revealed on hover/focus. Its own background matches the card
-   frame so transparent-PNG packshots fall back to the grey placeholder instead of
-   letting the primary image show through the cut-out. */
+   frame so transparent-PNG packshots fall back to the frame ground instead of
+   letting the primary image show through the cut-out. Under `contain` this is doing
+   more work than it used to: the secondary image's band would otherwise show the
+   primary image behind it, so the two would visibly overlap mid-hover. */
 .product-card__img--secondary {
-  background-color: var(--color-placeholder);
+  background-color: var(--color-ground);
   opacity: 0;
   transition: opacity 0.4s ease-out;
 
