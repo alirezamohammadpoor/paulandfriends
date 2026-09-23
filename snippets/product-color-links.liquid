@@ -1,8 +1,9 @@
 {% doc %}
   PDP colour-link row. Renders the colour group (this product + its custom.related_colors
-  siblings) as small square hex swatches. The label shows the active colour name and swaps to a
-  swatch's colour on hover (handled by productDetailForm). Siblings link to their product pages.
-  Renders nothing if unlinked.
+  siblings) as small square hex swatches in one fixed order, so a swatch keeps its slot in
+  the row on every colour's PDP and only the active underline moves. The label shows the
+  active colour name and swaps to a swatch's colour on hover (handled by productDetailForm).
+  Siblings link to their product pages. Renders nothing if unlinked.
   @param {object} product - required
 {% enddoc %}
 {%- liquid
@@ -10,19 +11,47 @@
   assign here = product.metafields.custom.color
 -%}
 {%- if sibs != blank and sibs.size > 0 -%}
+  {%- liquid
+    comment
+      Fixed row order. Sort the whole group — this product plus its siblings — by colour
+      name with the handle as tiebreak, then render from that order. Every product in the
+      group derives the same order from the same set, so the swatches never reshuffle
+      between colours. Rendering "here" first (the pre-fix behaviour) made the swatch you
+      clicked jump to the front of the row the moment its page loaded.
+    endcomment
+    assign here_color_key = here | default: product.title | downcase
+    assign keys = here_color_key | append: '|' | append: product.handle
+    for sib in sibs
+      unless sib.handle == product.handle
+        assign sib_color_key = sib.metafields.custom.color | default: sib.title | downcase
+        assign sib_key = sib_color_key | append: '|' | append: sib.handle
+        assign keys = keys | append: '~' | append: sib_key
+      endunless
+    endfor
+    assign ordered = keys | split: '~' | sort
+  -%}
   <div class="variant-option mt-5 lg:mt-6" data-color-links>
     <span class="block text-meta text-ink mb-2 lg:mb-2.5" data-color-label data-color-default="{{ here | escape }}">{{ here }}</span>
     <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-      {%- capture here_hex -%}{% render 'color-swatch-hex', label: here %}{%- endcapture -%}
-      <span class="inline-flex border-b border-ink pb-1.5" data-color-swatch data-color="{{ here | escape }}" title="{{ here | escape }}" aria-label="{{ here | escape }}" aria-current="true">
-        <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ here_hex | default: '#EAEAEA' }}"></span>
-        <span class="sr-only"> (selected)</span>
-      </span>
-      {%- for sib in sibs -%}
-        {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}
-        <a href="{{ sib.url }}" class="inline-flex border-b border-transparent hover:border-line pb-1.5 transition-colors" data-color-swatch data-color="{{ sib.metafields.custom.color | escape }}" title="{{ sib.metafields.custom.color | escape }}" aria-label="{{ sib.metafields.custom.color | escape }}">
-          <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ sib_hex | default: '#EAEAEA' }}"></span>
-        </a>
+      {%- for key in ordered -%}
+        {%- assign key_handle = key | split: '|' | last -%}
+        {%- if key_handle == product.handle -%}
+          {%- capture here_hex -%}{% render 'color-swatch-hex', label: here %}{%- endcapture -%}
+          <span class="inline-flex border-b border-ink pb-1.5" data-color-swatch data-color="{{ here | escape }}" title="{{ here | escape }}" aria-label="{{ here | escape }}" aria-current="true">
+            <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ here_hex | default: '#EAEAEA' }}"></span>
+            <span class="sr-only"> (selected)</span>
+          </span>
+        {%- else -%}
+          {%- for sib in sibs -%}
+            {%- if sib.handle == key_handle -%}
+              {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}
+              <a href="{{ sib.url }}" class="inline-flex border-b border-transparent hover:border-line pb-1.5 transition-colors" data-color-swatch data-color="{{ sib.metafields.custom.color | escape }}" title="{{ sib.metafields.custom.color | escape }}" aria-label="{{ sib.metafields.custom.color | escape }}">
+                <span class="block w-5 h-5 lg:w-6 lg:h-6" style="background:{{ sib_hex | default: '#EAEAEA' }}"></span>
+              </a>
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
       {%- endfor -%}
     </div>
   </div>
