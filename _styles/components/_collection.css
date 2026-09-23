@@ -5,10 +5,14 @@
 
    Mobile row-gap was running at 46px — double the Figma value — which read as
    dead space between rows on a phone. Now 24px (the 8px scale's nearest step to
-   the 23px spec). Desktop is left at 90px pending the same check. */
+   the 23px spec). Desktop is left at 90px pending the same check.
+
+   The column gutter had the same problem: gap-x-2 (8px) against the 4px that
+   app.css records as this grid's documented exception. Now gap-x-1, which gives
+   each card 2px more width. */
 .product-grid,
 .results-display ul {
-  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2;
+  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-1;
 
   row-gap: 24px;
 
