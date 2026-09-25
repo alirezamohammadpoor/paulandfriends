@@ -43,11 +43,11 @@
 -%}
 
 <div data-section-id="{{ section.id }}" data-section-type="full-bleed-hero">
-  {%- comment -%} Full-bleed hero — image carries the layout; minimal caption + underlined link, flush lower-left (editorial taste: no headline, no button, no scrim). ~88svh leaves a peek of the next section. {%- endcomment -%}
+  {%- comment -%} Full-bleed hero — image carries the layout; minimal caption + underlined link, flush lower-left (editorial taste: no headline, no button, no scrim). Fills the viewport left by the header and the announcement bar. {%- endcomment -%}
   {%- comment -%} The homepage has no visible headline by design — give it a document h1 for AT/SEO. {%- endcomment -%}
   {%- if template.name == 'index' -%}<h1 class="sr-only">Paul &amp; Friends &mdash; Stockholm menswear</h1>{%- endif -%}
   {% if section.settings.link != blank %}<a href="{{ section.settings.link }}" class="block group" aria-label="{{ link_label | escape }}">{% endif %}
-    <div class="relative h-[calc(100svh_-_var(--header-height)_-_2rem)] bg-ground {% if section.settings.label_color == 'ink' %}text-ink{% else %}text-ground{% endif %}">
+    <div class="relative h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-ground {% if section.settings.label_color == 'ink' %}text-ink{% else %}text-ground{% endif %}">
       {%- comment -%} Media — eager, non-lazy (hero = LCP). Plain <img>/<video>, NOT graphic-cover: its lazy-image path needs a section-level LazyImageController this static (no-JS) section doesn't have, so it rendered invisible (opacity 0). {%- endcomment -%}
       {%- if section.settings.image != blank -%}
         <picture>
