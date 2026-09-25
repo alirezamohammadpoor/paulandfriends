@@ -1,5 +1,8 @@
 {% doc %}
-  Product card — P&F. Image-dominant 4:5, compact left info: brand caps · name · price, swatches right.
+  Product card — P&F. Image-dominant 2:3, compact left info: brand caps · name · price, swatches right.
+  The image is CONTAINED in the 2:3 frame, never cropped: a wide flat-lay keeps its sleeves and
+  takes a band above and below instead. The frame ground is white so that band disappears on a
+  white-background packshot — see _styles/components/_product-card.css.
   @param {product} product - required
   @param {string} [loading] - default 'lazy'
   @param {string} [fetchpriority] - default 'auto' (pass 'high' for first-row above-fold cards)
@@ -47,10 +50,17 @@
     if loading == 'eager'
       assign img_class = ''
     endif
+
+    # No focal-point object-position here on purpose. It earns its keep under `cover`,
+    # where it chooses which slice of an over-wide image survives — but the frame now
+    # CONTAINS the image, so nothing is cut and there is no slice to choose. All it
+    # would do is shift each image within its own letterbox, leaving subjects sitting
+    # at different heights across a row. If the fit ever goes back to `cover`, this is
+    # the place to reinstate it (capture-and-guard, as snippets/image-responsive.liquid).
   -%}
 
   <div class="product-card group relative flex flex-col" data-component="product-card">
-    <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-placeholder overflow-hidden" title="{{ product.title }}" tabindex="-1">
+    <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-ground overflow-hidden" title="{{ product.title }}" tabindex="-1">
       {%- if is_on_sale or is_new -%}
         <div class="absolute left-2 top-2 md:left-2.5 md:top-2.5 z-1">
           {%- if is_on_sale -%}{% render 'chip', label: 'Sale', variant: 'black' %}{%- else -%}{% render 'chip', label: 'New', variant: 'black' %}{%- endif -%}
