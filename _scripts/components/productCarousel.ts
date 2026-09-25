@@ -11,15 +11,20 @@ const selectors = {
   next: '[data-carousel-next]',
 }
 
-// The narrowest breakpoint shows 2 cards, so 2 or fewer slides can never overflow
-// at any width — skip Embla entirely rather than init a carousel that cannot move.
-// Above that, Embla's own containScroll turns dragging off whenever the slides fit
-// (4 cards at desktop fill the row exactly), so this is the only guard needed.
-const MIN_SLIDES = 2
+// Mobile shows ONE whole card, so a single slide is the only case that can never
+// overflow — skip Embla rather than init a carousel that cannot move. Above that,
+// Embla's own containScroll turns dragging off whenever the slides happen to fit.
+const MIN_SLIDES = 1
 
-// Slides visible per view, read from the CSS custom property that also drives slide
-// width (_product-carousel.css) — one source of truth. 2.15 on mobile floors to 2.
-const PER_VIEW_PROPERTY = '--pc-per-view'
+// Whole cards in view, read from the CSS custom property that also drives slide
+// width (_product-carousel.css) — one source of truth. The fractional peek lives in
+// `--pc-peek` and is deliberately NOT part of a page step: a press moves by whole
+// cards, and the slice is an affordance, not a position.
+const CARDS_PROPERTY = '--pc-cards'
+
+// Journal-row opt-in: carousel below md, static grid at and above it.
+const STATIC_MD_ATTRIBUTE = 'data-carousel-static-md'
+const MD_BREAKPOINT = 768
 
 export default class ProductCarousel extends BaseComponent {
   static TYPE = 'product-carousel'
@@ -31,9 +36,10 @@ export default class ProductCarousel extends BaseComponent {
   prevButton: HTMLButtonElement | undefined
   nextButton: HTMLButtonElement | undefined
   emblaApi: EmblaCarouselType | undefined
+  staticAboveMd: boolean
 
   constructor(el: HTMLElement) {
-    super(el)
+    super(el, { watchBreakpoint: true })
 
     this.viewport = this.qs(selectors.viewport)
     this.slides = this.qsa(selectors.slide)
@@ -46,14 +52,32 @@ export default class ProductCarousel extends BaseComponent {
     this.controls = this.qs(selectors.controls)
     this.prevButton = this.qs(selectors.prev) as HTMLButtonElement | undefined
     this.nextButton = this.qs(selectors.next) as HTMLButtonElement | undefined
+    this.staticAboveMd = this.el.hasAttribute(STATIC_MD_ATTRIBUTE)
 
     if (!this.viewport) {
       console.warn('ProductCarousel: viewport not found')
       return
     }
 
-    // Controls ship hidden; they stay hidden unless Embla reports a scrollable track.
-    if (this.slides.length <= MIN_SLIDES) return
+    this.prevButton?.addEventListener('click', this.onPrev)
+    this.nextButton?.addEventListener('click', this.onNext)
+
+    this.initEmbla()
+  }
+
+  /**
+   * At and above md the journal row is a plain grid: its track is `display: contents`,
+   * so there is no box for Embla to measure or transform. Every other carousel runs
+   * at every width.
+   */
+  get shouldRunEmbla(): boolean {
+    if (this.slides.length <= MIN_SLIDES) return false
+
+    return !this.staticAboveMd || window.innerWidth < MD_BREAKPOINT
+  }
+
+  initEmbla() {
+    if (this.emblaApi || !this.viewport || !this.shouldRunEmbla) return
 
     const options: EmblaOptionsType = {
       align: 'start',
@@ -76,18 +100,39 @@ export default class ProductCarousel extends BaseComponent {
     this.emblaApi.on('reInit', this.updateControls)
     this.emblaApi.on('resize', this.updateControls)
 
-    this.prevButton?.addEventListener('click', this.onPrev)
-    this.nextButton?.addEventListener('click', this.onNext)
-
     this.updateControls()
   }
 
+  destroyEmbla() {
+    if (!this.emblaApi) return
+
+    // Embla clears its own listeners, including the ones registered in initEmbla.
+    this.emblaApi.destroy()
+    this.emblaApi = undefined
+
+    // Controls ship hidden and are only ever unhidden by updateControls; put them
+    // back so a torn-down carousel never leaves two dead buttons behind.
+    if (this.controls) this.controls.hidden = true
+  }
+
+  onBreakpointChange() {
+    if (!this.staticAboveMd) return
+
+    if (this.shouldRunEmbla) {
+      this.initEmbla()
+    }
+    else {
+      this.destroyEmbla()
+    }
+  }
+
   /**
-   * Slides in view at the current breakpoint, from the CSS custom property.
-   * Floors so the mobile 2.15 (2 cards + a peek) steps by the 2 whole cards.
+   * Whole cards in view at the current breakpoint, from the CSS custom property.
+   * Already an integer by construction; floored anyway so a stray fractional value
+   * in the stylesheet can never produce a fractional page step.
    */
   get visibleCount(): number {
-    const raw = parseFloat(getComputedStyle(this.el).getPropertyValue(PER_VIEW_PROPERTY))
+    const raw = parseFloat(getComputedStyle(this.el).getPropertyValue(CARDS_PROPERTY))
 
     return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 1
   }
@@ -131,9 +176,7 @@ export default class ProductCarousel extends BaseComponent {
     this.prevButton?.removeEventListener('click', this.onPrev)
     this.nextButton?.removeEventListener('click', this.onNext)
 
-    // Embla clears its own listeners, including the ones registered above.
-    this.emblaApi?.destroy()
-    this.emblaApi = undefined
+    this.destroyEmbla()
 
     super.destroy()
   }

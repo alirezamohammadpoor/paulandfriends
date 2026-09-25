@@ -1,40 +1,55 @@
-/* ── Featured-products carousel (Embla) ───────────────────────────────────────
-   Single row. Affordances: text Prev / Next on the title row, the card sliced by
-   the right viewport edge, drag/swipe, and Embla's watchFocus (tabbing a card
-   scrolls it in). Prev / Next step a whole page; drag stays 1:1 with the finger.
+/* ── Peek carousel (Embla) ────────────────────────────────────────────────────
+   Used by featured-products and the journal row. Single row. Affordances: the card
+   sliced by the right viewport edge, drag/swipe, Embla's watchFocus (tabbing a card
+   scrolls it in), and — on desktop only — text Prev / Next on the title row.
+   Prev / Next step a whole page; drag stays 1:1 with the finger.
 
    `.product-carousel` wraps BOTH the title row and the track, so the controls are
    inside the component's query scope and inherit the custom properties below —
-   `--pc-per-view` is read by the JS to size a page step, keeping the step and the
+   `--pc-cards` is read by the JS to size a page step, keeping the step and the
    slide width on one source of truth.
 
-   GEOMETRY IS LAW. Cards 1–n must land on the same column lines as `.product-grid`
-   / `.cross-sell__grid` / the editorial-feature band (4 cols, 8px gutter). An INNER
-   wrapper cancels the container's inline padding on the right (`-mr-2 md:-mr-4`)
-   so the track runs to the viewport edge while the title row and its controls stay
-   on the container's rails; the viewport's own left edge stays on the container rail.
+   GEOMETRY. The brief is stated the way it is designed: "N whole cards plus a
+   fraction of the next one". Both terms are declared, and the card width falls out
+   of them:
 
-   Slide outer width X (card + its trailing gutter) must satisfy
-       card_n_left = rail + n·X
-   where the static grid puts card n at  rail + n·((W − 56)/4 + 8).
-   With viewport width Vw = W − rail, that reduces to  X = (Vw − 8) / 4 — i.e.
-   `calc((100% - 8px) / 4)`, which is width-independent, so the lines hold at every
-   desktop width, not just 1440. The gutter rides as slide padding-right (NOT the
-   usual Embla negative-margin trick — that makes the flex basis resolve against
-   Vw + gutter and the formula stops being width-independent).
+       N·card + N·gutter + peek·card = Vw          (the gutters ride as slide
+       card = (Vw − N·gutter) / (N + peek)          padding-right, one per whole
+       slide = card + gutter                        card in view)
 
-   Mobile uses a 2.15 divisor instead of 2: nothing on mobile has to align to the
-   2-col grid (every band stacks full-width there), and a straight 2 leaves the
-   third card 0px of peek, which kills the only affordance. ── */
+   That is width-independent, so the peek stays the same FRACTION OF A CARD at every
+   viewport — 30% of the next card on a 375 phone and on a 430 one alike, rather than
+   drifting the way a single per-view divisor does. The gutter is deliberately not
+   the usual Embla negative-margin trick, which would make the flex basis resolve
+   against Vw + gutter and break that independence.
+
+   An INNER wrapper cancels the container's inline padding on the right
+   (`-mr-2 md:-mr-4`) so the track runs to the viewport edge while the title row and
+   its controls stay on the container's rails; the viewport's own left edge stays on
+   the container rail.
+
+   Mobile is one card plus 30% of the next: the card is the hero at this width, and
+   the slice is the only affordance left once Prev / Next are hidden.
+
+   Desktop is 4-up ON THE GRID (Ali's pick over 3 + half, 2026-09-23): cards 1–4
+   land on the same column lines as `.product-grid` / `.cross-sell__grid`. That is a
+   different equation from the peek one — the grid has N−1 inner gutters plus the
+   right rail, not N — so desktop overrides the slide width directly with
+       slide = (Vw − gutter) / 4
+   (at 1440: card 346, exactly the grid column). There is no peek on desktop; with
+   more than 4 products the Prev / Next controls carry the affordance. ── */
 .product-carousel {
   --pc-gutter: 8px;
-  --pc-per-view: 2.15;
-  --pc-slide: calc((100% - var(--pc-gutter)) / var(--pc-per-view));
+  --pc-cards: 1;
+  --pc-peek: 0.3;
+  --pc-card: calc((100% - (var(--pc-cards) * var(--pc-gutter))) / (var(--pc-cards) + var(--pc-peek)));
+  --pc-slide: calc(var(--pc-card) + var(--pc-gutter));
 }
 
 @media (min-width: 48rem) {
   .product-carousel {
-    --pc-per-view: 4;
+    --pc-cards: 4;
+    --pc-slide: calc((100% - var(--pc-gutter)) / var(--pc-cards));
   }
 }
 
@@ -58,4 +73,51 @@
   min-width: 0;
   padding-right: var(--pc-gutter);
   transform: translate3d(0, 0, 0);
+}
+
+/* ── Controls ────────────────────────────────────────────────────────────────
+   Hidden below md on every carousel: the sliced card is the affordance on touch,
+   and two text buttons next to a thumb-swipeable track are noise. Above md they
+   appear only when the JS has cleared `hidden`, i.e. when Embla reports the track
+   can actually scroll — hence `:not([hidden])` rather than a plain `display: flex`. */
+.pc-controls {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .pc-controls:not([hidden]) {
+    display: flex;
+  }
+}
+
+/* ── Journal row variant ─────────────────────────────────────────────────────
+   A peek carousel on mobile only. From md the designed editorial row returns —
+   4 columns with the header block as the first of them (Figma 44:68) — so the
+   viewport and the flex track drop out of layout with `display: contents` and the
+   slides become direct grid children. The JS tears Embla down at the same
+   breakpoint (`data-carousel-static-md`), so nothing is transforming a track that
+   no longer exists. */
+.journal-carousel__viewport {
+  margin-right: calc(var(--pc-gutter) * -1);
+}
+
+@media (min-width: 48rem) {
+  .journal-carousel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 4px;
+  }
+
+  /* `display: contents` removes the box, so the mobile negative margin and the
+     overflow clip go with it — nothing to reset. */
+  .journal-carousel__viewport,
+  .journal-carousel .product-carousel__container {
+    display: contents;
+  }
+
+  .journal-carousel .product-carousel__slide {
+    flex: none;
+    padding-right: 0;
+    transform: none;
+  }
 }
