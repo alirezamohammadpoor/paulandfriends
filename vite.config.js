@@ -20,6 +20,13 @@ export default defineConfig(({ mode }) => {
     ],
 
 
+    // Library mode leaves `process.env.NODE_ENV` in dependencies untouched, and
+    // there is no `process` in the browser — embla-carousel-wheel-gestures reads it
+    // at module scope, so without this the whole bundle throws on load.
+    define: {
+      'process.env.NODE_ENV': JSON.stringify(isDev ? 'development' : 'production')
+    },
+
     resolve: {
       alias: {
         '@': resolve(__dirname, '_scripts')
