@@ -47,19 +47,15 @@
               <button type="button" class="block text-meta text-muted hover:text-ink transition-colors mt-4" data-search-clear>Clear</button>
             </div>
             <div data-search-popular-wrap hidden>
-              <p class="text-meta text-muted">Popular</p>
-              <div class="mt-3 space-y-2">
-                {%- if popular_menu.links.size > 0 -%}
+              {%- comment -%} Only a picked menu renders — no hardcoded collection links. The wrap stays so JS can toggle it. {%- endcomment -%}
+              {%- if popular_menu.links.size > 0 -%}
+                <p class="text-meta text-muted">Popular</p>
+                <div class="mt-3 space-y-2">
                   {%- for link in popular_menu.links -%}
                     <a href="{{ link.url }}" class="block text-body-lg text-ink hover:text-muted transition-colors">{{ link.title }}</a>
                   {%- endfor -%}
-                {%- else -%}
-                  <a href="{{ routes.all_products_collection_url }}" class="block text-body-lg text-ink hover:text-muted transition-colors">New arrivals</a>
-                  <a href="/collections/knitwear" class="block text-body-lg text-ink hover:text-muted transition-colors">Knitwear</a>
-                  <a href="/collections/outerwear" class="block text-body-lg text-ink hover:text-muted transition-colors">Outerwear</a>
-                  <a href="/collections/footwear" class="block text-body-lg text-ink hover:text-muted transition-colors">Boots</a>
-                {%- endif -%}
-              </div>
+                </div>
+              {%- endif -%}
             </div>
           </div>
           <div data-search-rail-results hidden></div>
