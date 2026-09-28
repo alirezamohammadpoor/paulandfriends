@@ -17,7 +17,8 @@
         <ul class="product-grid">
           {%- for collection in collections -%}
             {%- assign loading = 'lazy' -%}{%- assign tile_img_class = 'lazy-image absolute inset-0 w-full h-full object-cover' -%}{%- if forloop.index <= 4 -%}{%- assign loading = 'eager' -%}{%- assign tile_img_class = 'absolute inset-0 w-full h-full object-cover' -%}{%- endif -%}
-            {%- assign tile_image = collection.image | default: collection.featured_image -%}
+            {%- comment -%} Collection image only. `collection.featured_image` falls back to the first product's image, which misrepresents the collection. {%- endcomment -%}
+            {%- assign tile_image = collection.image -%}
             <li>
               <a href="{{ collection.url }}" class="collection-tile group flex flex-col gap-3" title="{{ collection.title }}">
                 <div class="relative block w-full aspect-product bg-ground overflow-hidden">
