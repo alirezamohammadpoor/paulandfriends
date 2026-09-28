@@ -11,8 +11,7 @@
   }
 
   .embla__viewport {
-    /* Desktop: drop the grey viewport ground so the inter-image gap reads as the white page */
-    @apply relative w-full overflow-hidden bg-placeholder lg:overflow-visible lg:bg-transparent;
+    @apply relative w-full overflow-hidden lg:overflow-visible;
   }
 
   /* Desktop: Embla disabled (breakpoint active:false) → slides stack vertically and scroll with the page */
@@ -38,7 +37,7 @@
 }
 .pdg-thumb {
   /* Fluid: fills the col-1 track (≈101px at 1440) so the rail is a true grid column */
-  @apply block w-full aspect-[4/5] bg-placeholder cursor-pointer overflow-hidden p-0 border-0;
+  @apply block w-full aspect-[4/5] bg-ground cursor-pointer overflow-hidden p-0 border-0;
 }
 .pdg-thumb img {
   /* object-cover (matches the main slide) — fills the thumb tile */

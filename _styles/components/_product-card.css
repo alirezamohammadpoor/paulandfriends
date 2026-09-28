@@ -25,22 +25,6 @@
   }
 }
 
-/* Loading skeleton. The frame ground used to be grey, which doubled as the placeholder
-   an unloaded card showed; now that it's white, a grid that hasn't painted yet would
-   read as an empty page. So tint the primary wrapper until its image lands, then drop
-   the tint — the band around a contained image stays white, the skeleton stays grey.
-   Behaviour is what it always was; only the thing providing it moved. Matches on the
-   is-loaded / is-cached classes LazyImageController sets on the <img>. */
-.product-card__img:not(.product-card__img--secondary) {
-  background-color: var(--color-placeholder);
-
-  &:has(img.is-loaded),
-  &:has(img.is-cached),
-  &:not(:has(img.lazy-image)) {
-    background-color: transparent;
-  }
-}
-
 /* Secondary image revealed on hover/focus. Its own background matches the card
    frame so transparent-PNG packshots fall back to the frame ground instead of
    letting the primary image show through the cut-out. Under `contain` this is doing
