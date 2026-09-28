@@ -37,6 +37,14 @@ export type SuggestQuery = {
   url: string
 }
 
+// Result image with a Shopify CDN srcset, so each layout (5-col overlay, 2-col drawer,
+// thumbnail row) downloads the width it shows instead of one fixed size.
+function resultImg(url: string, widths: number[], sizes: string): string {
+  const src = (w: number) => esc(`${url}${url.includes('?') ? '&' : '?'}width=${w}`)
+  const srcset = widths.map(w => `${src(w)} ${w}w`).join(', ')
+  return `<img src="${src(widths[Math.floor(widths.length / 2)])}" srcset="${srcset}" sizes="${sizes}" alt="" class="w-full h-full object-cover" loading="lazy">`
+}
+
 export function debounce<T extends (...args: never[]) => void>(fn: T, wait: number) {
   let t: ReturnType<typeof setTimeout>
   return (...args: Parameters<T>) => {
@@ -106,7 +114,7 @@ function productsBlock(q: string, products: SuggestProduct[], limit: number, col
       const img = p.featured_image?.url
       out.push(`
         <a href="${esc(p.url)}" class="group/r block">
-          <span class="block aspect-[4/5] bg-placeholder overflow-hidden">${img ? `<img src="${esc(img)}&width=400" alt="" class="w-full h-full object-cover" loading="lazy">` : ''}</span>
+          <span class="block aspect-[4/5] bg-placeholder overflow-hidden">${img ? resultImg(img, [200, 300, 400, 600], '50vw') : ''}</span>
           <span class="block mt-2">
             ${p.vendor ? `<span class="block text-eyebrow uppercase tracking-label text-ink-soft truncate">${esc(p.vendor)}</span>` : ''}
             <span class="block text-label text-ink group-hover/r:text-muted transition-colors truncate">${esc(p.title)}</span>
@@ -123,7 +131,7 @@ function productsBlock(q: string, products: SuggestProduct[], limit: number, col
       const img = p.featured_image?.url
       out.push(`
         <a href="${esc(p.url)}" class="flex items-start gap-4 group/r">
-          <span class="block w-10 h-12 bg-placeholder overflow-hidden shrink-0">${img ? `<img src="${esc(img)}&width=120" alt="" class="w-full h-full object-cover" loading="lazy">` : ''}</span>
+          <span class="block w-10 h-12 bg-placeholder overflow-hidden shrink-0">${img ? resultImg(img, [40, 80, 120], '40px') : ''}</span>
           <span class="block min-w-0">
             ${p.vendor ? `<span class="block text-eyebrow uppercase tracking-label text-ink-soft truncate">${esc(p.vendor)}</span>` : ''}
             <span class="block text-body-lg text-ink group-hover/r:text-muted transition-colors truncate">${esc(p.title)}</span>
@@ -210,7 +218,7 @@ export function renderMainResultsHTML(q: string, products: SuggestProduct[]): st
     const img = p.featured_image?.url
     out.push(`
       <a href="${esc(p.url)}" class="block group/r">
-        <span class="block aspect-product bg-placeholder overflow-hidden">${img ? `<img src="${esc(img)}&width=400" alt="" class="w-full h-full object-cover" loading="lazy">` : ''}</span>
+        <span class="block aspect-product bg-placeholder overflow-hidden">${img ? resultImg(img, [200, 300, 400, 600], '20vw') : ''}</span>
         <span class="block pt-[15px]">
           ${p.vendor ? `<span class="block text-[9px] uppercase tracking-label text-ink truncate">${esc(p.vendor)}</span>` : ''}
           <span class="block text-ui text-ink leading-snug mt-[5px] truncate group-hover/r:underline">${esc(p.title)}</span>

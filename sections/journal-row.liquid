@@ -48,15 +48,15 @@
                   --aspect-product token, so it moves with the card, not apart from it. {%- endcomment -%}
               <div class="aspect-product bg-ground overflow-hidden">
                 {%- if block.settings.image -%}
-                  <img
-                    src="{{ block.settings.image | image_url: width: 900 }}"
-                    width="{{ block.settings.image.width }}"
-                    height="{{ block.settings.image.height }}"
-                    alt="{{ block.settings.image.alt | default: block.settings.title | escape }}"
-                    class="w-full h-full object-cover"
-                    sizes="(max-width: 47.98rem) 74vw, 25vw"
-                    loading="lazy"
-                  >
+                  {%- liquid
+                    assign story_alt = block.settings.image.alt | default: block.settings.title
+                    capture story_widths
+                      render 'image-widths', min_width: 300, max_width: 1100
+                    endcapture
+                  -%}
+                  {%- comment -%} Same widths/sizes route as the product card: ~74vw per slide
+                      on phones, one card column (25vw) from md up. {%- endcomment -%}
+                  {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: story_widths, sizes: '(max-width: 47.98rem) 74vw, 25vw', alt: story_alt, class: 'w-full h-full object-cover' }}
                 {%- endif -%}
               </div>
               <div class="mt-2 md:mt-4">
