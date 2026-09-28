@@ -32,9 +32,11 @@ export default class CartFooter extends BaseComponent {
 
     if (cart.items.length === 0) {
       this.submit.setAttribute('disabled', 'true')
+      this.submit.setAttribute('aria-disabled', 'true')
     }
     else {
       this.submit.removeAttribute('disabled')
+      this.submit.removeAttribute('aria-disabled')
     }
   }
 }

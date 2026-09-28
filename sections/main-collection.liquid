@@ -198,8 +198,9 @@
 
                 {%- comment -%} Mobile drawer footer: stacked, full-width {%- endcomment -%}
                 <div class="collection-panel__foot">
-                  <a class="btn btn--secondary btn-block" href="{{ collection.url }}" data-taxi-ignore data-filter-clear>Clear</a>
-                  <button class="btn btn-block" type="submit"><span>Apply <span data-filter-count>{{ collection.products_count }}</span> items</span></button>
+                  {%- capture apply_label -%}Apply <span data-filter-count>{{ collection.products_count }}</span> items{%- endcapture -%}
+                  {%- render 'button', variant: 'secondary', label: 'Clear', href: collection.url, full: true, attrs: 'data-taxi-ignore data-filter-clear' -%}
+                  {%- render 'button', label_html: apply_label, type: 'submit', full: true -%}
                 </div>
               </form>
             </div>

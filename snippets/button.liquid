@@ -1,7 +1,9 @@
 {%- comment -%}
   Button atom — the P&F dark anchor.
   Params:
-    label          (string, required)
+    label          (string, required unless label_html)
+    label_html     (string) — raw markup used in place of the escaped label, for labels
+                   carrying live spans (checkout price, filter count). Trusted input only.
     variant        'primary' (dark anchor) | 'secondary' (hairline outline) |
                    'link' (hairline link — Figma 829:2510; always an <a>, never a <button>).
                    Default primary.
@@ -52,4 +54,4 @@
     {%- if disabled %} disabled aria-disabled="true"{% endif %}
   {%- endif -%}
   {%- if attrs != blank %} {{ attrs }}{% endif -%}
-><span data-label>{{ label | escape }}</span></{{ tag }}>
+><span data-label>{% if label_html != blank %}{{ label_html }}{% else %}{{ label | escape }}{% endif %}</span></{{ tag }}>

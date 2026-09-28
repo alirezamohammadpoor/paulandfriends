@@ -50,7 +50,6 @@
         "settings": {
           "checkout_button_text": "Continue to checkout",
           "checkout_message": "",
-          "free_shipping_threshold": 150000,
           "empty_text": "Your bag is empty.",
           "empty_cta_label": "Continue shopping"
         }

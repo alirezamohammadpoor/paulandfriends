@@ -17,7 +17,7 @@
         <button data-ajax-cart-close type="button" class="ajax-cart__close px-2.5 -mx-2.5 text-ink hover:text-muted transition-colors" aria-label="Close cart">{% render 'icon-close' %}</button>
       </div>
 
-      {% render 'cart-body', free_shipping_threshold: section.settings.free_shipping_threshold %}
+      {% render 'cart-body' %}
 
       {% render 'cart-footer',
                  checkout_button_text: section.settings.checkout_button_text,
@@ -49,7 +49,6 @@
   "settings": [
     { "id": "checkout_button_text", "type": "text", "label": "Checkout button text", "default": "Continue to checkout" },
     { "id": "checkout_message", "type": "text", "label": "Checkout message", "info": "Defaults to 'Taxes & shipping calculated at checkout'" },
-    { "id": "free_shipping_threshold", "type": "number", "label": "Free shipping threshold", "default": 150000, "info": "In cents, e.g. 150000 = 1 500 kr. Set 0 to hide the progress bar." },
     { "id": "empty_text", "type": "text", "label": "Empty bag text", "default": "Your bag is empty." },
     { "id": "empty_cta_label", "type": "text", "label": "Empty bag CTA label", "default": "Continue shopping" },
     { "id": "empty_cta_url", "type": "url", "label": "Empty bag CTA link", "info": "Defaults to the All products collection" }

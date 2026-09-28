@@ -21,18 +21,18 @@ button[disabled] {
   transform: scale(0.97);
 }
 
-/* The main PDP "Add to bag" submit is a bespoke anchor (not .btn) — match the press. */
-[data-component="atc-button"]:not(.btn) {
+/* The `button` snippet (.pf-btn — Add to bag, Checkout, Apply, Sign up, Notify me) — match the press. */
+.pf-btn:not(.pf-btn--link) {
   transition: background-color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out-power4);
 }
-[data-component="atc-button"]:not(.btn):not([disabled]):active {
+.pf-btn:not(.pf-btn--link):not([disabled]):active {
   transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
   /* Match the base selectors' specificity so these overrides actually win (equal specificity, later source). */
   .btn:not([disabled]):active,
-  [data-component="atc-button"]:not(.btn):not([disabled]):active {
+  .pf-btn:not(.pf-btn--link):not([disabled]):active {
     transform: none;
   }
 }

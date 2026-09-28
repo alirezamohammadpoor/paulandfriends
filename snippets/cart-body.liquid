@@ -3,8 +3,6 @@
   Cart Body
   ------------------------------------------------------------------------------
 
-  @param {number} [free_shipping_threshold] - Free-shipping threshold in cents (falls back to 150000)
-
   @example
     {% render 'cart-body' %}
 {% enddoc %}
@@ -20,6 +18,4 @@
       endfor
     -%}
   </div>
-
-  {%- if cart.item_count > 0 -%}{% render 'cart-extras', free_shipping_threshold: free_shipping_threshold %}{%- endif -%}
 </div>
