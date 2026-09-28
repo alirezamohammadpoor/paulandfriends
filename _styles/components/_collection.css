@@ -7,12 +7,13 @@
    dead space between rows on a phone. Now 24px (the 8px scale's nearest step to
    the 23px spec). Desktop is left at 90px pending the same check.
 
-   The column gutter had the same problem: gap-x-2 (8px) against the 4px that
-   app.css records as this grid's documented exception. Now gap-x-1, which gives
-   each card 2px more width. */
+   The column gutter is 8px by decision, not by drift. app.css used to record a
+   4px gutter as this grid's documented exception; it shipped at 8px, we tried 4px
+   against that note, and 8px was the one that read right on the 2:3 cards. The
+   note in app.css has been corrected to match, so don't "fix" this back to 4px. */
 .product-grid,
 .results-display ul {
-  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-1;
+  @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2;
 
   row-gap: 24px;
 

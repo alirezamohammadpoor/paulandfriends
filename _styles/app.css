@@ -74,7 +74,10 @@
      → 12 cols · 16px gutter · 16px margin (md+). Margins live in `container`;
      columns + gutters in `grid-page`. Columns are LAW — blocks start/end on a
      column line. Vertical rhythm is the 8/4px spacing scale, NOT baseline-snapping.
-     Documented exception: the product grid uses a 4px gutter (gap-x-1) by design. */
+     The product grid follows the 8px mobile gutter like everything else (gap-x-2).
+     This line used to claim a 4px exception that the grid never implemented; 4px
+     was trialled against it on 2026-09-23 and 8px was kept, so the exception is
+     gone rather than merely unobserved. See _styles/components/_collection.css. */
   --grid-gutter: 0.5rem;        /* 8px  — mobile column gutter */
   --grid-gutter-md: 1rem;       /* 16px — md+ column gutter */
 
