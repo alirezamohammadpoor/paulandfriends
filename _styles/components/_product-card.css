@@ -106,10 +106,11 @@
 
 /* Card badge (New / Sale chip) one step down on mobile: 9px label instead of the chip's
    10px text-eyebrow, so the 39×16 box becomes ~35×14 on a 175px card. The chip's padding
-   is em-based (0.7em / 0.3em), so it shrinks with the label. Desktop keeps 10px. Scoped
-   to the card so the PDP gallery chip and hero chips stay as they are. */
+   is em-based (0.7em / 0.3em), so it shrinks with the label. Desktop keeps 10px. The PDP
+   gallery badge follows the card so the two always match; hero chips stay as they are. */
 @media (max-width: 47.999rem) {
-  .product-card .pf-chip {
+  .product-card .pf-chip,
+  .product-detail-gallery__slideshow .pf-chip {
     font-size: 0.5625rem;
   }
 }
