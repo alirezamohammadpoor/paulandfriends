@@ -2,6 +2,7 @@
 // Used by the desktop header overlay (SearchOverlay) and the mobile search drawer (SearchDrawer).
 
 import { fetchDom } from '@/core/utils/dom'
+import { formatMoney } from '@/core/utils/currency'
 
 export const RECENT_KEY = 'pf:recent-searches'
 export const RV_KEY = 'pf:recently-viewed'
@@ -58,9 +59,7 @@ function esc(s: string) {
 }
 
 function money(price: string) {
-  const n = Number(price)
-  if (Number.isNaN(n)) return esc(price)
-  return `${n.toLocaleString('sv-SE', { maximumFractionDigits: 0 })}&nbsp;kr`
+  return esc(formatMoney(price))
 }
 
 export async function fetchPredictive(q: string, signal: AbortSignal): Promise<{ products: SuggestProduct[]; collections: SuggestCollection[]; queries: SuggestQuery[] }> {

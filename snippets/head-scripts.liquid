@@ -2,6 +2,8 @@
   document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
   
   window.app = {
+    {%- comment -%} Active-currency money format sample (12 345,00) — formatMoney() reads separators + symbol from it {%- endcomment -%}
+    moneySample: {{ 1234500 | money | strip_html | json }},
     strings: {
       addToCart: {{ 'app.add_to_cart' | t | json }},
       soldOut: {{ 'app.sold_out' | t | json }},
