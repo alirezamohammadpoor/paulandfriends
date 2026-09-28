@@ -30,7 +30,9 @@
         endcapture
         assign panel_object_position = panel_object_position | strip
       -%}
-      <a href="{{ block.settings.url | default: '#' }}" class="relative block h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
+      {%- comment -%} No URL → a plain panel, not a dead `#` link. {%- endcomment -%}
+      {%- if block.settings.url != blank -%}{%- assign panel_tag = 'a' -%}{%- else -%}{%- assign panel_tag = 'div' -%}{%- endif -%}
+      <{{ panel_tag }}{% if block.settings.url != blank %} href="{{ block.settings.url }}"{% endif %} class="relative block h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
         {%- if block.settings.image -%}
           {%- comment -%} Panels are object-cover in a viewport-tall box, so sizes takes the larger of the
               column width and height × aspect (a landscape image renders wider than its column). {%- endcomment -%}
@@ -69,7 +71,7 @@
             {%- endif -%}
           </div>
         {%- endif -%}
-      </a>
+      </{{ panel_tag }}>
     {%- endfor -%}
   </div>
 </div>

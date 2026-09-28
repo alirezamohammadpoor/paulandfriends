@@ -1,12 +1,16 @@
 {%- comment -%}
   Colour name → hex (Foundations product-swatch palette). Echoes a hex string for a colour
   label, or nothing if no match. Exact named colourways (chosen from the product images) take
-  precedence; everything else falls through to the substring rules. Used by the COLOURS filter,
-  product-card swatches, chip, and PDP colour-link row.
+  precedence; everything else falls through to the whole-word rules, and a label no rule
+  matches gets no swatch rather than a guess. Used by the COLOURS filter, product-card swatches, chip, and PDP colour-link row.
   @param {string} label - the colour value label, e.g. "Stone" / "Royal Stewart"
 {%- endcomment -%}
 {%- liquid
   assign n = label | downcase | strip
+  # Whole-word view of the label for the fallback rules: separators become spaces and the
+  # string is padded, so ' ash ' matches "Ash" but not "Washed", ' oat ' not "Coated".
+  assign w = n | replace: '-', ' ' | replace: '/', ' ' | replace: ',', ' ' | replace: '&', ' ' | replace: '(', ' ' | replace: ')', ' '
+  assign w = ' ' | append: w | append: ' '
   assign hex = ''
   case n
     when 'bark'
@@ -81,41 +85,41 @@
       assign hex = '#ADB6CE'
   endcase
   if hex == blank
-    if n contains 'black' or n contains 'svart' or n contains 'jet' or n contains 'onyx'
+    if w contains ' black ' or w contains ' svart ' or w contains ' jet ' or w contains ' onyx '
       assign hex = '#1A1A1A'
-    elsif n contains 'charcoal' or n contains 'anthracite' or n contains 'graphite' or n contains 'slate'
+    elsif w contains ' charcoal ' or w contains ' anthracite ' or w contains ' graphite ' or w contains ' slate '
       assign hex = '#525252'
-    elsif n contains 'grey' or n contains 'gray' or n contains 'silver' or n contains 'ash'
+    elsif w contains ' grey ' or w contains ' gray ' or w contains ' silver ' or w contains ' ash '
       assign hex = '#A8A69E'
-    elsif n contains 'cream' or n contains 'ecru' or n contains 'ivory' or n contains 'off white' or n contains 'off-white' or n contains 'natural' or n contains 'oat'
+    elsif w contains ' cream ' or w contains ' ecru ' or w contains ' ivory ' or w contains ' off white ' or w contains ' natural ' or w contains ' oat ' or w contains ' oatmeal '
       assign hex = '#DBD4C7'
-    elsif n contains 'stone' or n contains 'sand' or n contains 'taupe' or n contains 'beige' or n contains 'greige'
+    elsif w contains ' stone ' or w contains ' sand ' or w contains ' taupe ' or w contains ' beige ' or w contains ' greige '
       assign hex = '#C2B8A8'
-    elsif n contains 'tan' or n contains 'camel' or n contains 'biscuit'
+    elsif w contains ' tan ' or w contains ' camel ' or w contains ' biscuit '
       assign hex = '#B08D5B'
-    elsif n contains 'navy' or n contains 'indigo' or n contains 'midnight'
+    elsif w contains ' navy ' or w contains ' indigo ' or w contains ' midnight '
       assign hex = '#2E364D'
-    elsif n contains 'denim' or n contains 'blue'
+    elsif w contains ' denim ' or w contains ' blue '
       assign hex = '#3A4A6B'
-    elsif n contains 'brown' or n contains 'chocolate' or n contains 'tobacco' or n contains 'walnut' or n contains 'coffee' or n contains 'espresso'
+    elsif w contains ' brown ' or w contains ' chocolate ' or w contains ' tobacco ' or w contains ' walnut ' or w contains ' coffee ' or w contains ' espresso '
       assign hex = '#664D38'
-    elsif n contains 'khaki' or n contains 'olive' or n contains 'army' or n contains 'military' or n contains 'sage'
+    elsif w contains ' khaki ' or w contains ' olive ' or w contains ' army ' or w contains ' military ' or w contains ' sage '
       assign hex = '#9E9975'
-    elsif n contains 'green' or n contains 'forest' or n contains 'pine' or n contains 'bottle'
+    elsif w contains ' green ' or w contains ' forest ' or w contains ' pine ' or w contains ' bottle '
       assign hex = '#3E5641'
-    elsif n contains 'oxblood' or n contains 'burgundy' or n contains 'wine' or n contains 'maroon' or n contains 'bordeaux'
+    elsif w contains ' oxblood ' or w contains ' burgundy ' or w contains ' wine ' or w contains ' maroon ' or w contains ' bordeaux '
       assign hex = '#6E2E2B'
-    elsif n contains 'red' or n contains 'scarlet' or n contains 'crimson'
+    elsif w contains ' red ' or w contains ' scarlet ' or w contains ' crimson '
       assign hex = '#9B3A33'
-    elsif n contains 'rust' or n contains 'terracotta' or n contains 'brick' or n contains 'orange'
+    elsif w contains ' rust ' or w contains ' terracotta ' or w contains ' brick ' or w contains ' orange '
       assign hex = '#B5683C'
-    elsif n contains 'mustard' or n contains 'ochre' or n contains 'gold' or n contains 'yellow'
+    elsif w contains ' mustard ' or w contains ' ochre ' or w contains ' gold ' or w contains ' yellow '
       assign hex = '#C9A24B'
-    elsif n contains 'pink' or n contains 'rose' or n contains 'blush'
+    elsif w contains ' pink ' or w contains ' rose ' or w contains ' blush '
       assign hex = '#D9B8B2'
-    elsif n contains 'purple' or n contains 'violet' or n contains 'lilac' or n contains 'plum'
+    elsif w contains ' purple ' or w contains ' violet ' or w contains ' lilac ' or w contains ' plum '
       assign hex = '#5B4B6B'
-    elsif n contains 'white' or n contains 'vit' or n contains 'chalk'
+    elsif w contains ' white ' or w contains ' vit ' or w contains ' chalk '
       assign hex = '#F4F4F4'
     endif
   endif

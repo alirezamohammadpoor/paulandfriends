@@ -106,8 +106,13 @@
                           endif
                         endif
                       -%}
+                      {%- comment -%} No image → no image column on Mens, and on Brands an empty frame (hover
+                          still fills it) with no caption or CTA — never a grey box under a stale caption. {%- endcomment -%}
+                      {%- assign has_dd_image = false -%}
+                      {%- if dd_brand_image or dd_image_url != blank or dd_image -%}{%- assign has_dd_image = true -%}{%- endif -%}
+                      {%- if has_dd_image or lh == 'brands' -%}
                       <div class="col-start-4">
-                        <div class="aspect-[340/390] bg-placeholder overflow-hidden relative" data-brand-image-frame>
+                        <div class="aspect-[340/390] {% if has_dd_image %}bg-placeholder {% endif %}overflow-hidden relative" data-brand-image-frame>
                           {%- comment -%} Shopify-hosted images get widths for the one-column (~25vw) frame;
                               brand-image-map URLs are external, so they stay a single src. {%- endcomment -%}
                           {%- if dd_brand_image -%}
@@ -120,11 +125,12 @@
                           {%- comment -%} Hover layer — JS sets src + fades in over the base (brand hover swap) {%- endcomment -%}
                           <img alt="" width="800" height="918" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" loading="lazy" data-brand-image-swap>
                         </div>
-                        {%- if dd_eyebrow != blank -%}<p class="text-meta text-ink mt-3" data-brand-caption>{{ dd_eyebrow }}</p>{%- endif -%}
-                        {%- if dd_cta_label != blank and dd_cta_url != blank -%}
+                        {%- if dd_eyebrow != blank and has_dd_image -%}<p class="text-meta text-ink mt-3" data-brand-caption>{{ dd_eyebrow }}</p>{%- endif -%}
+                        {%- if dd_cta_label != blank and dd_cta_url != blank and has_dd_image -%}
                           <a href="{{ dd_cta_url }}" class="inline-flex items-center gap-1.5 text-ui text-ink underline underline-offset-4 decoration-1 hover:underline mt-1" data-brand-cta>{{ dd_cta_label }} <span aria-hidden="true">&rarr;</span></a>
                         {%- endif -%}
                       </div>
+                      {%- endif -%}
                     </div>
 
                   </div>
@@ -224,13 +230,13 @@
     { "type": "link_list", "id": "featured_menu", "label": "Featured links" },
     { "type": "link_list", "id": "editorials_menu", "label": "Editorials links" },
     { "type": "image_picker", "id": "mens_image", "label": "Image" },
-    { "type": "text", "id": "mens_image_eyebrow", "label": "Image eyebrow", "default": "F/W 2025" },
+    { "type": "text", "id": "mens_image_eyebrow", "label": "Image eyebrow" },
     { "type": "text", "id": "mens_image_cta_label", "label": "Image CTA label", "default": "View the lookbook" },
     { "type": "url", "id": "mens_image_cta_url", "label": "Image CTA link" },
     { "type": "header", "content": "Brands dropdown" },
     { "type": "collection", "id": "brands_featured", "label": "Featured brand (default image before hover)", "info": "Falls back to the manual image below, then the first brand in the menu." },
     { "type": "image_picker", "id": "brands_image", "label": "Image" },
-    { "type": "text", "id": "brands_image_eyebrow", "label": "Image eyebrow", "default": "Acne Studios" },
+    { "type": "text", "id": "brands_image_eyebrow", "label": "Image eyebrow" },
     { "type": "text", "id": "brands_image_cta_label", "label": "Image CTA label", "default": "Shop the brand" },
     { "type": "url", "id": "brands_image_cta_url", "label": "Image CTA link" },
     { "type": "header", "content": "Search overlay" },
