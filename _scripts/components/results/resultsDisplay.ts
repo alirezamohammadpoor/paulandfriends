@@ -1,5 +1,6 @@
 import { BREAKPOINTS } from '@/core/breakpointsController'
 import gsap from '@/core/gsap'
+import { prefersReducedMotion } from '@/core/utils/a11y'
 
 import BaseComponent from '@/components/base'
 import ProductCard from '@/components/product/productCard'
@@ -9,6 +10,16 @@ const selectors = {
   list: 'ul',
   more: 'a[data-more]'
 }
+
+const classes = {
+  entering: 'is-entering',
+  in: 'is-in'
+}
+
+// Load-more entrance stagger (see _collection.css). Rows past the cap arrive together —
+// beyond ~8 the delay costs more than the stagger reads.
+const ENTER_STAGGER_MS = 40
+const ENTER_STAGGER_CAP = 8
 
 interface ResultsDisplaySettings {
   onMoreIntersection?: (entries: IntersectionObserverEntry[]) => void
@@ -168,8 +179,19 @@ export default class ResultsDisplay extends BaseComponent {
         }
       })
 
+      const animate = !prefersReducedMotion()
+
+      if (animate) {
+        newItems.forEach((el: HTMLElement, i) => {
+          el.classList.add(classes.entering)
+          el.style.transitionDelay = `${Math.min(i, ENTER_STAGGER_CAP) * ENTER_STAGGER_MS}ms`
+        })
+      }
+
       this.list.append(fragment)
       this.a11yStatus.text = `${newItems.length} items loaded`
+
+      if (animate) this.playEntrance(newItems as HTMLElement[])
 
       // Replace the "more" link if it exists
       const newMore = dom.querySelector(selectors.more) as HTMLAnchorElement | undefined
@@ -181,6 +203,23 @@ export default class ResultsDisplay extends BaseComponent {
         this.onNoMoreResults()
       }
     }    
+  }
+
+  // Two frames so the appended rows paint in their start state before .is-in transitions
+  // them; each row sheds the classes + inline delay once it lands, so nothing lingers
+  // (a leftover delay would lag any later transition on the row).
+  playEntrance(items: HTMLElement[]) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      items.forEach(el => {
+        el.addEventListener('transitionend', (e: TransitionEvent) => {
+          if (e.target !== el) return
+          el.classList.remove(classes.entering, classes.in)
+          el.style.transitionDelay = ''
+        }, { once: true })
+
+        el.classList.add(classes.in)
+      })
+    }))
   }
 
   onNoMoreResults() {
