@@ -1,0 +1,43 @@
+{% doc %}
+  Cookie drawer — Figma Explorations 916:3688 (desktop) · 916:3893 (mobile), variation C.
+  Right drawer in the filter drawer's register: centred caps title + ×, square checkbox rows,
+  stacked Save choices / Accept all. Opens on its own on the first visit (CookieDrawer, until a
+  choice is saved) and from the footer's "Cookie settings". Consent goes through
+  _scripts/components/cookieConsent/consent.ts (Shopify Customer Privacy API).
+
+  @example
+    {% render 'cookie-drawer' %}
+{% enddoc %}
+
+{%- capture content -%}
+  <div class="flex flex-col min-h-[calc(100dvh-3.5rem)]">
+    <p class="pt-4 text-label text-muted">Choose what we can use. Necessary cookies keep the bag and checkout working.</p>
+    <ul class="mt-4">
+      <li class="border-b border-line">
+        <label class="flex h-10 items-center gap-2 text-ui text-ink">
+          <input type="checkbox" class="collection-check" checked disabled>
+          <span class="flex-1">Necessary</span>
+          <span class="text-label text-muted">Always on</span>
+        </label>
+      </li>
+      <li class="border-b border-line">
+        <label class="flex h-10 items-center gap-2 text-ui text-ink cursor-pointer">
+          <input type="checkbox" class="collection-check" data-cookie-category="analytics">
+          <span class="flex-1">Analytics</span>
+        </label>
+      </li>
+      <li class="border-b border-line">
+        <label class="flex h-10 items-center gap-2 text-ui text-ink cursor-pointer">
+          <input type="checkbox" class="collection-check" data-cookie-category="marketing">
+          <span class="flex-1">Marketing</span>
+        </label>
+      </li>
+    </ul>
+    <div class="sticky bottom-0 mt-auto grid gap-2 bg-ground py-2">
+      {%- render 'button', variant: 'secondary', label: 'Save choices', full: true, attrs: 'data-cookie-action="save-preferences"' -%}
+      {%- render 'button', label: 'Accept all', full: true, attrs: 'data-cookie-action="accept-all"' -%}
+    </div>
+  </div>
+{%- endcapture -%}
+
+{% render 'drawer', id: 'cookie-drawer', title: 'Cookie Settings', content: content, component: 'cookie-drawer', origin: 'right' %}

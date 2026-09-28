@@ -24,9 +24,9 @@
         render 'brand-image-map', handle: collection.handle
       endcapture
       assign brand_image_url = brand_image_url | strip
-      unless brand_image or brand_image_url != blank
-        assign brand_image = collection.products.first.featured_image
-      endunless
+      # No packshot fallback: a brand without a collection image or campaign image
+      # (e.g. brands added in the 2026-09-28 catalogue sync) gets a text-only band.
+      # The first product's packshot there just repeated the first card below it.
     -%}
     <div class="container pt-6 md:pt-14 pb-3 md:pb-8">
       <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 lg:items-start">

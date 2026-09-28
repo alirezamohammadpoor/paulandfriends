@@ -238,6 +238,11 @@ body:has(.collection-filter[open]) {
   &:checked {
     @apply bg-ink border-ink;
   }
+
+  /* Locked-on (cookie drawer's Necessary row) */
+  &:disabled:checked {
+    @apply bg-disabled border-disabled;
+  }
 }
 
 /* Load-more entrance — rows appended by resultsDisplay.add() fade up instead of

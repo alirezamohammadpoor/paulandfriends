@@ -8,6 +8,7 @@ declare global {
       CountryProvinceSelector: any
     }
     app: {
+      moneySample?: string;
       strings?: {
         addToCart: string
         soldOut: string

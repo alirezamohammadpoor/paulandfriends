@@ -150,7 +150,13 @@
       <div class="header-utility flex items-center gap-5">
         {% render 'search-overlay', popular_menu: popular_menu %}
         <button type="button" class="lg:hidden text-ink p-3 -m-3" aria-label="Search" aria-controls="search-drawer" aria-expanded="false">{% render 'icon-search' %}</button>
-        <span class="hidden xl:inline text-label text-ink">(SE) SEK</span>
+        {%- comment -%} Market label — opens the country drawer when there's more than one market {%- endcomment -%}
+        {%- assign market_label = '(' | append: localization.country.iso_code | append: ') ' | append: localization.country.currency.iso_code -%}
+        {%- if localization.available_countries.size > 1 -%}
+          <button type="button" class="hidden xl:inline text-label text-ink hover:underline" aria-controls="country-drawer" aria-expanded="false" aria-label="Country/region: {{ localization.country.name }}, {{ localization.country.currency.iso_code }}">{{ market_label }}</button>
+        {%- else -%}
+          <span class="hidden xl:inline text-label text-ink">{{ market_label }}</span>
+        {%- endif -%}
         <a href="{{ routes.account_login_url }}" class="hidden lg:inline text-label text-ink hover:underline">Account</a>
         {%- comment -%} Icon + bare count on mobile, "Bag (N)" from lg. A single [data-count] serves
             both — headerCartControl queries one node and animates it on cart update. {%- endcomment -%}
