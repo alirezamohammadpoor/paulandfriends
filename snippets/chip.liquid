@@ -38,4 +38,6 @@
     assign tone = 'bg-ground text-ink-soft'
   endif
 -%}
-<span class="pf-chip inline-flex items-center {{ tone }} {{ geometry }} uppercase leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label | default: 'New' }}</span>
+{%- if label != blank -%}
+<span class="pf-chip inline-flex items-center {{ tone }} {{ geometry }} uppercase leading-none tracking-label [-webkit-font-smoothing:antialiased]">{{ label }}</span>
+{%- endif -%}
