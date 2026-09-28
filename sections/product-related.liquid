@@ -43,9 +43,7 @@
           assign rel_collection = c
         endif
       endfor
-      if rel_collection == nil
-        assign rel_collection = product.collections.first
-      endif
+      # No fallback to all/frontpage: those hold every product, so "Related" would be arbitrary.
     -%}
     <section data-section-id="{{ section.id }}" data-section-type="product-related" data-mode="standard" data-current-handle="{{ product.handle }}" data-card-url-base="{{ routes.root_url }}">
       <div class="container pt-8 lg:pt-12 pb-16">
@@ -57,8 +55,8 @@
             </div>
           </div>
           <div data-cross-grid class="cross-sell__grid">
+            {%- assign shown = 0 -%}
             {%- if rel_collection -%}
-              {%- assign shown = 0 -%}
               {%- for p in rel_collection.products limit: 50 -%}
                 {%- if p.id != product.id and shown < limit -%}
                   {% render 'product-card', product: p %}
@@ -66,6 +64,9 @@
                   {%- if shown >= limit -%}{%- break -%}{%- endif -%}
                 {%- endif -%}
               {%- endfor -%}
+            {%- endif -%}
+            {%- if shown == 0 -%}
+              <p class="col-span-full text-ui text-muted py-6">Nothing related to show yet.</p>
             {%- endif -%}
           </div>
         </div>
