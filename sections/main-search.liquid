@@ -52,9 +52,9 @@
 
           {%- comment -%} Footer count + load-more — same pattern as the PLP grid {%- endcomment -%}
           <div class="flex flex-col items-center gap-3 mt-14">
-            <p class="text-meta text-ink">Showing {{ search.results.size }} of {{ search.results_count }}</p>
+            <p class="text-meta text-ink">Showing <span data-results-shown>{{ search.results.size }}</span> of {{ search.results_count }}</p>
             {%- if paginate.next -%}
-              <a href="{{ paginate.next.url }}" class="text-label" data-more>Load more&nbsp;+</a>
+              <a href="{{ paginate.next.url }}" class="text-label" data-more data-taxi-ignore>Load more&nbsp;+</a>
             {%- endif -%}
           </div>
         {%- endif -%}
