@@ -1,5 +1,5 @@
 {% doc %}
-  Product card — P&F. Image-dominant 2:3, compact left info: brand caps · name · price, swatches right.
+  Product card — P&F. Image-dominant 2:3, compact left info: brand caps · name · price, swatch row under the price.
   The image is CONTAINED in the 2:3 frame, never cropped: a wide flat-lay keeps its sleeves and
   takes a band above and below instead. The frame ground is white so that band disappears on a
   white-background packshot — see _styles/components/_product-card.css.
@@ -101,25 +101,24 @@
       {%- else -%}
         <p class="text-meta md:text-ui text-ink leading-snug mt-px md:mt-[5px] truncate">{{ product.title }}</p>
       {%- endif -%}
-      <div class="flex items-center justify-between gap-2 mt-[9px] md:mt-2">
-        <p class="text-eyebrow md:text-label text-ink leading-none">
-          {%- if is_on_sale -%}<s class="text-muted mr-1">{% render 'price-formatted', price: compare_at %}</s>{%- endif -%}
-          {% render 'price-formatted', price: product.price %}
-        </p>
-        {%- assign sib_colors = product.metafields.custom.related_colors.value -%}
-        {%- if sib_colors != blank and sib_colors.size > 0 -%}
-          {%- comment -%} Colour group: this product + related_colors siblings — 3 hex squares + "+N" (Figma 19:51 / 63:11) {%- endcomment -%}
-          <div class="flex items-center gap-1 md:gap-1.5 shrink-0">
-            {%- if sib_colors.size > 2 -%}<span class="text-micro text-muted leading-none mr-0.5">+{{ sib_colors.size | minus: 2 }}</span>{%- endif -%}
-            {%- capture here_hex -%}{% render 'color-swatch-hex', label: product.metafields.custom.color %}{%- endcapture -%}
-            {%- if here_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ here_hex }}" title="{{ product.metafields.custom.color | escape }}"></span>{%- endif -%}
-            {%- for sib in sib_colors limit: 2 -%}
-              {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}
-              {%- if sib_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ sib_hex }}" title="{{ sib.metafields.custom.color | escape }}"></span>{%- endif -%}
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-      </div>
+      <p class="text-eyebrow md:text-label text-ink leading-none mt-4 md:mt-5">
+        {%- if is_on_sale -%}<s class="text-muted mr-1">{% render 'price-formatted', price: compare_at %}</s>{%- endif -%}
+        {% render 'price-formatted', price: product.price %}
+      </p>
+      {%- assign sib_colors = product.metafields.custom.related_colors.value -%}
+      {%- if sib_colors != blank and sib_colors.size > 0 -%}
+        {%- comment -%} Colour group: this product + related_colors siblings — 3 hex squares + "+N".
+            Own row under the price, left-aligned with the caption (Figma 900:3192 / 900:3263). {%- endcomment -%}
+        <div class="flex items-center gap-1 md:gap-1.5 mt-1.5 md:mt-2">
+          {%- capture here_hex -%}{% render 'color-swatch-hex', label: product.metafields.custom.color %}{%- endcapture -%}
+          {%- if here_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ here_hex }}" title="{{ product.metafields.custom.color | escape }}"></span>{%- endif -%}
+          {%- for sib in sib_colors limit: 2 -%}
+            {%- capture sib_hex -%}{% render 'color-swatch-hex', label: sib.metafields.custom.color %}{%- endcapture -%}
+            {%- if sib_hex != blank -%}<span class="block w-[7px] h-[7px] md:w-3 md:h-3" style="background:{{ sib_hex }}" title="{{ sib.metafields.custom.color | escape }}"></span>{%- endif -%}
+          {%- endfor -%}
+          {%- if sib_colors.size > 2 -%}<span class="text-micro text-muted leading-none ml-0.5">+{{ sib_colors.size | minus: 2 }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
     </a>
 
   </div>
