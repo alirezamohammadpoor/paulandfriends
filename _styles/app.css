@@ -11,7 +11,8 @@
   --color-muted: #6E6E6E;       /* secondary text, counts */
   --color-line: #E2E2E2;        /* hairline rules + component outlines */
   --color-disabled: #B5B5B5;    /* sold-out / inactive */
-  --color-placeholder: #EAEAEA; /* product/image ground — darkened from #F7F7F7 so white/pale cutouts read */
+  --color-placeholder: #FFFFFF; /* image ground while loading — white, same as the page (no grey placeholders) */
+  --color-hover: #EAEAEA;       /* row hover tint (header dropdown links) */
   --color-signal: #6E2E2B;      /* oxblood — errors / signals ONLY */
 
   /* Type scale — Inter; px from Figma Foundations + production audit */

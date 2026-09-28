@@ -42,7 +42,7 @@
                               {%- else -%}
                                 {%- capture brand_img -%}{% render 'brand-image-map', handle: brand_handle %}{%- endcapture -%}
                               {%- endif -%}
-                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors"{% if brand_img != blank %} data-brand-image="{{ brand_img | strip }}"{% endif %}>{{ child.title }}</a>
+                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors"{% if brand_img != blank %} data-brand-image="{{ brand_img | strip }}"{% endif %}>{{ child.title }}</a>
                             {%- endfor -%}
                           </div>
                         {%- endfor -%}
@@ -53,19 +53,19 @@
                         <div>
                           <p class="text-eyebrow text-ink mb-4">Featured</p>
                           {%- for child in featured_menu.links -%}
-                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors">{{ child.title }}</a>
                           {%- endfor -%}
                         </div>
                         <div>
                           <p class="text-eyebrow text-ink mb-4">Categories</p>
                           {%- for child in link.links -%}
-                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors">{{ child.title }}</a>
                           {%- endfor -%}
                         </div>
                         <div>
                           <p class="text-eyebrow text-ink mb-4">Editorials</p>
                           {%- for child in editorials_menu.links -%}
-                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-placeholder transition-colors">{{ child.title }}</a>
+                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors">{{ child.title }}</a>
                           {%- endfor -%}
                         </div>
                       {%- endif -%}
