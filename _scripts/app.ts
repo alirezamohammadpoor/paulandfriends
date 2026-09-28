@@ -29,9 +29,9 @@ import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
 import SearchDrawerSection from '@/sections/searchDrawer'
 import NewsletterPopupSection from '@/sections/newsletterPopup'
+import CountryDrawerSection from '@/sections/countryDrawer'
 
 // Standalone components (not tied to sections)
-import CurrencySelector from '@/components/currencySelector'
 import ScrollSection from '@/components/scrollSection'
 import CookieBanner from '@/components/cookieConsent/banner'
 import CookieDrawer from '@/components/cookieConsent/drawer'
@@ -55,11 +55,9 @@ function init() {
   sectionManager.register(AJAXCartSection)
   sectionManager.register(SearchDrawerSection)
   sectionManager.register(NewsletterPopupSection)
+  sectionManager.register(CountryDrawerSection)
 
   // Init standalone components (global, not tied to a section)
-  for (const el of document.querySelectorAll<HTMLElement>(CurrencySelector.SELECTOR)) {
-    new CurrencySelector(el)
-  }
   for (const el of document.querySelectorAll<HTMLElement>(ScrollSection.SELECTOR)) {
     new ScrollSection(el)
   }

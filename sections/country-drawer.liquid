@@ -1,0 +1,44 @@
+{%- comment -%}
+  Country / region drawer — Figma Explorations 913:3552 (desktop) · 913:3752 (mobile).
+  Right drawer in the filter drawer's register: centred caps title + ×, checkbox rows
+  (country left, currency right, both ink), sticky dark Update button.
+  Submits Shopify's localization form, so the market switch moves prices, bag and
+  checkout to the new currency. Opened by any [aria-controls="country-drawer"]:
+  the header's "(SE) SEK" label and the mobile menu's Country / Region row.
+  Renders nothing while the store has a single market.
+{%- endcomment -%}
+{%- if localization.available_countries.size > 1 -%}
+  {% capture content %}
+    {%- form 'localization', id: 'country-drawer-form', class: 'flex flex-col min-h-[calc(100dvh-3.5rem)]' -%}
+      <fieldset class="pt-4">
+        <legend class="sr-only">Country/region</legend>
+        <ul>
+          {%- for country in localization.available_countries -%}
+            <li>
+              <label class="flex h-10 items-center gap-2 text-ui text-ink cursor-pointer">
+                <input type="radio" class="collection-check" name="country_code" value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} checked{% endif %}>
+                <span class="flex-1 min-w-0 truncate">{{ country.name }}</span>
+                <span class="shrink-0">{{ country.currency.iso_code }} {{ country.currency.symbol }}</span>
+              </label>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </fieldset>
+      <p class="mt-6 text-label text-muted">Prices, bag and checkout switch to the selected currency.</p>
+      <div class="sticky bottom-0 mt-auto bg-ground py-2">
+        <button type="submit" class="btn w-full">Update</button>
+      </div>
+    {%- endform -%}
+  {% endcapture %}
+
+  <div data-section-id="{{ section.id }}" data-section-type="country-drawer">
+    {% render 'drawer', id: 'country-drawer', title: 'Country / Region', content: content, component: 'country-drawer', origin: 'right' %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Country Drawer",
+  "settings": []
+}
+{% endschema %}

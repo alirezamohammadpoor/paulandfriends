@@ -35,6 +35,14 @@
     </nav>
   {%- endif -%}
 
+  {%- comment -%} COUNTRY / REGION — closes the menu (data-close) and opens the country drawer (aria-controls) {%- endcomment -%}
+  {%- if localization.available_countries.size > 1 -%}
+    <div class="mt-8">
+      <p class="text-eyebrow text-ink mb-3">Country / Region</p>
+      <button type="button" class="block py-1.5 text-body text-ink hover:underline" data-close aria-controls="country-drawer" aria-expanded="false">{{ localization.country.name }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})</button>
+    </div>
+  {%- endif -%}
+
   {%- comment -%} CONNECT — caps header + outlined social squares. Theme settings → Social Accounts; only filled-in networks render {%- endcomment -%}
   {%- assign socials = 'Instagram|' | append: settings.social_link_instagram | append: ',Facebook|' | append: settings.social_link_facebook | append: ',TikTok|' | append: settings.social_link_tiktok | append: ',YouTube|' | append: settings.social_link_youtube | append: ',X|' | append: settings.social_link_twitter | split: ',' -%}
   {%- assign has_social = false -%}
