@@ -44,8 +44,33 @@ declare global {
   interface Window {
     Shopify?: {
       customerPrivacy?: ShopifyCustomerPrivacy
+      loadFeatures?: (
+        features: { name: string, version: string }[],
+        callback: (err?: unknown) => void
+      ) => void
     }
   }
+}
+
+/**
+ * Load Shopify's Customer Privacy API. It isn't on the page by default: without it
+ * `setTrackingConsent` never runs and Shopify's analytics/pixels ignore the choice.
+ * Resolves either way; setConsent/getConsent fall back to localStorage when absent.
+ */
+export function loadPrivacyApi(): Promise<void> {
+  return new Promise((resolve) => {
+    const shopify = window.Shopify
+    if (shopify?.customerPrivacy || !shopify?.loadFeatures) return resolve()
+    try {
+      shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], (err) => {
+        if (err) console.warn('[cookie-consent] consent-tracking-api failed to load', err)
+        resolve()
+      })
+    }
+    catch {
+      resolve()
+    }
+  })
 }
 
 /**
