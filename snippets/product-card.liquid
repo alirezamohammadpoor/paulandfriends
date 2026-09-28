@@ -27,10 +27,6 @@
     if compare_at > product.price
       assign is_on_sale = true
     endif
-    assign is_new = false
-    if product.tags contains 'New'
-      assign is_new = true
-    endif
     assign size_option = nil
     assign color_option = nil
     for opt in product.options_with_values
@@ -61,10 +57,10 @@
 
   <div class="product-card group relative flex flex-col" data-component="product-card">
     <a href="{{ product_url }}" class="product-card__media relative block w-full aspect-product bg-ground overflow-hidden" title="{{ product.title }}" tabindex="-1">
-      {%- if is_on_sale or is_new -%}
-        <div class="absolute left-2 top-2 md:left-2.5 md:top-2.5 z-1">
-          {%- if is_on_sale -%}{% render 'chip', label: 'Sale', variant: 'black' %}{%- else -%}{% render 'chip', label: 'New', variant: 'black' %}{%- endif -%}
-        </div>
+      {%- capture badge -%}{% render 'product-badge-label', product: product %}{%- endcapture -%}
+      {%- assign badge = badge | strip -%}
+      {%- if badge != blank -%}
+        <div class="absolute left-2 top-2 md:left-2.5 md:top-2.5 z-1">{% render 'chip', label: badge, variant: 'black' %}</div>
       {%- endif -%}
 
       {%- if primary_image -%}

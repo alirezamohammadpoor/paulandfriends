@@ -2,7 +2,7 @@
   Product Detail Gallery
   ====================================
   Single-frame slideshow on all breakpoints with a "1 / N" counter bottom-left
-  and an optional NEW flag top-left (Figma 36:173–176 desktop / 40:211–214 mobile).
+  and an optional badge chip top-left (product-badge-label) (Figma 36:173–176 desktop / 40:211–214 mobile).
 
   @param {object} product - The product to display - required
   @param {object} [current_variant] - The current variant to display - optional
@@ -14,10 +14,10 @@
 {%- liquid
   assign current_variant = current_variant | default: product.selected_or_first_available_variant
 
-  assign is_new = false
-  if product.tags contains 'New'
-    assign is_new = true
-  endif
+  capture badge
+    render 'product-badge-label', product: product
+  endcapture
+  assign badge = badge | strip
 
   comment
     This block of logic loops through all product images and checks if we have at least 1 with valid alt text for *each* color option.
@@ -105,7 +105,7 @@
           data-color="{{ color | escape }}"
         >
           {%- if slides_count > 1 -%}<div class="pdg-thumbs">{{ thumbs }}</div>{%- endif -%}
-          {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count, show_flag: is_new %}
+          {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count, flag_label: badge %}
         </div>
       {% endfor %}
     {% endif %}
@@ -150,6 +150,6 @@
     data-product-title="{{ product.title | escape }}"
   >
     {%- if slides_count > 1 -%}<div class="pdg-thumbs">{{ thumbs }}</div>{%- endif -%}
-    {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count, show_flag: is_new %}
+    {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count, flag_label: badge %}
   </div>
 {% endif %}
