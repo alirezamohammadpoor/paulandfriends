@@ -51,12 +51,15 @@
       {%- comment -%} Media — eager, non-lazy (hero = LCP). Plain <img>/<video>, NOT graphic-cover: its lazy-image path needs a section-level LazyImageController this static (no-JS) section doesn't have, so it rendered invisible (opacity 0). {%- endcomment -%}
       {%- if section.settings.image != blank -%}
         <picture>
-          {%- if section.settings.image_mobile != blank -%}
-            <source
-              media="(max-width: 63.99rem)"
-              sizes="100vw"
-              srcset="{{ section.settings.image_mobile | image_url: width: 600 }} 600w, {{ section.settings.image_mobile | image_url: width: 900 }} 900w, {{ section.settings.image_mobile | image_url: width: 1200 }} 1200w">
-          {%- endif -%}
+          {%- comment -%} Phones/tablets always get their own small widths — with no mobile image set,
+              the desktop image is resized for them instead of falling through to the 1600px src. {%- endcomment -%}
+          {%- comment -%} The hero is object-cover in a viewport-tall box, so a landscape image renders
+              wider than the screen on a phone: sizes takes the larger of 100vw and the height × aspect. {%- endcomment -%}
+          {%- assign hero_mobile = section.settings.image_mobile | default: section.settings.image -%}
+          <source
+            media="(max-width: 63.99rem)"
+            sizes="max(100vw, calc(100vh * {{ hero_mobile.aspect_ratio | default: 1 }}))"
+            srcset="{{ hero_mobile | image_url: width: 600 }} 600w, {{ hero_mobile | image_url: width: 900 }} 900w, {{ hero_mobile | image_url: width: 1200 }} 1200w, {{ hero_mobile | image_url: width: 1600 }} 1600w">
           <source
             media="(min-width: 64rem)"
             sizes="100vw"

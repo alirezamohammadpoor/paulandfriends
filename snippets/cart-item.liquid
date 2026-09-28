@@ -28,7 +28,7 @@
     <div class="ajax-cart__item-inner">
       {%- if item.image -%}
         <a href="{{ item.url }}" class="ajax-cart__item-media shrink-0">
-          <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.image.alt | escape }}" loading="lazy" width="72" height="96" class="lazy-image">
+          <img src="{{ item.image | image_url: width: 144 }}" srcset="{{ item.image | image_url: width: 72 }} 72w, {{ item.image | image_url: width: 144 }} 144w, {{ item.image | image_url: width: 216 }} 216w" sizes="(min-width: 48rem) 72px, 64px" alt="{{ item.image.alt | escape }}" loading="lazy" width="72" height="96" class="lazy-image">
         </a>
       {%- endif -%}
 
