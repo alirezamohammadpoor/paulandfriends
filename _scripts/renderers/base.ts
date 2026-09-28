@@ -8,6 +8,7 @@ import FeaturedProducts from '@/sections/featuredProducts'
 import Article from '@/sections/article'
 import Blog from '@/sections/blog'
 import Collection from '@/sections/collection'
+import JournalRow from '@/sections/journalRow'
 import Product from '@/sections/product'
 import ProductRelated from '@/sections/productRelated'
 import Search from '@/sections/search'
@@ -63,6 +64,7 @@ export default class BaseRenderer extends Renderer {
       Article,
       Blog,
       Collection,
+      JournalRow,
       Product,
       ProductRelated,
       Search,
