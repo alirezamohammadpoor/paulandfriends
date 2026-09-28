@@ -1,4 +1,5 @@
 import EmblaCarousel, { EmblaCarouselType, EmblaOptionsType } from 'embla-carousel'
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
 import BaseComponent from '@/components/base'
 import ProductCard from '@/components/product/productCard'
 import { prefersReducedMotion } from '@/core/utils/a11y'
@@ -93,7 +94,11 @@ export default class ProductCarousel extends BaseComponent {
       duration: prefersReducedMotion() ? 0 : 25,
     }
 
-    this.emblaApi = EmblaCarousel(this.viewport, options)
+    // Embla's core only listens for drags, so a two-finger trackpad swipe or
+    // shift+wheel did nothing. The plugin maps horizontal-dominant wheel gestures
+    // onto the same snapping drag; vertical wheel still scrolls the page, and it
+    // has no effect on touch.
+    this.emblaApi = EmblaCarousel(this.viewport, options, [WheelGesturesPlugin()])
 
     this.emblaApi.on('init', this.updateControls)
     this.emblaApi.on('select', this.updateControls)
