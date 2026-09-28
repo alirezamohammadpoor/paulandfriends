@@ -34,8 +34,8 @@
       </li>
     </ul>
     <div class="sticky bottom-0 mt-auto grid gap-2 bg-ground py-2">
-      <button type="button" class="btn btn--secondary btn-block" data-cookie-action="save-preferences">Save choices</button>
-      <button type="button" class="btn btn-block" data-cookie-action="accept-all">Accept all</button>
+      {%- render 'button', variant: 'secondary', label: 'Save choices', full: true, attrs: 'data-cookie-action="save-preferences"' -%}
+      {%- render 'button', label: 'Accept all', full: true, attrs: 'data-cookie-action="accept-all"' -%}
     </div>
   </div>
 {%- endcapture -%}

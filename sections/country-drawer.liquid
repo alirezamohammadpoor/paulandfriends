@@ -1,7 +1,7 @@
 {%- comment -%}
   Country / region drawer — Figma Explorations 913:3552 (desktop) · 913:3752 (mobile).
   Right drawer in the filter drawer's register: centred caps title + ×, checkbox rows
-  (country left, currency right, both ink), sticky dark Update button.
+  (country left, currency right, both ink), sticky Update button (snippets/button.liquid, as the filter drawer).
   Submits Shopify's localization form, so the market switch moves prices, bag and
   checkout to the new currency. Opened by any [aria-controls="country-drawer"]:
   the header's "(SE) SEK" label and the mobile menu's Country / Region row.
@@ -26,7 +26,7 @@
       </fieldset>
       <p class="mt-6 text-label text-muted">Prices, bag and checkout switch to the selected currency.</p>
       <div class="sticky bottom-0 mt-auto bg-ground py-2">
-        <button type="submit" class="btn w-full">Update</button>
+        {%- render 'button', label: 'Update', type: 'submit', full: true -%}
       </div>
     {%- endform -%}
   {% endcapture %}
