@@ -1,12 +1,12 @@
 {% doc %}
   Product Gallery Slideshow
   ====================================
-  Embla slideshow with overlaid NEW flag (top-left) and "1 / N" counter
+  Embla slideshow with overlaid badge chip (top-left) and "1 / N" counter
   (bottom-left) — Figma 36:173–176 / 40:211–214. No arrow buttons; swipe/drag.
 
   @param {string} slides - The slides to display - required
   @param {number} slides_count - The total number of slides - required
-  @param {boolean} [show_flag] - Show the NEW flag - optional
+  @param {string} [flag_label] - Badge text from product-badge-label (blank = no chip) - optional
 
   @example
     {% render 'product-gallery-slideshow', slides: slides, slides_count: slides_count %}
@@ -20,9 +20,9 @@
       </div>
     </div>
 
-    {%- if show_flag -%}
-      {%- comment -%} NEW flag — shared chip atom so PDP matches the PLP card exactly {%- endcomment -%}
-      <div class="absolute top-3 left-3 lg:top-4 lg:left-4 z-1 select-none">{% render 'chip', label: 'New', variant: 'black' %}</div>
+    {%- if flag_label != blank -%}
+      {%- comment -%} Badge — same rule and chip atom as the PLP card, so the two always match {%- endcomment -%}
+      <div class="absolute top-3 left-3 lg:top-4 lg:left-4 z-1 select-none">{% render 'chip', label: flag_label, variant: 'black' %}</div>
     {%- endif -%}
 
     {%- if slides_count > 1 -%}

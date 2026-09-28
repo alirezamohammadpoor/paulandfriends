@@ -1,0 +1,42 @@
+{% doc %}
+  Product badge label — the ONE rule deciding which chip a product carries, shared by the
+  PLP card and the PDP gallery so they never disagree. Outputs the label text, or nothing.
+  Capture it and render 'chip' when it isn't blank.
+
+  One badge per product; the first match wins:
+    1. Coming soon — tag "Coming soon" (any case). Beats Sold out: an unreleased product has
+                     no stock, so without this it would read as sold out.
+    2. Sold out    — no variant can be bought (stock, not a tag).
+    3. Sale        — selected variant's compare-at price above the price.
+    4. New         — tag "New". Tried date-based first (published within N days), but on this
+                     catalogue a 60-day window matched no product at all. The tag
+                     only means something if it's pruned to real new arrivals in Admin.
+
+  @param {product} product - required
+
+  @example
+    {%- capture badge -%}{% render 'product-badge-label', product: product %}{%- endcapture -%}
+{% enddoc %}
+{%- liquid
+  assign coming_soon = false
+  for tag in product.tags
+    assign t = tag | downcase | strip
+    if t == 'coming soon'
+      assign coming_soon = true
+      break
+    endif
+  endfor
+
+  if coming_soon
+    echo 'Coming soon'
+  elsif product.available == false
+    echo 'Sold out'
+  else
+    assign compare_at = product.selected_or_first_available_variant.compare_at_price
+    if compare_at > product.price
+      echo 'Sale'
+    elsif product.tags contains 'New'
+      echo 'New'
+    endif
+  endif
+-%}
