@@ -13,8 +13,12 @@ const selectors = {
   add: '[data-look-add]',
   sizeHint: '[data-look-size-hint]',
   variant: '[data-look-variant]',
-  addAll: '[data-look-add-all]'
+  addAll: '[data-look-add-all]',
+  hotspot: '.ss26-hotspot'
 }
+
+// One-shot hotspot beat on first view (see _ss26.css) — 90ms apart within a look
+const HOTSPOT_STAGGER_MS = 90
 
 // SS26 lookbook — Figma 753:341. Shop-the-look drawer: right drawer ≥md, bottom
 // sheet below (pure CSS). Size chips are always visible and select (aria-pressed);
@@ -24,6 +28,7 @@ export default class SS26LookbookSection extends BaseSection {
   static TYPE = 'ss26-lookbook'
 
   drawer: HTMLElement | null
+  hotspotObserver: IntersectionObserver | null
   #onClick: (e: MouseEvent) => void
   #onKeydown: (e: KeyboardEvent) => void
 
@@ -38,6 +43,31 @@ export default class SS26LookbookSection extends BaseSection {
     }
     this.container.addEventListener('click', this.#onClick)
     document.addEventListener('keydown', this.#onKeydown)
+
+    this.hotspotObserver = null
+    this.observeHotspots()
+  }
+
+  // Each dot beats once when it first scrolls into view, staggered by its order within
+  // its own look image. Reduced motion is handled in CSS (the animation is dropped).
+  observeHotspots() {
+    const hotspots = this.qsa(selectors.hotspot) as HTMLElement[]
+    if (!hotspots.length || !('IntersectionObserver' in window)) return
+
+    hotspots.forEach(el => {
+      const siblings = [...(el.parentElement?.querySelectorAll(selectors.hotspot) ?? [])]
+      el.style.setProperty('--beat-delay', `${Math.max(0, siblings.indexOf(el)) * HOTSPOT_STAGGER_MS}ms`)
+    })
+
+    this.hotspotObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-revealed')
+        this.hotspotObserver?.unobserve(entry.target)
+      })
+    }, { threshold: 1 })
+
+    hotspots.forEach(el => this.hotspotObserver!.observe(el))
   }
 
   get isOpen() {
@@ -157,6 +187,8 @@ export default class SS26LookbookSection extends BaseSection {
     this.container.removeEventListener('click', this.#onClick)
     document.removeEventListener('keydown', this.#onKeydown)
     document.body.classList.remove('overflow-hidden')
+    this.hotspotObserver?.disconnect()
+    this.hotspotObserver = null
     super.onUnload(e)
   }
 }

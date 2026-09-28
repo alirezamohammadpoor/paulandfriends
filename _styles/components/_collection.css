@@ -229,8 +229,28 @@ body:has(.collection-filter[open]) {
   appearance: none;
 
   @apply block size-3.5 shrink-0 border border-line bg-ground;
+  /* The fill is the whole acknowledgement on touch (no hover beforehand) — ease it in
+     rather than redraw it. Press-length, so it reads as a response, not lag. */
+  transition:
+    background-color var(--dur-press) var(--ease-out-power4),
+    border-color var(--dur-press) var(--ease-out-power4);
 
   &:checked {
     @apply bg-ink border-ink;
   }
+}
+
+/* Load-more entrance — rows appended by resultsDisplay.add() fade up instead of
+   materialising under the thumb. JS sets the per-row delay (40ms stagger, capped at 8)
+   and skips all of this under reduced motion. Never blocks interaction. */
+.results-display li.is-entering {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.results-display li.is-entering.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms var(--ease-out-power4),
+    transform 260ms var(--ease-out-power4);
 }

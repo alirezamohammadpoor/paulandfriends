@@ -25,6 +25,26 @@
     transform: scale(1.4);
   }
 }
+/* Touch has no hover, so the dots read as print marks. One beat when the look first scrolls
+   into view (ss26Lookbook.ts sets .is-revealed + a 90ms stagger) says "these are tappable".
+   Fires once, never loops. No fill-mode, so :active/:hover own the transform afterwards. */
+@keyframes hotspot-beat {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.ss26-hotspot.is-revealed::before {
+  animation: hotspot-beat 420ms var(--ease-out-power4);
+  animation-delay: var(--beat-delay, 0ms);
+}
+.ss26-hotspot:active::before {
+  transform: scale(1.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss26-hotspot.is-revealed::before {
+    animation: none;
+  }
+}
 
 /* Drawer size chips — PDP .vp-chip grammar (borderless, ink underline = selected) but
    hug-width + gap-x-4 so XS–XL + "Add to cart" share one row in the 215px column;

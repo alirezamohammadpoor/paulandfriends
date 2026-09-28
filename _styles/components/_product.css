@@ -103,14 +103,30 @@
 .pdp-acc summary::-webkit-details-marker {
   display: none;
 }
+/* + / − mark (mobile menu + filter groups) drawn as two 1px bars so the state change can move: the vertical bar lies
+   down on open (+ → −) on the panel's own clock. A `content` swap can't animate — the glyph
+   used to flip at frame zero while the panel was still opening. */
 .pdp-acc__mark {
-  @apply shrink-0 leading-none;
+  @apply shrink-0 relative;
+  width: 10px;
+  height: 10px;
+}
+.pdp-acc__mark::before,
+.pdp-acc__mark::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: currentColor;
 }
 .pdp-acc__mark::after {
-  content: '+';
+  transform: rotate(90deg);
+  transition: transform var(--dur-accordion) var(--ease-out-power4);
 }
-.pdp-acc[open] .pdp-acc__mark::after {
-  content: '−';
+.pdp-acc[open] .pdp-acc__mark::after,
+details[open] > summary > .pdp-acc__mark::after {
+  transform: rotate(0deg);
 }
 /* Open + close animate the content — height and fade — via ::details-content. interpolate-size
    (scoped to .pdp-acc, inherited by the pseudo) lets block-size:auto transition; content-visibility
@@ -133,9 +149,20 @@
   block-size: auto;
   opacity: 1;
 }
+/* Floor under the height transition — the children fade + settle with the shared
+   accordion-in keyframe (same as the filter drawer's groups, _collection.css). Runs in every
+   engine, so the menu never opens motionless where ::details-content / interpolate-size
+   aren't supported. */
+.pdp-acc[open] > div {
+  animation: accordion-in var(--dur-accordion) var(--ease-out-power4);
+}
 @media (prefers-reduced-motion: reduce) {
-  .pdp-acc::details-content {
+  .pdp-acc::details-content,
+  .pdp-acc__mark::after {
     transition: none;
+  }
+  .pdp-acc[open] > div {
+    animation: none;
   }
 }
 
