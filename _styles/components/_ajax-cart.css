@@ -116,17 +116,6 @@
   }
 }
 
-/* Extras — separated by whitespace; inner padding follows the drawer gutter */
-.ajax-cart__shipping {
-  padding: 16px var(--ajax-cart-padding-h) 22px;
-}
-
-@media (min-width: 48rem) {
-  .ajax-cart__shipping {
-    padding: 24px var(--ajax-cart-padding-h) 30px;
-  }
-}
-
 .ajax-cart__footer {
   @apply shrink-0 bg-ground;
   padding: 16px var(--ajax-cart-padding-h);
@@ -136,31 +125,6 @@
 @media (min-width: 48rem) {
   .ajax-cart__footer {
     padding: 24px var(--ajax-cart-padding-h);
-  }
-}
-
-/* Checkout dark anchor — 48px / 56px tall per node */
-.ajax-cart__checkout {
-  @apply flex items-center justify-center w-full h-12 md:h-14 bg-ink text-ground border border-ink;
-  @apply text-label md:text-ui leading-none uppercase tracking-label;
-  transition: background-color 250ms ease, border-color 250ms ease, transform var(--dur-press) var(--ease-out-power4);
-
-  &:not([disabled]):hover {
-    @apply bg-ink-soft border-ink-soft;
-  }
-
-  &:not([disabled]):active {
-    transform: scale(0.97);
-  }
-
-  &[disabled] {
-    @apply opacity-40 pointer-events-none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ajax-cart__checkout:not([disabled]):active {
-    transform: none;
   }
 }
 

@@ -1,6 +1,6 @@
 {% doc %}
-  Cart Footer — subtotal row + taxes note + dark-anchor checkout (price in the
-  label). Figma 49:277–283 (D) / 49:314–319 (M); View bag removed by request.
+  Cart Footer — subtotal row + taxes note + dark-anchor checkout on the shared
+  `button` snippet, same box as Add to bag (price in the label). Figma 49:277–283 (D) / 49:314–319 (M); View bag removed by request.
   @param {string} [checkout_button_text]
   @param {string} [checkout_message]
 {% enddoc %}
@@ -19,7 +19,14 @@
     {%- endif -%}
   </p>
 
-  <button type="submit" name="checkout" class="ajax-cart__checkout mt-3 md:mt-[18px]"{% if cart.item_count == 0 %} disabled{% endif %}>
-    {{- checkout_button_text | default: 'Continue to checkout' }}&nbsp;&mdash;&nbsp;<span data-subtotal-price>{% render 'price-formatted', price: cart.items_subtotal_price %}</span>
-  </button>
+  {%- capture checkout_label -%}
+    {{- checkout_button_text | default: 'Continue to checkout' | escape }}&nbsp;&mdash;&nbsp;<span data-subtotal-price>{% render 'price-formatted', price: cart.items_subtotal_price %}</span>
+  {%- endcapture -%}
+  {%- liquid
+    assign checkout_disabled = false
+    if cart.item_count == 0
+      assign checkout_disabled = true
+    endif
+  -%}
+  {%- render 'button', label_html: checkout_label, type: 'submit', name: 'checkout', full: true, disabled: checkout_disabled, classes: 'ajax-cart__checkout mt-3 md:mt-[18px]' -%}
 </div>

@@ -112,7 +112,7 @@
           <div class="mt-8" data-back-in-stock>
             <label class="block text-eyebrow text-ink mb-1.5" for="bis-email">Email &mdash; notify when back</label>
             <input type="email" id="bis-email" data-back-in-stock-email autocomplete="email" placeholder="you@example.com" class="block w-full bg-transparent border-0 border-b border-line px-0 pt-0 pb-2 text-body text-ink placeholder-muted focus:border-ink focus:outline-none">
-            <button type="button" class="btn btn-block mt-6" data-back-in-stock-submit data-component="atc-button"><span data-label>Notify me when back in stock</span></button>
+            {%- render 'button', label: 'Notify me when back in stock', full: true, classes: 'mt-6', attrs: 'data-back-in-stock-submit data-component="atc-button"' -%}
           </div>
         {%- endif -%}
 
