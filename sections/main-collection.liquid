@@ -285,9 +285,9 @@
           {%- endfor -%}
         </ul>
         <div class="flex flex-col items-center mt-10 pt-4 md:pt-6">
-          <p class="text-meta text-ink">Showing {{ collection.products.size }} of {{ collection.products_count }}</p>
+          <p class="text-meta text-ink">Showing <span data-results-shown>{{ collection.products.size }}</span> of {{ collection.products_count }}</p>
           {%- if paginate.next -%}
-            <a href="{{ paginate.next.url }}" class="mt-1 md:mt-3 text-meta md:text-label text-ink" data-more>Load more&nbsp;&nbsp;+</a>
+            <a href="{{ paginate.next.url }}" class="mt-1 md:mt-3 text-meta md:text-label text-ink" data-more data-taxi-ignore>Load more&nbsp;&nbsp;+</a>
           {%- endif -%}
         </div>
       {%- else -%}

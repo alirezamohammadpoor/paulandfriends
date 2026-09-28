@@ -8,7 +8,8 @@ import A11yStatus from '@/components/a11y/a11yStatus'
 
 const selectors = {
   list: 'ul',
-  more: 'a[data-more]'
+  more: 'a[data-more]',
+  shown: '[data-results-shown]'
 }
 
 const classes = {
@@ -192,6 +193,10 @@ export default class ResultsDisplay extends BaseComponent {
       this.a11yStatus.text = `${newItems.length} items loaded`
 
       if (animate) this.playEntrance(newItems as HTMLElement[])
+
+      // "Showing X of Y" is server-rendered for the first page only — keep X in step with the grid
+      const shown = this.qs(selectors.shown)
+      if (shown) shown.textContent = String(this.list.children.length)
 
       // Replace the "more" link if it exists
       const newMore = dom.querySelector(selectors.more) as HTMLAnchorElement | undefined
