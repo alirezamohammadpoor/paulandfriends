@@ -12,9 +12,19 @@
     "main": {
       "type": "main-article",
       "settings": {}
+    },
+    "products": {
+      "type": "article-products",
+      "settings": {
+        "title": "Shop the story",
+        "layout": "carousel",
+        "product_count": 6,
+        "source": "article"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "products"
   ]
 }

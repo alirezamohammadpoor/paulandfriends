@@ -2,11 +2,21 @@
   Journal article — Figma 294:993 (desktop, 1440×4042) / 294:1088 (mobile, 375×3466).
   Anatomy: eyebrow (blog · tag/season) → display title → byline → lead image →
   standfirst (excerpt) → editorial body (620px measure, full-bleed images,
-  pull quote, optional right-floated portrait for the two-column spread) →
-  "Shop the story" product row. Body typography lives in _styles/components/_article.css.
+  pull quote, optional right-floated portrait for the two-column spread).
+  Body typography lives in _styles/components/_article.css.
+  Richer posts (Explorations 942:3635 / 943:3750) run a lead image edge to edge with a
+  caption, hide the body here, and build the story from the article-* sections in their
+  own template (article.flagship, article.brand-story). Products: article-products.
 {%- endcomment -%}
+{%- liquid
+  assign full_bleed = false
+  if section.settings.lead_layout == 'full_bleed'
+    assign full_bleed = true
+  endif
+-%}
 <div data-section-id="{{ section.id }}" data-section-type="article">
-  <article class="container pt-10 md:pt-12 pb-15 md:pb-25">
+  <article class="pt-10 md:pt-12{% if section.settings.show_body %} pb-15 md:pb-25{% endif %}">
+    <div class="container">
 
     {%- comment -%} ── Masthead — Figma 294:1004-1006 (D) / 294:1096-1098 (M) ── {%- endcomment -%}
     <header>
@@ -31,15 +41,17 @@
     </header>
 
     {%- comment -%} ── Lead image — Figma 294:1007 (1408×720) / 294:1099 (359×440) ── {%- endcomment -%}
+    </div>
+
     {%- if article.image -%}
-      <figure class="mt-6 md:mt-8">
+      <figure class="{% if full_bleed %}mt-8 md:mt-12{% else %}container mt-6 md:mt-8{% endif %}">
         {%- liquid
           assign alt_text = article.image.alt | default: article.title | escape
           capture image_widths
             render 'image-widths', max_width: 1600
           endcapture
         -%}
-        <div class="aspect-[359/440] md:aspect-[88/45] bg-ground overflow-hidden">
+        <div class="{% if full_bleed %}aspect-[4/5] md:aspect-video{% else %}aspect-[359/440] md:aspect-[88/45]{% endif %} bg-ground overflow-hidden">
           {{
             article.image
             | image_url: width: 1600
@@ -51,13 +63,20 @@
               class: 'w-full h-full object-cover lazy-image'
           }}
         </div>
+        {%- if section.settings.lead_caption != blank -%}
+          <figcaption class="{% if full_bleed %}container {% endif %}mt-2 text-meta text-ink">{{ section.settings.lead_caption | escape }}</figcaption>
+        {%- endif -%}
       </figure>
     {%- endif -%}
+
+    <div class="container">
 
     {%- comment -%} ── Standfirst — excerpt at lead scale, full measure — Figma 294:1008 / 294:1100 ── {%- endcomment -%}
     {%- if article.excerpt != blank -%}
       {%- comment -%}TOKEN-GAP: 18px mobile standfirst (Figma 294:1100) — between md 16 and subtitle 20{%- endcomment -%}
-      <div class="rte text-md md:text-title text-ink mt-10 md:mt-16">{{ article.excerpt }}</div>
+      <div class="grid-page mt-10 md:mt-16">
+        <div class="rte col-span-6 md:col-span-8 text-md md:text-title text-ink">{{ article.excerpt }}</div>
+      </div>
     {%- endif -%}
 
     {%- comment -%}
@@ -66,34 +85,13 @@
       An image float-aligned right in the rich-text editor reproduces the
       desktop two-column spread (Figma 294:1010, 636/1408 ≈ 45.17%).
     {%- endcomment -%}
-    <div class="article-body rte mt-8 md:mt-12">
-      {{ article.content }}
-    </div>
-
-    {%- comment -%} ── Shop the story — Figma 294:1015-1017/1031/1045 (D) / 294:1107-1121 (M) ── {%- endcomment -%}
-    {%- liquid
-      assign story_collection = collections[section.settings.story_collection]
-      assign story_products = story_collection.products
-    -%}
-    {%- if story_products.size > 0 -%}
-      <aside class="mt-14">
-        <h2 class="text-meta text-ink">{{ section.settings.story_heading | default: 'Shop the story' | escape }}</h2>
-        <div class="mt-0.5 md:mt-2.5"></div>
-        {%- comment -%}
-          Desktop: three 24.148%-wide tracks (340/1408) spread with 9.375% gaps
-          (132/1408) — Figma card x: 16 / 488 / 960. Mobile: 2-up, third+ hidden
-          (Figma 294:1088 shows two cards).
-        {%- endcomment -%}
-        <ul class="grid grid-cols-2 gap-x-2 md:grid-cols-[repeat(3,24.148%)] md:gap-x-[9.375%] gap-y-10 mt-3">
-          {%- for product in story_products limit: section.settings.story_count -%}
-            <li{% if forloop.index > 2 %} class="hidden md:block"{% endif %}>
-              {% render 'product-card', product: product, loading: 'lazy', sizes: '(max-width: 47.98rem) 50vw, 25vw' %}
-            </li>
-          {%- endfor -%}
-        </ul>
-      </aside>
+    {%- if section.settings.show_body -%}
+      <div class="article-body rte mt-8 md:mt-12">
+        {{ article.content }}
+      </div>
     {%- endif -%}
 
+    </div>
   </article>
 </div>
 
@@ -109,27 +107,33 @@
     },
     {
       "type": "header",
-      "content": "Shop the story"
+      "content": "Lead image"
+    },
+    {
+      "type": "select",
+      "id": "lead_layout",
+      "label": "Layout",
+      "options": [
+        { "value": "contained", "label": "Page margins" },
+        { "value": "full_bleed", "label": "Full bleed (16:9 desktop, 4:5 mobile)" }
+      ],
+      "default": "contained"
     },
     {
       "type": "text",
-      "id": "story_heading",
-      "label": "Heading",
-      "default": "Shop the story"
+      "id": "lead_caption",
+      "label": "Caption"
     },
     {
-      "type": "collection",
-      "id": "story_collection",
-      "label": "Collection"
+      "type": "header",
+      "content": "Body"
     },
     {
-      "type": "range",
-      "id": "story_count",
-      "label": "Products",
-      "min": 3,
-      "max": 8,
-      "step": 1,
-      "default": 3
+      "type": "checkbox",
+      "id": "show_body",
+      "label": "Show the post's content",
+      "default": true,
+      "info": "Turn off when the story is built from Article sections in this template instead."
     }
   ]
 }

@@ -1,0 +1,128 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "settings": {
+        "show_author": true,
+        "lead_layout": "full_bleed",
+        "lead_caption": "New knitwear on the table by the window.",
+        "show_body": false
+      }
+    },
+    "text_1": {
+      "type": "article-text",
+      "settings": {
+        "text": "<p>Saturdays start slowly on Norrlandsgatan. The shutters go up a little before eleven, the floor gets a last sweep, and the new deliveries from the week are steamed and hung where the light from the street reaches them. Nothing is rushed. The first customer of the day is usually a regular, and usually early.</p><p>By midday the shop has found its rhythm. A couple compare two grey knits that look identical until you hold them side by side. A father and son split a pair of trousers between them, one wearing them in, one taking them up. Someone asks about a jacket they saw in the window in March, and it turns out it is still here, one size left, theirs.</p>",
+        "position": "right",
+        "spacing": "small"
+      }
+    },
+    "pair": {
+      "type": "article-image-pair",
+      "settings": {
+        "image_1": "shopify://shop_images/downloadgram.org_545127135_18529990153035752_6449613677578700811_n.jpg",
+        "caption_1": "Rib knit, in from the week’s delivery.",
+        "image_2": "shopify://shop_images/downloadgram.org_669993902_18582317743035752_716393442297611215_n.jpg",
+        "caption_2": "Tried on twice, bought the third time.",
+        "spacing": "large"
+      }
+    },
+    "quote": {
+      "type": "article-quote",
+      "settings": {
+        "quote": "We have always thought of the shop as a room more than a store.",
+        "attribution": "From the shop floor"
+      }
+    },
+    "text_2": {
+      "type": "article-text",
+      "settings": {
+        "text": "<p>There is a table to lean on, a chair nobody is in a hurry to leave, and people behind the counter who will tell you honestly when something is not right. Most of what we sell is made to be worn for years, and it is easier to see that when you can touch it.</p><p>The afternoon is for fittings. Hems are pinned, sleeves are checked, and a pair of shoes is walked up and down the length of the floor until the heel sits right. Around four the street gets busier and the shop gets quieter, the way it does when people have found what they came for.</p><p>We close at five. The rails are straightened again, the coffee cups come in from the window ledge, and the lights stay on a little longer than they need to. Then it is Saturday again next week.</p>",
+        "position": "right",
+        "spacing": "large"
+      }
+    },
+    "products": {
+      "type": "article-products",
+      "settings": {
+        "title": "Staff picks",
+        "link_label": "Shop all staff picks",
+        "link_url": "shopify://collections/staff-picks",
+        "layout": "carousel",
+        "product_count": 8,
+        "source": "collection",
+        "collection": "staff-picks"
+      }
+    },
+    "visit": {
+      "type": "article-visit",
+      "blocks": {
+        "h1": {
+          "type": "hours",
+          "settings": {
+            "days": "Mon–Fri",
+            "time": "11:00–18:30"
+          }
+        },
+        "h2": {
+          "type": "hours",
+          "settings": {
+            "days": "Sat",
+            "time": "11:00–17:00"
+          }
+        },
+        "h3": {
+          "type": "hours",
+          "settings": {
+            "days": "Sun",
+            "time": "12:00–16:00"
+          }
+        },
+        "l1": {
+          "type": "link",
+          "settings": {
+            "label": "Get directions",
+            "url": "https://maps.google.com/?q=Norrlandsgatan+1,+Stockholm"
+          }
+        },
+        "l2": {
+          "type": "link",
+          "settings": {
+            "label": "Back to the Journal",
+            "url": "shopify://blogs/journal"
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3",
+        "l1",
+        "l2"
+      ],
+      "settings": {
+        "title": "Visit the flagship",
+        "address": "Norrlandsgatan 1\n111 43 Stockholm",
+        "hours_title": "Opening hours"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "text_1",
+    "pair",
+    "quote",
+    "text_2",
+    "products",
+    "visit"
+  ]
+}

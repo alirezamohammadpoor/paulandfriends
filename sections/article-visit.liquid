@@ -1,0 +1,79 @@
+{%- comment -%}
+  Article visit — Explorations 942:3635 (D) / 943:3750 (M), "article-visit".
+  Closing block for store stories: a hairline, then the address (22px, columns 1–6),
+  opening hours (columns 7–9) and underlined links (columns 10–12). Stacked on mobile.
+  Hours and links are blocks, so both stay editable in the theme editor.
+{%- endcomment -%}
+{%- assign hours = section.blocks | where: 'type', 'hours' -%}
+{%- assign links = section.blocks | where: 'type', 'link' -%}
+<section class="article-visit container pt-16 md:pt-30 pb-16 md:pb-30">
+  <div class="border-t border-line pt-5 md:pt-6">
+    <div class="grid-page gap-y-8">
+      <div class="col-span-6">
+        {%- if section.settings.title != blank -%}
+          <h2 class="text-meta uppercase tracking-label text-ink">{{ section.settings.title | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.address != blank -%}
+          <p class="mt-3 text-md md:text-title text-ink">{{ section.settings.address | escape | newline_to_br }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if hours.size > 0 -%}
+        <div class="col-span-6 md:col-span-3">
+          {%- if section.settings.hours_title != blank -%}
+            <h3 class="text-meta uppercase tracking-label text-ink">{{ section.settings.hours_title | escape }}</h3>
+          {%- endif -%}
+          <dl class="mt-3 grid grid-cols-[7.5rem_1fr] gap-y-3 text-ui md:text-wordmark text-ink">
+            {%- for block in hours -%}
+              <dt {{ block.shopify_attributes }}>{{ block.settings.days | escape }}</dt>
+              <dd>{{ block.settings.time | escape }}</dd>
+            {%- endfor -%}
+          </dl>
+        </div>
+      {%- endif -%}
+
+      {%- if links.size > 0 -%}
+        <ul class="col-span-6 md:col-span-3 flex flex-col gap-3 md:pt-[1.625rem]">
+          {%- for block in links -%}
+            {%- if block.settings.label != blank and block.settings.url != blank -%}
+              <li {{ block.shopify_attributes }}>
+                <a href="{{ block.settings.url }}" class="text-ui md:text-wordmark text-ink underline [text-underline-position:from-font]"{% if block.settings.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ block.settings.label | escape }}</a>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Article - Visit",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Visit the flagship" },
+    { "type": "textarea", "id": "address", "label": "Address", "default": "Norrlandsgatan 1\n111 43 Stockholm" },
+    { "type": "text", "id": "hours_title", "label": "Hours title", "default": "Opening hours" }
+  ],
+  "blocks": [
+    {
+      "type": "hours",
+      "name": "Opening hours",
+      "settings": [
+        { "type": "text", "id": "days", "label": "Days", "default": "Mon–Fri" },
+        { "type": "text", "id": "time", "label": "Hours", "default": "11:00–18:00" }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "url", "id": "url", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Article - Visit" }],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}

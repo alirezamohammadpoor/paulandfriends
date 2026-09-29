@@ -1,0 +1,68 @@
+{%- comment -%}
+  Article image pair — Explorations 942:3635 (D) / 943:3750 (M), "article-image-pair".
+  Two photographs on six columns each (desktop), stacked on mobile, both cropped 4:5.
+  Captions sit under each image as plain 11px text.
+{%- endcomment -%}
+{%- liquid
+  assign space_class = 'pt-16 md:pt-30'
+  if section.settings.spacing == 'small'
+    assign space_class = 'pt-10 md:pt-20'
+  endif
+-%}
+{%- if section.settings.image_1 != blank or section.settings.image_2 != blank or request.design_mode -%}
+  <section class="article-image-pair container {{ space_class }}">
+    <div class="grid-page gap-y-6">
+      {%- for i in (1..2) -%}
+        {%- liquid
+          assign image_key = 'image_' | append: i
+          assign caption_key = 'caption_' | append: i
+          assign image = section.settings[image_key]
+          assign caption = section.settings[caption_key]
+        -%}
+        <figure class="col-span-6">
+          <div class="aspect-[4/5] overflow-hidden bg-ground">
+            {%- if image != blank -%}
+              {{
+                image
+                | image_url: width: 1400
+                | image_tag:
+                  widths: '400, 600, 800, 1000, 1400',
+                  sizes: '(max-width: 47.98rem) 100vw, 50vw',
+                  loading: 'lazy',
+                  alt: image.alt,
+                  class: 'block w-full h-full object-cover'
+              }}
+            {%- endif -%}
+          </div>
+          {%- if caption != blank -%}
+            <figcaption class="mt-2 text-meta text-ink">{{ caption | escape }}</figcaption>
+          {%- endif -%}
+        </figure>
+      {%- endfor -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Article - Image pair",
+  "settings": [
+    { "type": "image_picker", "id": "image_1", "label": "Left image" },
+    { "type": "text", "id": "caption_1", "label": "Left caption" },
+    { "type": "image_picker", "id": "image_2", "label": "Right image" },
+    { "type": "text", "id": "caption_2", "label": "Right caption" },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "Space above",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "large"
+    }
+  ],
+  "presets": [{ "name": "Article - Image pair" }],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}

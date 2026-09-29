@@ -19,8 +19,8 @@
         "link": "shopify://collections/harley-for-paul-friends",
         "label_color": "ground",
         "cta_style": "chip",
-        "caption_size": "text-body",
-        "cta_size": "text-body"
+        "caption_size": "text-eyebrow",
+        "cta_size": "text-eyebrow"
       }
     },
     "featured_products_XAGrhR": {
@@ -48,7 +48,7 @@
             "label_color": "ground",
             "label_style": "chip",
             "caption_size": "text-eyebrow",
-            "label_size": "text-ui"
+            "label_size": "text-eyebrow"
           }
         },
         "right": {
@@ -60,8 +60,8 @@
             "url": "shopify://collections/acne-studios",
             "label_color": "ground",
             "label_style": "chip",
-            "caption_size": "text-ui",
-            "label_size": "text-ui"
+            "caption_size": "text-eyebrow",
+            "label_size": "text-eyebrow"
           }
         }
       },
@@ -100,7 +100,7 @@
           "type": "story",
           "settings": {
             "image": "shopify://shop_images/downloadgram.org_545127135_18529990153035752_6449613677578700811_n.jpg",
-            "eyebrow": "F/W 2025 — Workshop",
+            "eyebrow": "Brand story",
             "title": "Built for the colder months",
             "url": "/blogs/journal"
           }
@@ -109,9 +109,9 @@
           "type": "story",
           "settings": {
             "image": "shopify://shop_images/downloadgram.org_640142876_18570361738035752_3505067621009705005_n.jpg",
-            "eyebrow": "Notes on Our Legacy",
-            "title": "Stockholm material restraint",
-            "url": "/blogs/journal"
+            "eyebrow": "Brand story",
+            "title": "Notes on Our Legacy",
+            "url": "shopify://blogs/journal/notes-on-our-legacy"
           }
         },
         "s3": {
@@ -120,7 +120,7 @@
             "image": "shopify://shop_images/downloadgram.org_634585991_18564939043035752_1754697395705732805_n.jpg",
             "eyebrow": "In the flagship",
             "title": "A Saturday at Norrlandsgatan 1",
-            "url": "/blogs/journal"
+            "url": "shopify://blogs/journal/a-saturday-at-norrlandsgatan-1"
           }
         }
       },

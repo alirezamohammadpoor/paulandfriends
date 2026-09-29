@@ -1,0 +1,29 @@
+{%- comment -%}
+  Article quote — Explorations 942:3635 (D) / 943:3750 (M), "article-quote".
+  Pull quote at 44px on page columns 1–9 (26px full width on mobile), with a small
+  caps attribution under it. No marks, rules or boxes: scale does the work.
+{%- endcomment -%}
+{%- if section.settings.quote != blank -%}
+  <section class="article-quote container pt-16 md:pt-30">
+    <figure class="grid-page">
+      <blockquote class="col-span-6 md:col-span-9">
+        <p class="text-title-lg md:text-display-lg text-ink">&ldquo;{{ section.settings.quote | escape }}&rdquo;</p>
+      </blockquote>
+      {%- if section.settings.attribution != blank -%}
+        <figcaption class="col-span-6 md:col-span-9 mt-4 md:mt-5 text-meta uppercase tracking-label text-ink">{{ section.settings.attribution | escape }}</figcaption>
+      {%- endif -%}
+    </figure>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Article - Quote",
+  "settings": [
+    { "type": "textarea", "id": "quote", "label": "Quote", "info": "Quotation marks are added for you." },
+    { "type": "text", "id": "attribution", "label": "Attribution" }
+  ],
+  "presets": [{ "name": "Article - Quote" }],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}

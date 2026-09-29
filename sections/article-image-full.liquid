@@ -1,0 +1,106 @@
+{%- comment -%}
+  Article image, full — Explorations 942:3635 (D) / 943:3750 (M), "article-image-full".
+  One photograph edge to edge (or on the container rails), with an optional caption as
+  plain 11px text under it on the page margin. Crop: 16:9 desktop / 4:5 mobile, or the
+  image's own shape. A mobile image, when set, replaces the desktop one below md.
+{%- endcomment -%}
+{%- liquid
+  assign image = section.settings.image
+  assign image_mobile = section.settings.image_mobile | default: image
+  assign loading = 'lazy'
+  if section.index0 < 2
+    assign loading = 'eager'
+  endif
+
+  assign wrap_class = ''
+  assign caption_class = 'container'
+  if section.settings.width == 'container'
+    assign wrap_class = 'container'
+    assign caption_class = ''
+  endif
+
+  assign crop_class = 'aspect-[4/5] md:aspect-video'
+  if section.settings.crop == 'original'
+    assign crop_class = ''
+  endif
+
+  assign space_class = 'pt-16 md:pt-30'
+  if section.settings.spacing == 'none'
+    assign space_class = ''
+  elsif section.settings.spacing == 'small'
+    assign space_class = 'pt-10 md:pt-20'
+  endif
+-%}
+{%- if image != blank -%}
+  <section class="article-image-full {{ space_class }}">
+    <figure class="{{ wrap_class }}">
+      <picture class="block {{ crop_class }} overflow-hidden">
+        <source
+          media="(max-width: 47.98rem)"
+          sizes="100vw"
+          srcset="{{ image_mobile | image_url: width: 600 }} 600w, {{ image_mobile | image_url: width: 900 }} 900w, {{ image_mobile | image_url: width: 1200 }} 1200w">
+        <img
+          src="{{ image | image_url: width: 1600 }}"
+          srcset="{{ image | image_url: width: 1200 }} 1200w, {{ image | image_url: width: 1600 }} 1600w, {{ image | image_url: width: 2000 }} 2000w, {{ image | image_url: width: 2560 }} 2560w"
+          sizes="100vw"
+          alt="{{ image.alt | escape }}"
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+          loading="{{ loading }}"
+          class="block w-full {% if crop_class != blank %}h-full object-cover{% else %}h-auto{% endif %}"
+          {% if image.presentation.focal_point %}style="object-position: {{ image.presentation.focal_point }}"{% endif %}>
+      </picture>
+      {%- if section.settings.caption != blank -%}
+        <figcaption class="{{ caption_class }} mt-2 text-meta text-ink">{{ section.settings.caption | escape }}</figcaption>
+      {%- endif -%}
+    </figure>
+  </section>
+{%- elsif request.design_mode -%}
+  <section class="article-image-full {{ space_class }}">
+    <div class="{{ wrap_class }}"><div class="{{ crop_class | default: 'aspect-video' }} bg-ground"></div></div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Article - Image",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Optional. Shown below 768px instead of the image above." },
+    { "type": "text", "id": "caption", "label": "Caption" },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "options": [
+        { "value": "full", "label": "Full bleed" },
+        { "value": "container", "label": "Page margins" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "crop",
+      "label": "Crop",
+      "options": [
+        { "value": "landscape", "label": "16:9 desktop, 4:5 mobile" },
+        { "value": "original", "label": "Image's own shape" }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "Space above",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "large"
+    }
+  ],
+  "presets": [{ "name": "Article - Image" }],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}

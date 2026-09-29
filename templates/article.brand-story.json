@@ -1,0 +1,80 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "settings": {
+        "show_author": true,
+        "lead_layout": "full_bleed",
+        "lead_caption": "",
+        "show_body": false
+      }
+    },
+    "text_1": {
+      "type": "article-text",
+      "settings": {
+        "text": "<p>Our Legacy began in Stockholm in 2005 with a handful of graphic T-shirts and a clear idea of what they did not want to make. What followed was a slow widening: shirts, trousers, knitwear, outerwear, each piece arriving only once it had earned its place in the collection.</p><p>What sets the label apart is not a signature detail but a way of working. Fabric comes first. A season might start with a washed nylon, a dry Japanese denim or a loosely spun wool, and the garment is designed around how that cloth wants to hang and age. The result is clothing that looks familiar at first glance and reveals itself the longer you wear it.</p>",
+        "position": "right",
+        "spacing": "small"
+      }
+    },
+    "image": {
+      "type": "article-image-full",
+      "settings": {
+        "caption": "",
+        "width": "full",
+        "crop": "landscape",
+        "spacing": "large"
+      }
+    },
+    "quote": {
+      "type": "article-quote",
+      "settings": {
+        "quote": "Fabric comes first.",
+        "attribution": "On Our Legacy"
+      }
+    },
+    "text_2": {
+      "type": "article-text",
+      "settings": {
+        "text": "<p>The fits are considered rather than fashionable. Shirts are cut with room through the body, trousers sit easily on the hip, and jackets are proportioned to be worn over a knit in October and alone in May. Colour is used sparingly, which makes the moments it appears feel deliberate.</p><p>We have carried Our Legacy for many seasons now, and it remains one of the brands our customers return to most. It suits the way Stockholm dresses: quietly, practically, and with more thought than it lets on.</p><p>This season's delivery is in the shop on Norrlandsgatan and online now.</p>",
+        "position": "right",
+        "spacing": "large"
+      }
+    },
+    "pair": {
+      "type": "article-image-pair",
+      "settings": {
+        "spacing": "large"
+      }
+    },
+    "products": {
+      "type": "article-products",
+      "settings": {
+        "title": "Shop the story",
+        "link_label": "Shop Our Legacy",
+        "link_url": "shopify://collections/our-legacy",
+        "layout": "carousel",
+        "product_count": 6,
+        "source": "article"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "text_1",
+    "image",
+    "quote",
+    "text_2",
+    "pair",
+    "products"
+  ]
+}

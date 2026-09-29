@@ -1,0 +1,56 @@
+{%- comment -%}
+  Article text — Explorations 942:3635 (D) / 943:3750 (M), "article-text".
+  A run of body copy between images. From lg (1024) the measure sits on page columns
+  7–11 (577px at 1440), lined up with the right image of an article-image-pair.
+  "Left" puts it on columns 1–5 instead. Below lg: 8 of 12 columns (tablet), all 6 (mobile).
+{%- endcomment -%}
+{%- liquid
+  assign col_class = 'md:col-span-8 lg:col-start-7 lg:col-span-5'
+  if section.settings.position == 'left'
+    assign col_class = 'md:col-span-8 lg:col-start-1 lg:col-span-5'
+  endif
+  assign space_class = 'md:pt-30'
+  if section.settings.spacing == 'small'
+    assign space_class = 'md:pt-20'
+  endif
+-%}
+{%- if section.settings.text != blank -%}
+  <section class="article-text container pt-10 {{ space_class }}">
+    <div class="grid-page">
+      <div class="article-body rte col-span-6 {{ col_class }}">
+        {{ section.settings.text }}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Article - Text",
+  "settings": [
+    { "type": "richtext", "id": "text", "label": "Text" },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position (desktop)",
+      "options": [
+        { "value": "right", "label": "Right (columns 7–11)" },
+        { "value": "left", "label": "Left (columns 1–5)" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "Space above (desktop)",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "large"
+    }
+  ],
+  "presets": [{ "name": "Article - Text" }],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}

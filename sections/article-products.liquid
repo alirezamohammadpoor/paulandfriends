@@ -1,0 +1,143 @@
+{%- comment -%}
+  Article products — Explorations 942:3635 (D) / 943:3750 (M), "article-products".
+  The story's own product row. Same carousel as featured-products (and the same JS:
+  data-section-type="featured-products"), with an optional underlined link on the
+  title row. No rule above it.
+
+  Sources:
+    article    — the article's custom.story_products metafield (list of products).
+                 Each post picks its own; a post without it shows no row.
+    collection — a collection picked here (e.g. Staff picks).
+    product_list — products picked here.
+  Nothing to show → nothing renders (placeholders in the theme editor only).
+{%- endcomment -%}
+{%- liquid
+  assign product_source = nil
+  case section.settings.source
+    when 'collection'
+      assign product_source = section.settings.collection.products
+    when 'product_list'
+      assign product_source = section.settings.product_list
+    else
+      assign product_source = article.metafields.custom.story_products.value
+  endcase
+  assign count = section.settings.product_count | default: 4
+  assign layout = section.settings.layout | default: 'carousel'
+  assign viewport_id = 'carousel-' | append: section.id
+  assign has_products = false
+  if product_source.size > 0
+    assign has_products = true
+  endif
+-%}
+
+{%- capture title_row -%}
+  {%- if section.settings.title != blank -%}
+    <h2 class="text-meta md:text-label uppercase tracking-label text-ink min-w-0 truncate">{{ section.settings.title | escape }}</h2>
+  {%- endif -%}
+  {%- if section.settings.link_label != blank and section.settings.link_url != blank -%}
+    <a href="{{ section.settings.link_url }}" class="ml-auto shrink-0 text-meta md:text-label text-ink underline [text-underline-position:from-font]">{{ section.settings.link_label | escape }}</a>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if has_products or request.design_mode -%}
+  <section data-section-id="{{ section.id }}" data-section-type="featured-products" class="article-products pt-16 md:pt-30">
+    <div class="container">
+      {%- if layout == 'carousel' -%}
+        <div
+          class="product-carousel"
+          data-component="product-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="{{ section.settings.title | default: 'Shop the story' | escape }}"
+        >
+          <div class="h-8 flex items-baseline gap-4">
+            {{ title_row }}
+            <div class="pc-controls shrink-0 items-baseline gap-2" data-carousel-controls hidden>
+              <button
+                type="button"
+                class="pc-control bg-transparent text-meta md:text-label uppercase tracking-label text-ink disabled:text-disabled enabled:hover:underline decoration-from-font [text-underline-position:from-font] cursor-pointer disabled:cursor-default transition-colors"
+                data-carousel-prev
+                aria-controls="{{ viewport_id }}"
+                aria-label="Previous products"
+              >Prev</button>
+              <span class="text-meta md:text-label text-muted leading-none select-none" aria-hidden="true">/</span>
+              <button
+                type="button"
+                class="pc-control bg-transparent text-meta md:text-label uppercase tracking-label text-ink disabled:text-disabled enabled:hover:underline decoration-from-font [text-underline-position:from-font] cursor-pointer disabled:cursor-default transition-colors"
+                data-carousel-next
+                aria-controls="{{ viewport_id }}"
+                aria-label="Next products"
+              >Next</button>
+            </div>
+          </div>
+
+          <div class="-mr-2 md:-mr-4">
+            <div class="product-carousel__viewport" id="{{ viewport_id }}" data-carousel-viewport>
+              <div class="product-carousel__container">
+                {%- for product in product_source limit: count -%}
+                  <div class="product-carousel__slide" data-carousel-slide>
+                    {% render 'product-card', product: product, sizes: '(max-width: 47.98rem) 74vw, 25vw' %}
+                  </div>
+                {%- else -%}
+                  {%- for i in (1..4) -%}
+                    <div class="product-carousel__slide" data-carousel-slide><div class="aspect-product bg-ground"></div></div>
+                  {%- endfor -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- else -%}
+        <div class="h-8 flex items-baseline gap-4">{{ title_row }}</div>
+        <div class="grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-4 md:gap-x-4 md:gap-y-[90px]">
+          {%- for product in product_source limit: count -%}
+            {% render 'product-card', product: product, sizes: '(max-width: 47.98rem) 50vw, 25vw' %}
+          {%- else -%}
+            {%- for i in (1..4) -%}
+              <div class="aspect-product bg-ground"></div>
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Article - Products",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Shop the story" },
+    { "type": "text", "id": "link_label", "label": "Link label", "info": "Optional underlined link on the title row, e.g. Shop Our Legacy." },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "carousel", "label": "Carousel" },
+        { "value": "grid", "label": "Grid" }
+      ],
+      "default": "carousel"
+    },
+    { "type": "range", "id": "product_count", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 6 },
+    { "type": "header", "content": "Products" },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Source",
+      "options": [
+        { "value": "article", "label": "This article's products" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "product_list", "label": "Product list" }
+      ],
+      "default": "article",
+      "info": "This article's products come from the article's Story products field (Content › Blog posts › the post › Metafields)."
+    },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "product_list", "id": "product_list", "label": "Product list" }
+  ],
+  "presets": [{ "name": "Article - Products" }],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}
