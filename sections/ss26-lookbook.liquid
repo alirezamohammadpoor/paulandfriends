@@ -37,17 +37,17 @@
     </div>
   </section>
 
-  {%- comment -%} ── Intro — lede + body + shoot meta on the grid ── {%- endcomment -%}
+  {%- comment -%} ── Intro — shares the Journal post rules (Explorations 948:3893): standfirst at
+      the post's standfirst scale on columns 1–8, then the body and shoot credits on
+      columns 7–11 (lg+), credits as 11px ink captions. ── {%- endcomment -%}
   <div class="container">
-    <div class="grid-page pt-14 md:pt-20 pb-14 md:pb-20">
-      <div class="col-span-6 md:col-start-3 md:col-span-6">
-        <p class="text-subtitle leading-snug text-ink">{{ section.settings.lede | default: 'Nine looks, one room. We photographed the spring wardrobe the way it will be worn — layered loosely, colour kept low, one bright note at a time.' }}</p>
-        <p class="text-body-lg leading-relaxed text-ink mt-6">{{ section.settings.intro | default: 'Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.' }}</p>
-        <div class="mt-8">
-          <p class="text-meta text-muted">Photographed in Stockholm</p>
-          <p class="text-meta text-muted mt-2">Photographer &mdash; {{ section.settings.credit_photographer | default: 'William Coutts' }}</p>
-          <p class="text-meta text-muted mt-2">Model &mdash; {{ section.settings.credit_model | default: 'Levi Hesselberg' }}</p>
-          <p class="text-meta text-muted mt-2">Styling &mdash; {{ section.settings.credit_styling | default: 'Robin Spengs & Josefina Källberg' }}</p>
+    <div class="grid-page pt-14 md:pt-20 pb-16 md:pb-30">
+      <p class="col-span-6 md:col-span-8 text-md md:text-title text-ink">{{ section.settings.lede | default: 'Nine looks, one room. We photographed the spring wardrobe the way it will be worn — layered loosely, colour kept low, one bright note at a time.' }}</p>
+      <div class="col-span-6 md:col-span-8 lg:col-start-7 lg:col-span-5 mt-10 md:mt-20">
+        <div class="article-body"><p>{{ section.settings.intro | default: 'Everything here is the house label, with a few friends carried alongside — a Porter bag from Tokyo, a Lemaire bag from Paris. The clothes are cut for ordinary days: sweatshirts with room in the shoulder, denim that sits straight, knits that take a season to soften.' }}</p></div>
+        <div class="text-meta text-ink">
+          <p>Photographed in Stockholm</p>
+          <p class="mt-1">Photographer &mdash; {{ section.settings.credit_photographer | default: 'William Coutts' }} &middot; Model &mdash; {{ section.settings.credit_model | default: 'Levi Hesselberg' }} &middot; Styling &mdash; {{ section.settings.credit_styling | default: 'Robin Spengs & Josefina Källberg' }}</p>
         </div>
       </div>
     </div>
