@@ -21,13 +21,6 @@
           <summary class="pdp-acc__sum flex items-center justify-between h-16 text-ui cursor-pointer select-none">{{ link.title }}<span class="pdp-acc__mark text-body" aria-hidden="true"></span></summary>
           <div class="flex flex-col pb-5" role="group">
             {%- comment -%} Nested menu (Men › group › links): group title as a small caps heading over its links, same tree as the desktop dropdown {%- endcomment -%}
-            {%- if link.type == 'blog_link' and link.object.articles_count > 0 -%}
-              <p class="pl-3.5 text-eyebrow text-ink mb-1.5">Stories</p>
-              {%- for article in link.object.articles limit: 8 -%}
-                <a href="{{ article.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline">{{ article.title }}</a>
-              {%- endfor -%}
-              <a href="{{ link.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline mb-5">All stories</a>
-            {%- endif -%}
             {%- for sublink in link.links -%}
               {%- if sublink.links.size > 0 -%}
                 <p class="pl-3.5 text-eyebrow text-ink{% unless forloop.first %} mt-5{% endunless %} mb-1.5">{{ sublink.title }}</p>
