@@ -1,39 +1,44 @@
 {%- liquid
+  # Mobile reads its own menu (Admin › Navigation › "Mobile menu", handle mobile-menu) so it can
+  # flatten Men into Clothing / Accessories / Footwear; the section setting overrides, main-menu is the last resort.
   assign nav = section.settings.primary_menu
+  if nav == blank or nav.links.size == 0
+    assign nav = linklists['mobile-menu']
+  endif
   if nav == blank or nav.links.size == 0
     assign nav = linklists['main-menu']
   endif
 -%}
 {% capture content %}
-  {%- comment -%} Accordion groups — Figma 126:82: large caps rows, indented muted children {%- endcomment -%}
+  {%- comment -%} Figma 937:3682 — links with children are bordered accordion rows; plain links follow as a
+      tighter borderless list (they don't open, so no divider). Order comes from the menu. {%- endcomment -%}
   <nav aria-label="Mobile main navigation" class="flex flex-col pt-2">
+    {%- assign prev_acc = false -%}
     {%- for link in nav.links -%}
       {%- if link.links.size > 0 -%}
-        <details class="pdp-acc">
+        {%- assign prev_acc = true -%}
+        <details class="pdp-acc border-b border-line">
           <summary class="pdp-acc__sum flex items-center justify-between h-16 text-ui cursor-pointer select-none">{{ link.title }}<span class="pdp-acc__mark text-body" aria-hidden="true"></span></summary>
           <div class="flex flex-col pb-5" role="group">
+            {%- comment -%} Nested menu (Men › group › links): group title as a small caps heading over its links, same tree as the desktop dropdown {%- endcomment -%}
             {%- for sublink in link.links -%}
-              <a href="{{ sublink.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline"{% if sublink.current %} aria-current="page"{% endif %}>{{ sublink.title }}</a>
+              {%- if sublink.links.size > 0 -%}
+                <p class="pl-3.5 text-eyebrow text-ink{% unless forloop.first %} mt-5{% endunless %} mb-1.5">{{ sublink.title }}</p>
+                {%- for grandchild in sublink.links -%}
+                  <a href="{{ grandchild.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title }}</a>
+                {%- endfor -%}
+              {%- else -%}
+                <a href="{{ sublink.url }}" class="pl-3.5 py-2 text-label text-ink hover:underline"{% if sublink.current %} aria-current="page"{% endif %}>{{ sublink.title }}</a>
+              {%- endif -%}
             {%- endfor -%}
           </div>
         </details>
       {%- else -%}
-        <a href="{{ link.url }}" class="flex items-center h-16 text-ui hover:underline"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+        <a href="{{ link.url }}" class="flex items-center h-10 text-ui hover:underline{% if prev_acc %} mt-4{% endif %}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+        {%- assign prev_acc = false -%}
       {%- endif -%}
     {%- endfor -%}
   </nav>
-
-  {%- comment -%} INFORMATION — small caps header + plain ink links {%- endcomment -%}
-  {%- if section.settings.secondary_menu != blank and section.settings.secondary_menu.links.size > 0 -%}
-    <nav aria-label="Mobile secondary navigation" class="mt-8">
-      <p class="text-eyebrow text-ink mb-3">Information</p>
-      <ul class="flex flex-col">
-        {%- for link in section.settings.secondary_menu.links -%}
-          <li><a href="{{ link.url }}" class="block py-1.5 text-body text-ink hover:underline"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
-        {%- endfor -%}
-      </ul>
-    </nav>
-  {%- endif -%}
 
   {%- comment -%} COUNTRY / REGION — closes the menu (data-close) and opens the country drawer (aria-controls) {%- endcomment -%}
   {%- if localization.available_countries.size > 1 -%}
@@ -71,8 +76,7 @@
 {
   "name": "Mobile Menu",
   "settings": [
-    { "type": "link_list", "id": "primary_menu", "label": "Primary menu" },
-    { "type": "link_list", "id": "secondary_menu", "label": "Information menu" }
+    { "type": "link_list", "id": "primary_menu", "label": "Menu", "info": "Leave empty to use the menu with handle mobile-menu." }
   ]
 }
 {% endschema %}

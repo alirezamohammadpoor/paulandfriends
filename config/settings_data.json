@@ -21,11 +21,9 @@
         "type": "header",
         "settings": {
           "primary_menu": "",
-          "featured_menu": "",
-          "editorials_menu": "",
-          "mens_image_eyebrow": "F/W 2025",
+          "mens_image_eyebrow": "SS26 Lookbook",
           "mens_image_cta_label": "View the lookbook",
-          "mens_image_cta_url": "",
+          "mens_image_cta_url": "shopify://pages/lookbook",
           "brands_image_eyebrow": "Acne Studios",
           "brands_image_cta_label": "Shop the brand",
           "brands_image_cta_url": "",
@@ -35,8 +33,7 @@
       "mobile-menu": {
         "type": "mobile-menu",
         "settings": {
-          "primary_menu": "",
-          "secondary_menu": ""
+          "primary_menu": ""
         }
       },
       "footer": {

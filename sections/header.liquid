@@ -5,8 +5,6 @@
       if nav == blank or nav.links.size == 0
         assign nav = linklists['main-menu']
       endif
-      assign featured_menu = section.settings.featured_menu
-      assign editorials_menu = section.settings.editorials_menu
       assign popular_menu = section.settings.popular_menu
     -%}
     <div class="header-bar relative flex items-center justify-between h-full">
@@ -47,26 +45,31 @@
                           </div>
                         {%- endfor -%}
                       {%- else -%}
-                        {%- comment -%} Mens: FEATURED · CATEGORIES (= children) · EDITORIALS (Figma 125:82).
-                            FEATURED / EDITORIALS headings always render (keeps the four columns flush); their
-                            links come only from the editor link lists — no hardcoded fallbacks. {%- endcomment -%}
-                        <div>
-                          <p class="text-eyebrow text-ink mb-4">Featured</p>
-                          {%- for child in featured_menu.links -%}
-                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors">{{ child.title }}</a>
-                          {%- endfor -%}
-                        </div>
-                        <div>
-                          <p class="text-eyebrow text-ink mb-4">Categories</p>
-                          {%- for child in link.links -%}
-                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors">{{ child.title }}</a>
-                          {%- endfor -%}
-                        </div>
-                        <div>
-                          <p class="text-eyebrow text-ink mb-4">Editorials</p>
-                          {%- for child in editorials_menu.links -%}
-                            <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors">{{ child.title }}</a>
-                          {%- endfor -%}
+                        {%- comment -%} Nested menu (Men › group › links): each child is a column, its title the
+                            caps heading, its own children the links — order and content all from Admin › Navigation.
+                            Columns sit at a fixed 200px pitch across the first three grid tracks, left of the image.
+                            A flat menu (no groups) renders as one heading-less column. {%- endcomment -%}
+                        <div class="col-span-3 flex gap-0">
+                          {%- assign has_groups = false -%}
+                          {%- for child in link.links -%}{%- if child.links.size > 0 -%}{%- assign has_groups = true -%}{%- endif -%}{%- endfor -%}
+                          {%- if has_groups -%}
+                            {%- for group in link.links -%}
+                              {%- if group.links.size > 0 -%}
+                                <div class="w-50 shrink-0 pr-4">
+                                  <p class="text-eyebrow text-ink mb-4">{{ group.title }}</p>
+                                  {%- for child in group.links -%}
+                                    <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
+                                  {%- endfor -%}
+                                </div>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          {%- else -%}
+                            <div class="w-50 shrink-0 pr-4">
+                              {%- for child in link.links -%}
+                                <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
+                              {%- endfor -%}
+                            </div>
+                          {%- endif -%}
                         </div>
                       {%- endif -%}
 
@@ -226,9 +229,7 @@
   "name": "Header",
   "settings": [
     { "type": "link_list", "id": "primary_menu", "label": "Primary menu" },
-    { "type": "header", "content": "Mens dropdown" },
-    { "type": "link_list", "id": "featured_menu", "label": "Featured links" },
-    { "type": "link_list", "id": "editorials_menu", "label": "Editorials links" },
+    { "type": "header", "content": "Men dropdown image", "info": "Columns come from the primary menu: each Men child is a column heading, its links the column." },
     { "type": "image_picker", "id": "mens_image", "label": "Image" },
     { "type": "text", "id": "mens_image_eyebrow", "label": "Image eyebrow" },
     { "type": "text", "id": "mens_image_cta_label", "label": "Image CTA label", "default": "View the lookbook" },
