@@ -1,0 +1,114 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "settings": {
+        "show_author": true,
+        "lead_layout": "full_bleed",
+        "lead_caption": "Lisa Yang rib knit, in from the autumn delivery.",
+        "show_body": false
+      }
+    },
+    "text_1": {
+      "type": "article-text",
+      "settings": {
+        "text": "<p>Lisa Yang started her label in Stockholm with a simple idea: knitwear that feels as good in its tenth winter as in its first. The collections are small and the palette is quiet, grey, cream, black and the odd pattern, so each piece works with what is already in the wardrobe.</p><p>Most of it is cashmere, and it is treated as something to wear rather than to save. Sweaters are cut with room through the body and a little extra length, the ribs are deep, and the yarns are chosen to soften with wear.</p>",
+        "position": "right",
+        "spacing": "small"
+      }
+    },
+    "image": {
+      "type": "article-image-full",
+      "settings": {
+        "image": "shopify://shop_images/34817618837644.png",
+        "caption": "The Roscoe, argyle in brown and blue.",
+        "width": "full",
+        "crop": "landscape",
+        "spacing": "large"
+      }
+    },
+    "pair": {
+      "type": "article-image-pair",
+      "settings": {
+        "image_1": "shopify://shop_images/34817640431756.png",
+        "caption_1": "The Nathaniel, a fine-gauge grey crew.",
+        "image_2": "shopify://shop_images/34817643184268.png",
+        "caption_2": "The Beaumont trouser, knitted to match.",
+        "spacing": "large"
+      }
+    },
+    "quote": {
+      "type": "article-quote",
+      "settings": {
+        "quote": "A good sweater should look better in its tenth winter than in its first.",
+        "attribution": "From the shop floor"
+      }
+    },
+    "text_2": {
+      "type": "article-text",
+      "settings": {
+        "text": "<p>This season’s delivery leans on three sweaters. The Nathaniel is a grey crew in a fine gauge, the Otis a half zip that sits easily under a coat, and the Roscoe brings argyle in brown and blue for the days that need a little more.</p><p>The Beaumont trouser is knitted in the same soft grey. Worn with the Nathaniel it becomes a set for slow Sundays, and with a shirt and loafers it passes for something smarter.</p><p>Everything is in the shop on Norrlandsgatan and online now. Come in and try the sizes. Knitwear is easier to judge in the hand.</p>",
+        "position": "right",
+        "spacing": "large"
+      }
+    },
+    "products": {
+      "type": "article-products",
+      "settings": {
+        "title": "Shop the story",
+        "link_label": "Shop all Lisa Yang",
+        "link_url": "shopify://collections/lisa-yang",
+        "layout": "carousel",
+        "product_count": 6,
+        "source": "article"
+      }
+    },
+    "close": {
+      "type": "article-visit",
+      "blocks": {
+        "l1": {
+          "type": "link",
+          "settings": {
+            "label": "Shop Lisa Yang",
+            "url": "shopify://collections/lisa-yang"
+          }
+        },
+        "l2": {
+          "type": "link",
+          "settings": {
+            "label": "Back to the Journal",
+            "url": "shopify://blogs/journal"
+          }
+        }
+      },
+      "block_order": [
+        "l1",
+        "l2"
+      ],
+      "settings": {
+        "title": "Lisa Yang",
+        "address": "Cashmere knitwear from Stockholm.",
+        "hours_title": ""
+      }
+    }
+  },
+  "order": [
+    "main",
+    "text_1",
+    "image",
+    "pair",
+    "quote",
+    "text_2",
+    "products",
+    "close"
+  ]
+}
