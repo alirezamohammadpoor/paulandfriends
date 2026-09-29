@@ -38,12 +38,49 @@
             <p class="text-meta text-ink">{{ blog.articles_count }} entries</p>
           </div>
         {%- endif -%}
-      {%- else -%}
+      {%- elsif linklists['editorials'].links.size == 0 and section.settings.editorials_menu == blank -%}
         {%- comment -%} ── Empty state — message + CTA, no arrows ── {%- endcomment -%}
         <div class="py-24 text-center max-w-prose mx-auto">
           <p class="text-subtitle">No entries yet.</p>
           <p class="text-body-lg text-ink mt-2">New writing from the flagship will appear here soon.</p>
           <a href="{{ routes.all_products_collection_url }}" class="inline-block mt-6 text-body text-ink underline [text-underline-position:from-font]">Browse the latest arrivals</a>
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} ── Editorials — pages (lookbooks, seasonal editorials) from a menu, first page of the index only.
+          Menu comes from the section setting, else the menu with handle "editorials". Pages carry no featured
+          image, so the card uses the first image in the page content; a page without one gets a text-only card. ── {%- endcomment -%}
+      {%- liquid
+        assign editorials = section.settings.editorials_menu
+        if editorials == blank or editorials.links.size == 0
+          assign editorials = linklists['editorials']
+        endif
+      -%}
+      {%- if paginate.current_page == 1 and editorials.links.size > 0 -%}
+        <div class="{% if blog.articles.size > 0 %}mt-16 md:mt-25{% endif %}">
+          <p class="text-meta text-ink pb-5 md:pb-8">{{ editorials.title | default: 'Editorials' }}</p>
+          <ul class="grid grid-cols-2 md:grid-cols-4 gap-x-2 md:gap-x-4 gap-y-5 md:gap-y-10">
+            {%- for link in editorials.links -%}
+              {%- liquid
+                assign page_img = blank
+                if link.type == 'page_link' and link.object.content contains '<img'
+                  assign page_img = link.object.content | split: '<img' | slice: 1 | first | split: 'src="' | slice: 1 | first | split: '"' | first
+                endif
+              -%}
+              <li>
+                <a href="{{ link.url }}" class="article-card group block" title="{{ link.title | escape }}">
+                  {%- if page_img != blank -%}
+                    <div class="aspect-[351/400] md:aspect-[17/20] bg-ground overflow-hidden mb-2 md:mb-4">
+                      <img src="{{ page_img }}" alt="" loading="lazy" class="w-full h-full object-cover">
+                    </div>
+                  {%- endif -%}
+                  <p class="text-micro md:text-eyebrow text-ink">Editorial</p>
+                  <h3 class="text-ui md:text-md font-normal text-ink min-h-8 mt-[5px] md:mt-1">{{ link.title | escape }}</h3>
+                  <span class="inline-block text-meta md:text-label text-ink underline [text-underline-position:from-font]">View</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
         </div>
       {%- endif -%}
 
@@ -55,7 +92,7 @@
 {
   "name": "Blog - Main",
   "settings": [
-
+    { "type": "link_list", "id": "editorials_menu", "label": "Editorials menu", "info": "Pages listed under the articles. Leave empty to use the menu with handle editorials." }
   ]
 }
 {% endschema %}

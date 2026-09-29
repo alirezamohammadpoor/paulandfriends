@@ -50,6 +50,17 @@
                             Columns sit at a fixed 200px pitch across the first three grid tracks, left of the image.
                             A flat menu (no groups) renders as one heading-less column. {%- endcomment -%}
                         <div class="col-span-3 flex gap-0">
+                          {%- comment -%} A blog item (Journal) gets a first "Stories" column listing its latest articles
+                              automatically, so new posts show up without touching the menu. {%- endcomment -%}
+                          {%- if link.type == 'blog_link' and link.object.articles_count > 0 -%}
+                            <div class="w-50 shrink-0 pr-4">
+                              <p class="text-eyebrow text-ink mb-4">Stories</p>
+                              {%- for article in link.object.articles limit: 8 -%}
+                                <a href="{{ article.url }}" class="flex items-center h-7 px-2 -mx-2 text-ui text-ink hover:bg-hover transition-colors">{{ article.title }}</a>
+                              {%- endfor -%}
+                              <a href="{{ link.url }}" class="flex items-center h-7 px-2 -mx-2 text-ui text-ink hover:bg-hover transition-colors">All stories</a>
+                            </div>
+                          {%- endif -%}
                           {%- assign has_groups = false -%}
                           {%- for child in link.links -%}{%- if child.links.size > 0 -%}{%- assign has_groups = true -%}{%- endif -%}{%- endfor -%}
                           {%- if has_groups -%}
