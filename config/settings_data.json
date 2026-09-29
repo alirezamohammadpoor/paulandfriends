@@ -20,7 +20,7 @@
       "header": {
         "type": "header",
         "settings": {
-          "primary_menu": "",
+          "primary_menu": "header-menu",
           "mens_image_eyebrow": "SS26 Lookbook",
           "mens_image_cta_label": "View the lookbook",
           "mens_image_cta_url": "shopify://pages/lookbook",
