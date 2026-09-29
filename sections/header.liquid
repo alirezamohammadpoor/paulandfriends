@@ -40,7 +40,7 @@
                               {%- else -%}
                                 {%- capture brand_img -%}{% render 'brand-image-map', handle: brand_handle %}{%- endcapture -%}
                               {%- endif -%}
-                              <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors"{% if brand_img != blank %} data-brand-image="{{ brand_img | strip }}"{% endif %}>{{ child.title }}</a>
+                              <a href="{{ child.url }}" class="flex items-center h-7 px-2 -mx-2 text-ui text-ink hover:bg-hover transition-colors"{% if brand_img != blank %} data-brand-image="{{ brand_img | strip }}"{% endif %}>{{ child.title }}</a>
                             {%- endfor -%}
                           </div>
                         {%- endfor -%}
@@ -58,7 +58,7 @@
                                 <div class="w-50 shrink-0 pr-4">
                                   <p class="text-eyebrow text-ink mb-4">{{ group.title }}</p>
                                   {%- for child in group.links -%}
-                                    <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
+                                    <a href="{{ child.url }}" class="flex items-center h-7 px-2 -mx-2 text-ui text-ink hover:bg-hover transition-colors"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
                                   {%- endfor -%}
                                 </div>
                               {%- endif -%}
@@ -66,7 +66,7 @@
                           {%- else -%}
                             <div class="w-50 shrink-0 pr-4">
                               {%- for child in link.links -%}
-                                <a href="{{ child.url }}" class="flex items-center h-8 px-2 -mx-2 text-body text-ink hover:bg-hover transition-colors"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
+                                <a href="{{ child.url }}" class="flex items-center h-7 px-2 -mx-2 text-ui text-ink hover:bg-hover transition-colors"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
                               {%- endfor -%}
                             </div>
                           {%- endif -%}
