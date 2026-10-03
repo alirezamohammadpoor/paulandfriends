@@ -1,3 +1,13 @@
+{%- liquid
+  # Hero only: put this section first on a page. Its images load eager, the first panel at
+  # high priority. Further down a page use "Split image" (sections/split-image.liquid), the
+  # lazy copy; keep the two files in step when changing markup. Safety net: placed below the
+  # second section it falls back to lazy, like the full-bleed hero.
+  assign is_above_fold = false
+  if section.index0 <= 1
+    assign is_above_fold = true
+  endif
+-%}
 <div data-section-id="{{ section.id }}" data-section-type="split-hero">
   {%- comment -%}
     Figma 121:84 (desktop) / 121:91 (mobile) — 50/50 diptych, panels flush (no seam).
@@ -47,8 +57,8 @@
             alt=""
             class="image-responsive absolute inset-0 w-full h-full object-cover"
             {% if panel_object_position != blank %}style="{{ panel_object_position }}"{% endif %}
-            loading="eager"
-            {% if forloop.first %}fetchpriority="high"{% endif %}>
+            loading="{% if is_above_fold %}eager{% else %}lazy{% endif %}"
+            {% if is_above_fold and forloop.first %}fetchpriority="high"{% endif %}>
         {%- endif -%}
         {%- if block.settings.label != blank or block.settings.caption != blank -%}
           {%- comment -%} Caption (forced caps) over the label, same pairing as the full-bleed hero.
@@ -78,7 +88,7 @@
 
 {% schema %}
 {
-  "name": "Split hero",
+  "name": "Hero: split",
   "max_blocks": 2,
   "blocks": [
     { "type": "panel", "name": "Panel", "settings": [
@@ -92,6 +102,6 @@
       { "type": "select", "id": "label_size", "label": "Label size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
     ] }
   ],
-  "presets": [ { "name": "Split hero", "blocks": [ { "type": "panel" }, { "type": "panel" } ] } ]
+  "presets": [ { "name": "Hero: split", "blocks": [ { "type": "panel" }, { "type": "panel" } ] } ]
 }
 {% endschema %}

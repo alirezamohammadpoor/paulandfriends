@@ -1,0 +1,125 @@
+{%- liquid
+  # Lazy copy of sections/full-bleed-hero.liquid for use further down a page: the image
+  # always loads lazy, never at high priority. Keep the two files in step when changing markup.
+  assign loading = 'lazy'
+  assign fetch_priority = blank
+
+  assign has_caption = false
+  if section.settings.caption != blank or section.settings.cta_title != blank
+    assign has_caption = true
+  endif
+
+  assign link_label = section.settings.cta_title | default: section.settings.caption | default: 'Featured'
+
+  assign cta_style = section.settings.cta_style | default: 'text'
+
+  # Chip colours INVERT the label colour so the chip never vanishes into its own text colour:
+  # white label -> ground chip with ink text; black label -> ink chip with ground text.
+  # Hard-coded in the atom, never inherited from the section's text-ink/text-ground.
+  assign chip_variant = blank
+  if section.settings.label_color == 'ink'
+    assign chip_variant = 'black'
+  endif
+
+  # Focal point -> --object-position-desktop / --object-position-mobile, consumed by
+  # `.image-responsive` in app.css. That CSS switches at 64rem, which is EXACTLY this
+  # hero's own <picture> breakpoint (63.99rem / 64rem) — the art-direction switch and the
+  # focal-point switch land on the same line. Mobile falls back to the desktop image's
+  # focal point when no mobile image is set. `.image-responsive` only sets object-position:
+  # it does NOT bring the lazy-image opacity gate, so the hero stays a safe LCP candidate.
+  assign focal_desktop = section.settings.image
+  assign focal_mobile = section.settings.image_mobile | default: section.settings.image
+  capture hero_object_position
+    if focal_desktop.presentation.focal_point
+      echo '--object-position-desktop: ' | append: focal_desktop.presentation.focal_point | append: ';'
+    endif
+    if focal_mobile.presentation.focal_point
+      echo '--object-position-mobile: ' | append: focal_mobile.presentation.focal_point | append: ';'
+    endif
+  endcapture
+  assign hero_object_position = hero_object_position | strip
+-%}
+
+<div data-section-id="{{ section.id }}" data-section-type="full-bleed-image">
+  {%- comment -%} Full-bleed image — image carries the layout; minimal caption + underlined link, flush lower-left (editorial taste: no headline, no button, no scrim). Fills the viewport left by the header and the announcement bar. {%- endcomment -%}
+  {% if section.settings.link != blank %}<a href="{{ section.settings.link }}" class="block group" aria-label="{{ link_label | escape }}">{% endif %}
+    <div class="relative h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-ground {% if section.settings.label_color == 'ink' %}text-ink{% else %}text-ground{% endif %}">
+      {%- comment -%} Media — lazy (below the fold). Plain <img>/<video>, NOT graphic-cover: its lazy-image path needs a section-level LazyImageController this static (no-JS) section doesn't have, so it rendered invisible (opacity 0). {%- endcomment -%}
+      {%- if section.settings.image != blank -%}
+        <picture>
+          {%- comment -%} Phones/tablets always get their own small widths — with no mobile image set,
+              the desktop image is resized for them instead of falling through to the 1600px src. {%- endcomment -%}
+          {%- comment -%} The hero is object-cover in a viewport-tall box, so a landscape image renders
+              wider than the screen on a phone: sizes takes the larger of 100vw and the height × aspect. {%- endcomment -%}
+          {%- assign hero_mobile = section.settings.image_mobile | default: section.settings.image -%}
+          <source
+            media="(max-width: 63.99rem)"
+            sizes="max(100vw, calc(100vh * {{ hero_mobile.aspect_ratio | default: 1 }}))"
+            srcset="{{ hero_mobile | image_url: width: 600 }} 600w, {{ hero_mobile | image_url: width: 900 }} 900w, {{ hero_mobile | image_url: width: 1200 }} 1200w, {{ hero_mobile | image_url: width: 1600 }} 1600w">
+          <source
+            media="(min-width: 64rem)"
+            sizes="100vw"
+            srcset="{{ section.settings.image | image_url: width: 1200 }} 1200w, {{ section.settings.image | image_url: width: 1600 }} 1600w, {{ section.settings.image | image_url: width: 2000 }} 2000w">
+          <img
+            src="{{ section.settings.image | image_url: width: 1600 }}"
+            alt="{{ section.settings.image.alt | escape }}"
+            width="{{ section.settings.image.width }}"
+            height="{{ section.settings.image.height }}"
+            sizes="100vw"
+            class="image-responsive absolute inset-0 w-full h-full object-cover"
+            {% if hero_object_position != blank %}style="{{ hero_object_position }}"{% endif %}
+            loading="{{ loading }}"
+            {% if fetch_priority %}fetchpriority="high"{% endif %}>
+        </picture>
+      {%- endif -%}
+      {%- if section.settings.video != blank -%}
+        {{ section.settings.video | video_tag: muted: true, playsinline: true, autoplay: true, loop: true, image_size: '1600x', class: 'absolute inset-0 w-full h-full object-cover z-1' }}
+      {%- endif -%}
+
+      {%- if has_caption -%}
+        <div class="absolute inset-x-0 bottom-0 z-2 px-2 md:px-4 pb-4 md:pb-6">
+          {%- if section.settings.caption != blank -%}
+            <p class="{% render 'size-token', value: section.settings.caption_size %} uppercase tracking-label">{{ section.settings.caption | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.cta_title != blank -%}
+            {%- comment -%} No top margin when the caption is blank — the link line then sits
+                on the same baseline a lone caption would, with no phantom gap above it. {%- endcomment -%}
+            {%- if cta_style == 'chip' -%}
+              <div class="{% if section.settings.caption != blank %}mt-2.5{% endif %}">
+                {%- capture chip_text -%}{% render 'size-token', value: section.settings.cta_size %}{%- endcapture -%}
+                {% render 'chip', label: section.settings.cta_title, variant: chip_variant, size: 'hero', text_class: chip_text %}
+              </div>
+            {%- else -%}
+              {%- comment -%} Renders as typed (no `uppercase`): merchants get caps or sentence case
+                  by typing. Underline is a hover/keyboard-focus affordance only, never at rest. {%- endcomment -%}
+              <span class="inline-block {% if section.settings.caption != blank %}mt-1{% endif %} {% render 'size-token', value: section.settings.cta_size %} group-hover:underline group-focus-visible:underline decoration-from-font [text-underline-position:from-font]">{{ section.settings.cta_title | escape }}</span>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  {% if section.settings.link != blank %}</a>{% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Full-bleed image",
+  "settings": [
+    { "type": "header", "content": "Graphic" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Image — mobile" },
+    { "type": "video", "id": "video", "label": "Video", "info": "Optional — plays muted, looped, over the image." },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "caption", "label": "Caption", "info": "Tiny label, lower-left." },
+    { "type": "text", "id": "cta_title", "label": "Link text", "info": "Underlines on hover, e.g. “Shop the collection”. Renders as typed — type caps for caps." },
+    { "type": "url", "id": "link", "label": "Link", "info": "Where the hero goes when clicked." },
+    { "type": "header", "content": "Design" },
+    { "type": "select", "id": "label_color", "label": "Caption color", "default": "ground", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
+    { "type": "select", "id": "cta_style", "label": "Link style", "default": "text", "options": [ { "value": "text", "label": "Text" }, { "value": "chip", "label": "Chip" } ], "info": "Chip is always caps and follows Link text size; its colours invert the caption colour so it stays legible." },
+    { "type": "header", "content": "Type" },
+    { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] },
+    { "type": "select", "id": "cta_size", "label": "Link text size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
+  ],
+  "presets": [ { "name": "Full-bleed image" } ]
+}
+{% endschema %}

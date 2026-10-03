@@ -1,0 +1,99 @@
+<div data-section-id="{{ section.id }}" data-section-type="split-image">
+  {%- comment -%}
+    Lazy copy of sections/split-hero.liquid for use further down a page: images always load
+    lazy, never at high priority. Keep the two files in step when changing markup.
+
+    Figma 121:84 (desktop) / 121:91 (mobile) — 50/50 diptych, panels flush (no seam).
+    Each panel carries the same height as the full-bleed hero: 100svh less the header and
+    the announcement bar. So the pair fills one viewport on desktop, and each stacked panel
+    fills one on mobile. Height drives; the image object-covers rather than locking a ratio.
+    svh, not dvh — dvh reflows when the mobile URL bar collapses (dvh is for fixed overlays).
+  {%- endcomment -%}
+  <div class="grid grid-cols-1 md:grid-cols-2">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign label_style = block.settings.label_style | default: 'text'
+
+        # Chip colours INVERT the label colour, so the chip can never vanish into its own
+        # text colour. Hard-coded in the atom — never inherited from the panel.
+        assign chip_variant = blank
+        if block.settings.label_color != 'ground'
+          assign chip_variant = 'black'
+        endif
+
+        # Focal point -> the same two custom properties `.image-responsive` reads in app.css.
+        # A panel has ONE image (no mobile art direction), so both properties resolve to the
+        # same value and that CSS's 64rem switch is inert here — deliberate: it keeps every
+        # hero on one focal-point mechanism instead of a second, panel-only one.
+        capture panel_object_position
+          if block.settings.image.presentation.focal_point
+            echo '--object-position-desktop: ' | append: block.settings.image.presentation.focal_point | append: ';'
+            echo '--object-position-mobile: ' | append: block.settings.image.presentation.focal_point | append: ';'
+          endif
+        endcapture
+        assign panel_object_position = panel_object_position | strip
+      -%}
+      {%- comment -%} No URL → a plain panel, not a dead `#` link. {%- endcomment -%}
+      {%- if block.settings.url != blank -%}{%- assign panel_tag = 'a' -%}{%- else -%}{%- assign panel_tag = 'div' -%}{%- endif -%}
+      <{{ panel_tag }}{% if block.settings.url != blank %} href="{{ block.settings.url }}"{% endif %} class="relative block h-[calc(100svh_-_var(--header-height)_-_var(--announcement-height))] bg-ground overflow-hidden group" {{ block.shopify_attributes }}>
+        {%- if block.settings.image -%}
+          {%- comment -%} Panels are object-cover in a viewport-tall box, so sizes takes the larger of the
+              column width and height × aspect (a landscape image renders wider than its column). {%- endcomment -%}
+          {%- comment -%} Native lazy loading (below the fold); no JS needed. `.image-responsive` here
+              only supplies object-position — it does NOT add the lazy-image opacity gate. {%- endcomment -%}
+          <img
+            src="{{ block.settings.image | image_url: width: 1600 }}"
+            srcset="{{ block.settings.image | image_url: width: 800 }} 800w, {{ block.settings.image | image_url: width: 1200 }} 1200w, {{ block.settings.image | image_url: width: 1600 }} 1600w"
+            sizes="(min-width: 48rem) max(50vw, calc(100vh * {{ block.settings.image.aspect_ratio | default: 1 }})), max(100vw, calc(100vh * {{ block.settings.image.aspect_ratio | default: 1 }}))"
+            width="{{ block.settings.image.width }}"
+            height="{{ block.settings.image.height }}"
+            alt=""
+            class="image-responsive absolute inset-0 w-full h-full object-cover"
+            {% if panel_object_position != blank %}style="{{ panel_object_position }}"{% endif %}
+            loading="lazy">
+        {%- endif -%}
+        {%- if block.settings.label != blank or block.settings.caption != blank -%}
+          {%- comment -%} Caption (forced caps) over the label, same pairing as the full-bleed hero.
+              The label renders as typed, so caps vs sentence case is an editor choice.
+              No top margin on the label when the caption is blank — no phantom gap. {%- endcomment -%}
+          <div class="absolute top-4 left-2 md:top-6 md:left-4 z-1 {% if block.settings.label_color == 'ground' %}text-ground{% else %}text-ink{% endif %}">
+            {%- if block.settings.caption != blank -%}
+              <p class="{% render 'size-token', value: block.settings.caption_size %} uppercase tracking-label">{{ block.settings.caption | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.label != blank -%}
+              {%- if label_style == 'chip' -%}
+                <div class="{% if block.settings.caption != blank %}mt-2.5{% endif %}">
+                  {%- capture chip_text -%}{% render 'size-token', value: block.settings.label_size %}{%- endcapture -%}
+                  {% render 'chip', label: block.settings.label, variant: chip_variant, size: 'hero', text_class: chip_text %}
+                </div>
+              {%- else -%}
+                {%- comment -%} Underline is a hover / keyboard-focus affordance only, never at rest. {%- endcomment -%}
+                <p class="{% if block.settings.caption != blank %}mt-1{% endif %} {% render 'size-token', value: block.settings.label_size %} tracking-label group-hover:underline group-focus-visible:underline decoration-from-font [text-underline-position:from-font]">{{ block.settings.label | escape }}</p>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </{{ panel_tag }}>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Split image",
+  "max_blocks": 2,
+  "blocks": [
+    { "type": "panel", "name": "Panel", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "caption", "label": "Caption", "info": "Optional small caps line above the label, e.g. “New arrivals”." },
+      { "type": "text", "id": "label", "label": "Label", "info": "Renders as typed — type in CAPS for a caps label." },
+      { "type": "url", "id": "url", "label": "Link" },
+      { "type": "select", "id": "label_color", "label": "Label color", "default": "ink", "options": [ { "value": "ground", "label": "White" }, { "value": "ink", "label": "Black" } ] },
+      { "type": "select", "id": "label_style", "label": "Label style", "default": "text", "options": [ { "value": "text", "label": "Text" }, { "value": "chip", "label": "Chip" } ], "info": "Chip is always caps and follows Label size; its colours invert the label colour so it stays legible." },
+      { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] },
+      { "type": "select", "id": "label_size", "label": "Label size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
+    ] }
+  ],
+  "presets": [ { "name": "Split image", "blocks": [ { "type": "panel" }, { "type": "panel" } ] } ]
+}
+{% endschema %}

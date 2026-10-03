@@ -22,9 +22,10 @@
       assign img_class = 'h-full w-full object-cover'
     endif
 
-    capture main_image_widths
-      render 'image-widths', max_width: 1600
-    endcapture
+    # Finer steps than the shared image-widths list (…500, 700, 900…): a phone slide is
+    # 100vw, so a 412px phone at 1.75x needs ~720px and used to round up to 900. The extra
+    # steps land each common phone/desktop slot on a file within ~15% of what it shows.
+    assign main_image_widths = '375, 550, 750, 900, 1100, 1300, 1600'
   -%}
 
   <div
@@ -39,7 +40,7 @@
         loading: loading,
         fetchpriority: fetchpriority,
         widths: main_image_widths,
-        sizes: '(max-width: 1024px) 100vw, 60vw',
+        sizes: '(max-width: 1023px) 100vw, 42vw',
         alt: image.alt,
         class: img_class
     }}

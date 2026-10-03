@@ -36,7 +36,7 @@
       }
     },
     "split": {
-      "type": "split-hero",
+      "type": "split-image",
       "blocks": {
         "left": {
           "type": "panel",

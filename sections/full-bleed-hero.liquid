@@ -1,4 +1,7 @@
 {%- liquid
+  # Hero only: put this section first on a page. Its image loads eager + high priority.
+  # Further down a page use "Full-bleed image" (sections/full-bleed-image.liquid), the
+  # lazy copy; keep the two files in step when changing markup.
   assign loading = 'lazy'
   assign fetch_priority = blank
   if section.index0 == 0 or section.index0 == 1
@@ -107,7 +110,7 @@
 
 {% schema %}
 {
-  "name": "Full-bleed hero",
+  "name": "Hero: full-bleed",
   "settings": [
     { "type": "header", "content": "Graphic" },
     { "type": "image_picker", "id": "image", "label": "Image" },
@@ -124,6 +127,6 @@
     { "type": "select", "id": "caption_size", "label": "Caption size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] },
     { "type": "select", "id": "cta_size", "label": "Link text size", "default": "text-ui", "options": [ { "value": "text-eyebrow", "label": "10px" }, { "value": "text-ui", "label": "12px" }, { "value": "text-body", "label": "14px" }, { "value": "text-md", "label": "16px" }, { "value": "text-subtitle", "label": "20px" }, { "value": "text-section", "label": "24px" }, { "value": "text-display", "label": "32px" } ] }
   ],
-  "presets": [ { "name": "Full-bleed hero" } ]
+  "presets": [ { "name": "Hero: full-bleed" } ]
 }
 {% endschema %}

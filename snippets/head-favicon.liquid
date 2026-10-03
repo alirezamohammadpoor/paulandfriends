@@ -1,10 +1,16 @@
+{%- comment -%} Theme settings win; with none set, fall back to the P&f mark bundled in assets/
+    (copied from the live paul-friends.com icon), so no page 404s on /favicon.ico. {%- endcomment -%}
 {% if settings.touch_icon_image != blank %}
   <link rel="apple-touch-icon" sizes="180x180" href="{{ settings.touch_icon_image | image_url: width: 180, height: 180, crop: 'center' }}">
 {% elsif settings.favicon_image != blank %}
   <link rel="apple-touch-icon" sizes="180x180" href="{{ settings.favicon_image | image_url: width: 180, height: 180, crop: 'center' }}">
-{% endif %} 
+{% else %}
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ 'apple-touch-icon.png' | asset_url }}">
+{% endif %}
 
 {% if settings.favicon_image != blank %}
   <link rel="icon" type="image/png" sizes="32x32" href="{{ settings.favicon_image | image_url: width: 32, height: 32, crop: 'center' }}">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ settings.favicon_image | image_url: width: 16, height: 16, crop: 'center' }}">
+{% else %}
+  <link rel="icon" type="image/png" sizes="48x48" href="{{ 'favicon.png' | asset_url }}">
 {% endif %}
