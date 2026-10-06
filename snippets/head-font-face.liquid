@@ -1,6 +1,7 @@
-{%- comment -%} ABC Helveesti (Dinamo) — Regular 400 + Medium 500, trial weights, swap. {%- endcomment -%}
-<link rel="preload" href="{{ 'ABCHelveesti-Regular.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ 'ABCHelveesti-Medium.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+{%- comment -%} ABC Helveesti (Dinamo) — Regular 400 + Medium 500, trial weights, swap.
+    Not preloaded: the two files are ~125 KB and, preloaded at high priority, took bandwidth
+    from the mobile PDP's first gallery image (LCP). Fetched from the CSS, they still arrive
+    early and swap in. The licence forbids modifying the files, so they can't be subset here. {%- endcomment -%}
 <style>
   @font-face {
     font-family: 'ABC Helveesti';

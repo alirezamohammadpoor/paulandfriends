@@ -14,10 +14,16 @@
   assign brand_collection = collections[brand_handle]
   assign brand_copy = brand_collection.metafields.custom.short_bio | default: brand_collection.description
   assign brand_copy = brand_copy | strip_html | strip
-  capture brand_image_url
-    render 'brand-image-map', handle: brand_handle
-  endcapture
-  assign brand_image_url = brand_image_url | strip
+  # Same rule as the header's brand hover: the collection's own image (Admin › Collections,
+  # Shopify-hosted, responsive) wins; brand-image-map is the interim remote fallback.
+  assign brand_image = brand_collection.image
+  assign brand_image_url = ''
+  unless brand_image
+    capture brand_image_url
+      render 'brand-image-map', handle: brand_handle
+    endcapture
+    assign brand_image_url = brand_image_url | strip
+  endunless
 -%}
 {%- if product.vendor != blank and brand_copy != blank -%}
   <div class="container pb-14 md:pb-20">
@@ -40,12 +46,16 @@
         </div>
 
         {%- comment -%} ── card col 4 — flush to the right container margin ── {%- endcomment -%}
-        {%- if brand_image_url != blank -%}
+        {%- if brand_image or brand_image_url != blank -%}
           <div class="col-span-2 mt-6 lg:mt-0 lg:col-start-4 lg:col-span-1">
             <div class="aspect-[340/440] bg-ground overflow-hidden">
               {%- comment -%} Remote campaign image (brand-image-map) — intrinsic size is unknown,
                   so the Figma box 340×440 supplies the aspect ratio; the wrapper owns layout. {%- endcomment -%}
-              <img src="{{ brand_image_url }}" alt="{{ product.vendor | escape }}" width="340" height="440" class="w-full h-full object-cover" loading="lazy">
+              {%- if brand_image -%}
+                {{ brand_image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(max-width: 1023px) 100vw, 25vw', alt: product.vendor, class: 'w-full h-full object-cover', loading: 'lazy' }}
+              {%- else -%}
+                <img src="{{ brand_image_url }}" alt="{{ product.vendor | escape }}" width="340" height="440" class="w-full h-full object-cover" loading="lazy">
+              {%- endif -%}
             </div>
           </div>
         {%- endif -%}

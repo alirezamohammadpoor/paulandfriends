@@ -3,6 +3,9 @@
   (user-picked from the sourced approval sheet). Outputs nothing for
   unmapped handles (no hover swap). Swap to Shopify-hosted files or
   collection images later without touching the hover mechanics.
+  paul-friends has no entry: the old paul-friends.com image sits behind Cloudflare, which
+  answered with a cross-origin block, and ties this store to the old site. Set the
+  Paul & Friends collection image in Admin instead (collection images win over this map).
   @param {string} handle - brand collection handle
 {% enddoc %}
 {%- case handle -%}
@@ -26,7 +29,6 @@
   {%- when 'marni' -%}https://www.marni.com/dw/image/v2/AAPK_PRD/on/demandware.static/-/Library-Sites-marni-shared/default/dw5b5a50a0/2026_07_08/MSL5a.jpg?sw=900
   {%- when 'mfpen' -%}https://mfpen.com/cdn/shop/files/250619__mfpen008870_23_bf3d5403-2f4a-4cb0-b26b-72458e1dfdfd.jpg?v=1781172020&width=900
   {%- when 'our-legacy' -%}https://cdn.sanity.io/images/2eyqe6e4/production/1ebbc349b1562373fae3297d75c700f500c762ca-1367x2052.jpg?auto=format&w=800
-  {%- when 'paul-friends' -%}https://www.paul-friends.com/wp-content/uploads/2026/05/9.jpg
   {%- when 'phileo' -%}https://phileo.paris/cdn/shop/files/TBS_by_PHILEO_2026SS_Campaign2_8e4e4bba-ad9e-4a0c-9397-e5a50e07c879.jpg?v=1782126366&width=900
   {%- when 'porter-yoshida-co' -%}https://www.yoshidakaban.com/special/tanker/assets/images/top/slide02.jpg
   {%- when 'rier' -%}https://www.fhcm.paris/sites/default/files/gal/2.-rier-natural-fleece-ivory-819x1024.png
