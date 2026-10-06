@@ -4,6 +4,13 @@
   Slide frame — Figma gallery field 359×580 mobile (40:211) / 815×1080 desktop (36:173),
   image covers the placeholder ground.
 
+  Eager slide (the LCP image) is preloaded from <head> by head-preload-lcp; keep widths and
+  sizes in step with it.
+  Lazy slides: src/srcset ship as data-src/data-srcset and productDetailGallery.ts swaps them
+  in (desktop at once, mobile after window load or the first swipe). On the mobile carousel
+  the other slides sit beside the first one, inside Chrome's lazy-load distance, so native
+  loading="lazy" fetched them all in parallel with the LCP image.
+
   @param {image} image - The image to display - required
   @param {string} [loading] - The loading attribute value - optional, defaults to 'lazy'
   @param {string} [fetchpriority] - The fetchpriority attribute value - optional, defaults to 'auto'
@@ -26,6 +33,14 @@
     # 100vw, so a 412px phone at 1.75x needs ~720px and used to round up to 900. The extra
     # steps land each common phone/desktop slot on a file within ~15% of what it shows.
     assign main_image_widths = '375, 550, 750, 900, 1100, 1300, 1600'
+
+    capture img_tag
+      echo image | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: main_image_widths, sizes: '(max-width: 1023px) 100vw, 42vw', alt: image.alt, class: img_class
+    endcapture
+
+    if loading != 'eager'
+      assign img_tag = img_tag | replace: ' srcset="', ' data-srcset="' | replace: ' src="', ' data-src="'
+    endif
   -%}
 
   <div
@@ -33,16 +48,6 @@
     role="group"
     aria-roledescription="slide"
   >
-    {{
-      image
-      | image_url: width: 1200
-      | image_tag:
-        loading: loading,
-        fetchpriority: fetchpriority,
-        widths: main_image_widths,
-        sizes: '(max-width: 1023px) 100vw, 42vw',
-        alt: image.alt,
-        class: img_class
-    }}
+    {{ img_tag }}
   </div>
 {% endif %}

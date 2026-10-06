@@ -1,0 +1,49 @@
+{% doc %}
+  Head Preload LCP
+  ====================================
+  Product pages: preload the first gallery slide (the mobile LCP image) at high priority.
+  The slide's <img> sits ~115 KB into the HTML, behind the header markup, so without this a
+  phone only requests it about 2 s in. Picks the same image as product-detail-gallery
+  (first image of the selected colour's gallery, else the first product image) and copies
+  the srcset/sizes from the same image_tag call as product-detail-gallery-slide, so the
+  browser reuses this download for the <img>. Keep widths/sizes in step with that snippet.
+
+  @example
+    {% render 'head-preload-lcp' %}
+{% enddoc %}
+
+{%- if template.name == 'product' and product.images.size > 0 -%}
+  {%- liquid
+    assign lcp_image = product.images[0]
+    assign current_variant = product.selected_or_first_available_variant
+
+    capture color_galleries_possible
+      render 'product-color-galleries-possible', product: product
+    endcapture
+    assign color_galleries_possible = color_galleries_possible | strip
+
+    if color_galleries_possible == 'true'
+      for option in product.options_with_values
+        assign option_name_upcase = option.name | upcase
+        if option_name_upcase == 'COLOR'
+          assign option_position_label = 'option' | append: option.position
+          assign color_upcase = current_variant[option_position_label] | upcase
+          for image in product.images
+            assign image_alt_upcase = image.alt | upcase
+            if image_alt_upcase contains color_upcase
+              assign lcp_image = image
+              break
+            endif
+          endfor
+        endif
+      endfor
+    endif
+
+    capture tag
+      echo lcp_image | image_url: width: 1200 | image_tag: widths: '375, 550, 750, 900, 1100, 1300, 1600', sizes: '(max-width: 1023px) 100vw, 42vw'
+    endcapture
+    assign lcp_src = tag | split: ' src="' | last | split: '"' | first
+    assign lcp_srcset = tag | split: ' srcset="' | last | split: '"' | first
+  -%}
+  <link rel="preload" as="image" href="{{ lcp_src }}" imagesrcset="{{ lcp_srcset }}" imagesizes="(max-width: 1023px) 100vw, 42vw" fetchpriority="high">
+{%- endif -%}

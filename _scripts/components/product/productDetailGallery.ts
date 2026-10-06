@@ -25,6 +25,7 @@ export default class ProductDetailGallery extends BaseComponent {
   emblaApi: EmblaCarouselType | undefined
   io: IntersectionObserver | undefined
   desktopMq: MediaQueryList
+  deferredLoaded = false
 
   constructor(el: HTMLElement) {
     super(el)
@@ -79,6 +80,33 @@ export default class ProductDetailGallery extends BaseComponent {
     this.slides.forEach(slide => this.io!.observe(slide))
 
     this.dots.forEach(dot => dot.addEventListener('click', this.onDotClick.bind(this)))
+
+    // Slides after the first ship with data-src/data-srcset (see product-detail-gallery-slide)
+    // so the mobile carousel doesn't download them alongside the LCP image. Desktop stacks
+    // the slides vertically, where native loading="lazy" works, so swap them in straight away.
+    const loadDeferred = this.loadDeferredImages.bind(this)
+    if (this.desktopMq.matches || document.readyState === 'complete') {
+      loadDeferred()
+    }
+    else {
+      window.addEventListener('load', loadDeferred, { once: true })
+      this.emblaApi.on('pointerDown', loadDeferred)
+      this.desktopMq.addEventListener('change', loadDeferred, { once: true })
+    }
+  }
+
+  loadDeferredImages() {
+    if (this.deferredLoaded) return
+    this.deferredLoaded = true
+
+    const imgs = this.qsa('img[data-srcset], img[data-src]') as HTMLImageElement[]
+    imgs.forEach(img => {
+      const { srcset, src } = img.dataset
+      if (srcset) img.srcset = srcset
+      if (src) img.src = src
+      img.removeAttribute('data-srcset')
+      img.removeAttribute('data-src')
+    })
   }
 
   onDotClick(e: MouseEvent) {
@@ -127,6 +155,7 @@ export default class ProductDetailGallery extends BaseComponent {
 
     const imgs = this.qsa('img') as HTMLImageElement[]
     imgs.forEach(img => img.setAttribute('loading', 'eager'))
+    this.loadDeferredImages()
 
     this.el.setAttribute('aria-current', 'true')
     this.emblaApi?.reInit()

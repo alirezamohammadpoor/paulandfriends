@@ -1,0 +1,45 @@
+{% doc %}
+  Product Color Galleries Possible
+  ====================================
+  Outputs "true" when every value of the product's Color option has at least one image whose
+  alt text contains that colour, i.e. product-detail-gallery can build one gallery per colour.
+  Shared by product-detail-gallery and head-preload-lcp so both pick the same first image.
+
+  @param {object} product - The product to check - required
+
+  @example
+    {% capture color_galleries_possible %}{% render 'product-color-galleries-possible', product: product %}{% endcapture %}
+{% enddoc %}
+
+{%- liquid
+  assign possible = false
+
+  for option in product.options_with_values
+    assign option_name_upcase = option.name | upcase
+
+    if option_name_upcase == 'COLOR'
+      assign colors_with_images = 0
+
+      for color in option.values
+        assign color_upcase = color | upcase
+
+        for image in product.images
+          assign image_alt_upcase = image.alt | upcase
+
+          if image_alt_upcase contains color_upcase
+            assign colors_with_images = colors_with_images | plus: 1
+            break
+          endif
+        endfor
+      endfor
+
+      if colors_with_images == option.values.size
+        assign possible = true
+      endif
+    endif
+  endfor
+
+  if possible
+    echo 'true'
+  endif
+-%}

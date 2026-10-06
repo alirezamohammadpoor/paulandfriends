@@ -19,39 +19,16 @@
   endcapture
   assign badge = badge | strip
 
-  comment
-    This block of logic loops through all product images and checks if we have at least 1 with valid alt text for *each* color option.
-  endcomment
-  assign color_galleries_possible = false
-
-  for option in product.options_with_values
-    assign option_name_upcase = option.name | upcase
-
-    if option_name_upcase == 'COLOR'
-      assign colors_with_images = 0
-
-      for color in option.values
-        assign color_upcase = color | upcase
-
-        for image in product.images
-          assign image_alt_upcase = image.alt | upcase
-
-          if image_alt_upcase contains color_upcase
-            assign colors_with_images = colors_with_images | plus: 1
-            break
-          endif
-        endfor
-      endfor
-
-      if colors_with_images == option.values.size
-        assign color_galleries_possible = true
-      endif
-    endif
-  endfor
-%}
+  # One gallery per colour when every colour has an image tagged in its alt text.
+  # head-preload-lcp mirrors the first-image pick below; keep the two in step.
+  capture color_galleries_possible
+    render 'product-color-galleries-possible', product: product
+  endcapture
+  assign color_galleries_possible = color_galleries_possible | strip
+-%}
 
 {% comment %} If possible, make a gallery for each color option value {% endcomment %}
-{% if color_galleries_possible %}
+{% if color_galleries_possible == 'true' %}
   {% for option in product.options_with_values %}
     {% assign option_name_upcase = option.name | upcase %}
     {% assign option_position_label = 'option' | append: option.position %}
