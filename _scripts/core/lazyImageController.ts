@@ -67,15 +67,23 @@ export default class LazyImageController {
   onIntersection(entries: IntersectionObserverEntry[], observer: IntersectionObserver) {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        const img = entry.target
+        const img = entry.target as HTMLImageElement
+
+        // Deferred images (product-card defer: true) ship without src/srcset; set them now,
+        // before the complete check below, which is true for an image with no source.
+        const { lazySrcset, lazySrc } = img.dataset
+        if (lazySrcset) img.srcset = lazySrcset
+        if (lazySrc) img.src = lazySrc
+        delete img.dataset.lazySrcset
+        delete img.dataset.lazySrc
 
         // Create a named function so that we can remove the eventListener
         const loadHandler = () => {
-          this.onImageLoad(img as HTMLImageElement)
+          this.onImageLoad(img)
           img.removeEventListener('load', loadHandler)
         }        
 
-        if ((img as HTMLImageElement).complete) {
+        if (img.complete) {
           loadHandler()
           img.classList.add(CACHED_CLASS)
         }

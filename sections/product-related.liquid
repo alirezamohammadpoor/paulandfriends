@@ -28,7 +28,7 @@
           </div>
           <div data-cross-grid class="cross-sell__grid">
             {%- for p in outfit limit: limit -%}
-              {% render 'product-card', product: p %}
+              {% render 'product-card', product: p, defer: true %}
             {%- endfor -%}
           </div>
         </div>
@@ -59,7 +59,7 @@
             {%- if rel_collection -%}
               {%- for p in rel_collection.products limit: 50 -%}
                 {%- if p.id != product.id and shown < limit -%}
-                  {% render 'product-card', product: p %}
+                  {% render 'product-card', product: p, defer: true %}
                   {%- assign shown = shown | plus: 1 -%}
                   {%- if shown >= limit -%}{%- break -%}{%- endif -%}
                 {%- endif -%}

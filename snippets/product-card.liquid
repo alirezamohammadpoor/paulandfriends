@@ -8,6 +8,9 @@
   @param {string} [fetchpriority] - default 'auto' (pass 'high' for first-row above-fold cards)
   @param {string} [sizes]
   @param {boolean} [show_brand] - default true (omit on brand PLP)
+  @param {boolean} [defer] - default false. Ship the primary image as data-lazy-src/srcset so
+    lazyImageController loads it on approach. For rows far down a page (PDP cross-sell): on
+    phones native lazy loading fetched them during load, competing with the gallery's LCP image.
 {% enddoc %}
 {% if product %}
   {%- liquid
@@ -65,7 +68,12 @@
 
       {%- if primary_image -%}
         <div class="product-card__img">
-          {{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: img_class, sizes: sizes }}
+          {%- capture primary_tag -%}{{ primary_image | image_url: width: 900 | image_tag: loading: loading, fetchpriority: fetchpriority, widths: image_widths, alt: product.title, class: img_class, sizes: sizes }}{%- endcapture -%}
+          {%- if defer and loading != 'eager' -%}
+            {{ primary_tag | replace: ' srcset="', ' data-lazy-srcset="' | replace: ' src="', ' data-lazy-src="' }}
+          {%- else -%}
+            {{ primary_tag }}
+          {%- endif -%}
         </div>
       {%- endif -%}
 
